@@ -5,6 +5,7 @@ license = "GPL-3.0-or-later"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "defusedxml>=0.7",
     "dj-database-url>=2.3",
     "django>=5.2,<5.3",
     "gunicorn>=23",
@@ -46,3 +47,5 @@ ignore = ["S101"]  # assert is fine in tests
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S105", "S106"]
 "conftest.py" = ["S105", "S106", "S107"]
+# Faithful port of legacy semantics; keep the structure recognisable.
+"scoring/runtime.py" = ["SIM105"]

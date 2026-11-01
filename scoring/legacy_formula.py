@@ -1,0 +1,121 @@
+"""Assemble a task's full formula from its stored parts, as legacy Kipa did.
+
+Old competitions store formulas as templates plus text parameters
+(``jaettavat``, ``vartion_kaava``, …) and relative variable names (``a``,
+``.a``, ``..b.a``). Legacy Kipa combined them with text substitution; the
+rules are documented in legacy/kipa-spec/02 §2.3 and have quirks that real
+data depends on, so they are ported here faithfully.
+
+The difference to legacy: the formula is built once per task with
+:data:`~scoring.evaluator.PATROL` in place of the patrol number, not once per
+patrol.
+"""
+
+import re
+
+from .evaluator import PATROL
+
+
+def make_absolute(expression, stack, patrol):
+    """Rewrite relative names to absolute paths (legacy ``korvaa``).
+
+    ``a`` → ``task.sub.a.<patrol>``, ``.a`` → ``task.sub.a``,
+    ``..b.a`` → ``task.b.a``, ``...t.c.a`` → ``t.c.a``.
+    """
+    # First remove every "x.." (legacy quirk).
+    while re.search(r"([^-.+*/(),]+[.][.])", expression):
+        expression = re.sub(r"([^-.+*/()]+[.][.])", "", expression, count=1)
+    matches = re.finditer(
+        r"(?<!])(\.{0,3})([a-zA-Z]\w*)(?:\.(\w+))?(?:\.(\w+))?(?:\.(\w+))?(?!\w*[(])",
+        expression,
+    )
+    changes = []
+    for match in matches:
+        groups = match.groups()
+        new = ""
+        up = len(groups[0])
+        if patrol:
+            if up > 0:
+                up = up - 1
+            for i in range(len(stack) - up):
+                new = new + "." + stack[i]
+            for g in groups[1:]:
+                if g:
+                    new = new + "." + g
+            if len(groups[0]) == 0:
+                new = new + "." + patrol
+            new = new[1:]
+            changes.append((match.start(), match.end(), new))
+    if not changes:
+        return expression
+    result = expression[: changes[0][0]]
+    for i in range(len(changes) - 1):
+        result = result + changes[i][2]
+        result = result + expression[changes[i][1] : changes[i + 1][0]]
+    result = result + changes[-1][2]
+    return result + expression[changes[-1][1] :]
+
+
+def as_set(expression):
+    """Turn a per-patrol expression into one over all patrols (legacy ``suoritusJoukko``).
+
+    ``a*b`` → ``.a*.b``. Note: legacy passes ``re.UNICODE`` as the *count*
+    argument of ``re.sub`` (32 replacements at most); kept for fidelity.
+    """
+    result = re.sub(
+        r"(([.][^-,+*/ ]+)+)(\.[^-,+*/)(]*)(?![^-,+*/() ])", r"\g<1>", expression, count=32
+    )
+    return re.sub(r"(?<![a-zA-Z.])([a-zA-Z]\w*)(?!\w*[(.])", r".\g<1>", result, count=32)
+
+
+MAX_SUBSTITUTION_ROUNDS = 50
+
+
+def substitute_parameters(formula, parameters):
+    """Substitute parameters, ``muk`` and ``suor`` until nothing changes (legacy)."""
+    params = dict(parameters)
+    changed = True
+    rounds = 0
+    while changed:
+        rounds += 1
+        if rounds > MAX_SUBSTITUTION_ROUNDS:
+            # A parameter refers to itself. Legacy Kipa hung here.
+            return "(" + formula + ")+parametrisilmukka("
+
+        old = formula
+        for name, value in params.items():
+            formula = re.sub(name + r"(?!\w+)", value, formula)
+        formula = re.sub("muk" + r"(?!\w+)", "..mukana", formula)
+        if "vartion_kaava" in params:
+            performance = params["vartion_kaava"]
+            for name, value in params.items():
+                performance = re.sub(name + r"(?!\w+)", value, performance)
+            formula = re.sub("suor" + r"(?!\w+)", as_set(performance), formula)
+        changed = formula != old
+    return formula
+
+
+def subtask_formula(task, subtask, patrol=PATROL):
+    stack = [task.key, subtask.name]
+    formula = subtask.formula
+    if formula == "ss" and subtask.inputs:
+        formula = "+".join(i.name for i in subtask.inputs)
+    formula = substitute_parameters(formula, subtask.parameters)
+    formula = make_absolute(formula, stack, patrol)
+    return re.sub("vartio" + r"(?!\w+)", patrol, formula)
+
+
+def task_formula(task, patrol=PATROL):
+    """The task's complete formula (legacy ``luoTehtavanKaava``)."""
+    parts = [(st.name, subtask_formula(task, st, patrol)) for st in task.subtasks]
+    if task.formula.lower() == "ss" and parts:
+        formula = "+".join("max([0," + f + "])" for _, f in parts)
+    else:
+        formula = task.formula.lower()
+        for name, part in parts:
+            formula = re.sub(
+                r"(?<!\w|[.])" + name + r"(?<![.])(?!\w+)(?![.])",
+                "max([0," + part + "])",
+                formula,
+            )
+    return formula.lower()

@@ -37,6 +37,7 @@ To work against PostgreSQL: `uv sync --extra postgres` and
 
 ```
 config/          settings (env-driven), urls, wsgi/asgi, middleware, system checks
+scoring/         scoring engine (pure Python): legacy XML reader, formulas, evaluator, results
 accounts/        user model, login backend, sign-up, invitations, profile
 competitions/    Competition, Membership, AccessCode, access.py (permissions),
                  cache.py (versioned cache keys), jump.py (quick-jump targets)

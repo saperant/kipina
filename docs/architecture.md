@@ -32,7 +32,8 @@ decision changes, update it here in the same commit.
 
 **Adding a dependency needs a reason in the commit message.** Current runtime
 dependencies: Django, dj-database-url (database URL parsing), whitenoise,
-gunicorn, waitress; optional psycopg (PostgreSQL) and redis.
+gunicorn, waitress, defusedxml (safe parsing of uploaded legacy XML backups);
+optional psycopg (PostgreSQL) and redis.
 
 ## Settings: one module, configured by environment
 
@@ -61,9 +62,9 @@ and moving an on-site installation trivial.
 | `maintenance` | Admin site with maintenance tools, `backup`, `cleanup` and `serve` commands |
 | `config` | Settings, URLs, WSGI/ASGI, middleware |
 
-Planned: `scoring/` as a **pure Python package without Django imports**
-(formula parser, evaluator, ranking), plus the competition data model (series,
-patrols, tasks, inputs) and an importer for old Kipa XML backups.
+`scoring/` is a **pure Python package without Django imports**: legacy XML
+reader, formula assembly, parser, evaluator and result calculation. It
+reproduces legacy Kipa's results exactly; see [scoring.md](scoring.md).
 
 ## Authentication and authorisation
 
@@ -90,10 +91,13 @@ django-allauth can be added later without changing the user model.
 
 Two kinds of things are expensive in Kipinä, and they are cached differently:
 
-1. **Compiled formulas** (planned scoring engine). Parsing a formula into an
-   AST depends only on the formula text, so the parser is memoised in the
+1. **Compiled formulas.** Parsing a formula into a tree depends only on the
+   formula text, so `scoring.evaluator.compile_formula` is memoised in the
    process by formula text (`functools.lru_cache`). No invalidation is needed.
-   Old Kipa re-parsed every formula with regexes and `eval` on every request.
+   Formulas are compiled once per task, not per patrol, and parts that don't
+   depend on the patrol (e.g. a median over all patrols) are evaluated once
+   per series. Old Kipa rebuilt and `eval`ed a formula string for every
+   patrol and task on every request.
 2. **Computed results** per series. Cached in Django's cache under keys that
    include the competition's `data_version` (`competitions/cache.py`). Every
    change to data that affects results increments the version in the same

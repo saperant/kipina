@@ -52,6 +52,7 @@ Browser tests need Chromium once: `uv run playwright install chromium`.
 | [docs/configuration.md](docs/configuration.md) | All `KIPINA_*` settings |
 | [docs/deployment.md](docs/deployment.md) | Laptop mode, containers, reverse proxy, backups |
 | [docs/development.md](docs/development.md) | Project layout, tests, conventions |
+| [docs/scoring.md](docs/scoring.md) | The scoring engine and its compatibility with legacy Kipa |
 | [docs/glossary.md](docs/glossary.md) | Finnish domain terms and their names in code |
 
 User documentation is built into the app: every page has a **? Help** button.
