@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import entry_views, series_views, views
+from . import entry_views, series_views, setup_views, views
 
 app_name = "competitions"
 
@@ -27,6 +27,30 @@ urlpatterns = [
         name="invitation_revoke",
     ),
     path("c/<slug:slug>/codes/", views.access_codes, name="access_codes"),
+    path("c/<slug:slug>/series/new/", setup_views.series_create, name="series_create"),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/edit/",
+        setup_views.series_edit,
+        name="series_edit",
+    ),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/delete/",
+        setup_views.series_delete,
+        name="series_delete",
+    ),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/patrols/new/",
+        setup_views.patrol_create,
+        name="patrol_create",
+    ),
+    path(
+        "c/<slug:slug>/patrols/<int:patrol_pk>/edit/", setup_views.patrol_edit, name="patrol_edit"
+    ),
+    path(
+        "c/<slug:slug>/patrols/<int:patrol_pk>/delete/",
+        setup_views.patrol_delete,
+        name="patrol_delete",
+    ),
     path("c/<slug:slug>/enter/", entry_views.entry_index, name="entry_index"),
     path("c/<slug:slug>/enter/<int:task_pk>/", entry_views.task_entry, name="task_entry"),
     path(

@@ -25,6 +25,9 @@
     {% if "enter_results" in access.permissions %}
       <li><a href="{% url 'competitions:entry_index' slug=competition.slug %}" role="button">{% translate "Enter results" %}</a></li>
     {% endif %}
+    {% if "edit_setup" in access.permissions %}
+      <li><a href="{% url 'competitions:series_create' slug=competition.slug %}">{% translate "New series" %}</a></li>
+    {% endif %}
     {% if "manage_access" in access.permissions %}
       <li><a href="{% url 'competitions:members' slug=competition.slug %}">{% translate "Members" %}</a></li>
       <li><a href="{% url 'competitions:access_codes' slug=competition.slug %}">{% translate "Access codes" %}</a></li>

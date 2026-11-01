@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from .models import AccessCode, Competition, Role, Task
+from .models import AccessCode, Competition, Patrol, Role, Series, Task
 
 User = get_user_model()
 
@@ -124,3 +124,53 @@ class ImportForm(forms.Form):
         if upload and upload.size > 50 * 1024 * 1024:
             self.add_error("file", _("The file is too large."))
         return cleaned
+
+
+class SeriesForm(forms.ModelForm):
+    """Series name and tie-break tasks.
+
+    Tie-breaks keep legacy semantics (the task's *position* in the series'
+    task list), but users pick a task from a list instead of typing a number.
+    """
+
+    class Meta:
+        model = Series
+        fields = ["name", "tie_break_1", "tie_break_2", "tie_break_3"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        tasks = list(self.instance.tasks.all()) if self.instance.pk else []
+        choices = [("", "—")] + [
+            (position, f"{task.number}. {task.name}")
+            for position, task in enumerate(tasks, start=1)
+        ]
+        for name in ("tie_break_1", "tie_break_2", "tie_break_3"):
+            self.fields[name] = forms.TypedChoiceField(
+                label=self.fields[name].label,
+                choices=choices,
+                coerce=int,
+                empty_value=None,
+                required=False,
+            )
+        self.fields["tie_break_1"].help_text = _(
+            "Equal totals are ordered by these tasks' points, in this order."
+        )
+
+
+class PatrolForm(forms.ModelForm):
+    class Meta:
+        model = Patrol
+        fields = ["number", "name", "group", "district", "dropped_out_from", "outside_from"]
+
+    def __init__(self, *args, series, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.series = series
+
+    def clean_number(self):
+        number = self.cleaned_data["number"]
+        clash = Patrol.objects.filter(series=self.series, number=number).exclude(
+            pk=self.instance.pk
+        )
+        if clash.exists():
+            raise forms.ValidationError(_("This series already has a patrol with this number."))
+        return number

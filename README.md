@@ -11,8 +11,8 @@ or as a **hosted service** in a container behind a reverse proxy.
 > Status: early development. In place: accounts and access control, built-in
 > help, maintenance tools and deployment; the scoring engine (reproduces old
 > Kipa's results exactly); importing old Kipa backups; results pages; and
-> keyboard-first result entry with double entry. Next: editing series,
-> patrols and tasks in Kipinä.
+> keyboard-first result entry with double entry; editing series and patrols.
+> Next: the task and formula editor.
 
 ## Quick start (development)
 

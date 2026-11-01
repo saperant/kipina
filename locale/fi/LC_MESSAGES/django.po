@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 01:54+0200\n"
+"POT-Creation-Date: 2026-11-02 01:56+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -173,6 +173,16 @@ msgstr "Tällä lyhenteellä on jo kisa."
 
 msgid "The file is too large."
 msgstr "Tiedosto on liian suuri."
+
+msgid "Equal totals are ordered by these tasks' points, in this order."
+msgstr ""
+"Tasapisteissä järjestys ratkaistaan näiden tehtävien pisteillä tässä "
+"järjestyksessä."
+
+#| msgid ""
+#| "Series %(series)s has %(count)s patrols with number %(number)s."
+msgid "This series already has a patrol with this number."
+msgstr "Sarjassa on jo vartio tällä numerolla."
 
 #, python-format
 msgid "Series %(series)s has %(count)s patrols with number %(number)s."
@@ -448,6 +458,66 @@ msgstr ""
 "Tuotiin %(series)s sarjaa, %(patrols)s vartiota, %(tasks)s tehtävää ja "
 "%(inputs)s tulosta. Tulokset tarkistettiin samoiksi kuin varmuuskopiossa."
 
+#, python-format
+#| msgid "Backup %(name)s created."
+msgid "Series %(name)s created."
+msgstr "Sarja %(name)s luotu."
+
+#| msgid "series"
+msgid "New series"
+msgstr "Uusi sarja"
+
+#| msgid "Settings saved."
+msgid "Series saved."
+msgstr "Sarja tallennettu."
+
+#, python-format
+msgid "Series %(name)s"
+msgstr "Sarja %(name)s"
+
+#, python-format
+#| msgid "Backup %(name)s deleted."
+msgid "Series %(name)s deleted."
+msgstr "Sarja %(name)s poistettu."
+
+#, python-format
+msgid ""
+"This deletes the series %(name)s with its %(patrols)s patrols, %(tasks)s "
+"tasks and all their results."
+msgstr ""
+"Tämä poistaa sarjan %(name)s sekä sen %(patrols)s vartiota, %(tasks)s "
+"tehtävää ja kaikki niiden tulokset."
+
+#, python-format
+#| msgid "Saved: patrol %(patrol)s."
+msgid "Patrol %(patrol)s added."
+msgstr "Vartio %(patrol)s lisätty."
+
+#, python-format
+#| msgid "No patrols in this series yet."
+msgid "New patrol in %(series)s"
+msgstr "Uusi vartio sarjaan %(series)s"
+
+#, python-format
+#| msgid "Saved: patrol %(patrol)s."
+msgid "Patrol %(patrol)s saved."
+msgstr "Vartio %(patrol)s tallennettu."
+
+#, python-format
+#| msgid "Saved: patrol %(patrol)s."
+msgid "Patrol %(patrol)s"
+msgstr "Vartio %(patrol)s"
+
+#, python-format
+#| msgid "Saved: patrol %(patrol)s."
+msgid "Patrol %(patrol)s deleted."
+msgstr "Vartio %(patrol)s poistettu."
+
+#, python-format
+msgid ""
+"This deletes patrol %(patrol)s and the %(count)s results entered for it."
+msgstr "Tämä poistaa vartion %(patrol)s ja sille syötetyt %(count)s tulosta."
+
 msgid "not entered or not checked"
 msgstr "syöttämättä tai tarkistamatta"
 
@@ -546,6 +616,10 @@ msgstr "Tulosten syöttö"
 
 msgid "Results"
 msgstr "Tulokset"
+
+#| msgid "Members and roles"
+msgid "Series and patrols"
+msgstr "Sarjat ja vartiot"
 
 msgid "Importing from old Kipa"
 msgstr "Tuonti vanhasta Kipasta"
@@ -1001,6 +1075,14 @@ msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
 msgid "Continue"
 msgstr "Jatka"
 
+#| msgid "patrol"
+msgid "Add patrol"
+msgstr "Lisää vartio"
+
+#| msgid "series"
+msgid "Edit series"
+msgstr "Muokkaa sarjaa"
+
 msgid "Number"
 msgstr "Numero"
 
@@ -1061,6 +1143,26 @@ msgstr "Kaava"
 
 msgid "Parameters"
 msgstr "Parametrit"
+
+msgid "Delete"
+msgstr "Poista"
+
+#, python-format
+msgid "Delete %(name)s?"
+msgstr "Poistetaanko %(name)s?"
+
+msgid "This cannot be undone. Make a backup first if you are unsure."
+msgstr "Poistoa ei voi perua. Ota ensin varmuuskopio, jos et ole varma."
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Save and add another"
+msgstr "Tallenna ja lisää seuraava"
+
+#| msgid "Delete"
+msgid "Delete…"
+msgstr "Poista…"
 
 msgid "First entry"
 msgstr "Ensimmäinen syöttö"
@@ -1141,9 +1243,6 @@ msgstr "Tiedosto"
 
 msgid "Size"
 msgstr "Koko"
-
-msgid "Delete"
-msgstr "Poista"
 
 msgid "No backups yet."
 msgstr "Varmuuskopioita ei ole vielä."

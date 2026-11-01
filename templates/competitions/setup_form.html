@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{{ title }} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "setup" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{{ title }}</h1>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Save" %}</button>
+    {% if add_another %}<button type="submit" name="add_another" value="1" class="secondary">{% translate "Save and add another" %}</button>{% endif %}
+  </form>
+  {% if delete_link %}<p><a href="{{ delete_link }}" class="secondary">{% translate "Delete…" %}</a></p>{% endif %}
+</article>
+{% endblock %}
