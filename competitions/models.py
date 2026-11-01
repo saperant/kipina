@@ -35,6 +35,11 @@ class Competition(models.Model):
         default=False,
         help_text=_("Anyone, also without logging in, may view the results."),
     )
+    data_version = models.PositiveBigIntegerField(
+        default=1,
+        editable=False,
+        help_text="Incremented when data affecting results changes; part of cache keys.",
+    )
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

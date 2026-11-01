@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ title }}{% endblock %}
+{% block nav_context %}<li class="crumb"><a href="{% url 'guide:index' %}">{% translate "Help" %}</a></li>{% endblock %}
+{% block content %}
+<div class="grid">
+  <article class="help-body">
+    <h1>{{ title }}</h1>
+    {{ body }}
+  </article>
+</div>
+<h2>{% translate "Help topics" %}</h2>
+<ul class="help-topics">
+  {% for slug, name in topics.items %}
+    <li>{% if slug == topic %}<strong>{{ name }}</strong>{% else %}<a href="{% url 'guide:topic' topic=slug %}">{{ name }}</a>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

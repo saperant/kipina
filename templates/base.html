@@ -1,32 +1,33 @@
-{% load static i18n %}<!doctype html>
+{% load static i18n guide %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} – Kipinä</title>
+  <link rel="icon" href="{% static 'img/kipina.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/kipina.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/kipina.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <header class="container">
-    <nav>
+  <header class="site-header">
+    <nav class="container">
       <ul>
-        <li><a href="{% url 'competitions:list' %}" class="brand"><strong>Kipinä</strong></a></li>
+        <li><a href="{% url 'competitions:list' %}" class="brand"><img src="{% static 'img/kipina.svg' %}" alt="">Kipinä</a></li>
         {% block nav_context %}{% endblock %}
       </ul>
       <ul>
+        <li>{% block help %}{% help_button "index" %}{% endblock %}</li>
         {% if user.is_authenticated %}
           {% if user.is_staff %}
-            <li><a href="{% url 'accounts:site_invitations' %}">{% translate "Invitations" %}</a></li>
-            <li><a href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
+            <li><a href="{% url 'admin:index' %}">{% translate "Administration" %}</a></li>
           {% endif %}
           <li><a href="{% url 'accounts:profile' %}">{{ user }}</a></li>
           <li>
             <form method="post" action="{% url 'accounts:logout' %}" class="inline">
-              {% csrf_token %}
-              <button type="submit" class="secondary outline">{% translate "Log out" %}</button>
+              {% csrf_token %}<button type="submit" class="link">{% translate "Log out" %}</button>
             </form>
           </li>
         {% else %}
@@ -34,9 +35,19 @@
           <li><a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></li>
           {% if SIGNUP_OPEN %}<li><a href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a></li>{% endif %}
         {% endif %}
+        {% get_available_languages as LANGUAGES %}{% if LANGUAGES|length > 1 %}
+        <li>
+          <form method="post" action="{% url 'set_language' %}" class="inline language-switch">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% for code, name in LANGUAGES %}{% if code != LANGUAGE_CODE %}
+              <button type="submit" name="language" value="{{ code }}" class="link" lang="{{ code }}">{{ code|language_name_local }}</button>
+            {% endif %}{% endfor %}
+          </form>
+        </li>{% endif %}
       </ul>
     </nav>
   </header>
+
   <main class="container">
     {% if messages %}
       <section class="messages" aria-live="polite">
@@ -47,5 +58,16 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Kipinä · {% translate "results service for scout skill competitions" %} · <a href="{% url 'guide:index' %}">{% translate "Help" %}</a>
+    </div>
+  </footer>
+
+  <aside id="help-panel" class="help-panel" hidden aria-label="{% translate 'Help' %}">
+    <button type="button" class="close secondary outline" data-close-help aria-label="{% translate 'Close help' %}">✕</button>
+    <div id="help-panel-body"></div>
+  </aside>
 </body>
 </html>

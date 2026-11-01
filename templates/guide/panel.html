@@ -1,0 +1,6 @@
+{% load i18n %}<div class="help-body">
+  <h2>{{ title }}</h2>
+  {{ body }}
+  <hr>
+  <p><a href="{% url 'guide:index' %}">{% translate "All help topics" %}</a></p>
+</div>

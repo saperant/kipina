@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide %}
 {% block title %}{% translate "Delete competition" %}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "settings" %}{% endblock %}
 {% block content %}
 <article class="narrow">
   <h1>{% translate "Delete competition" %}</h1>

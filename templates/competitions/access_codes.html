@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide %}
 {% block title %}{% translate "Access codes" %}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "access-codes" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Access codes" %}</h1>
 <p class="muted">{% translate "Access codes let checkpoint judges enter results without an account. Each code is shown only once, when it is created." %}</p>

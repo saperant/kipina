@@ -1,29 +1,188 @@
-/* Kipinä's own styles on top of Pico.css. Keep this small. */
+/*
+ * Kipinä theme: a warm campfire / scout look on top of Pico.css.
+ * Light theme = canvas tent by day, dark theme = campfire at night.
+ * Keep this file small and readable; no build step.
+ */
 
 :root {
-  --kipina-accent: #c2410c; /* ember orange */
+  --kipina-forest: #2f5d3a;
+  --kipina-forest-dark: #234a2d;
+  --kipina-ember: #d9622b;
+  --kipina-ember-soft: #f3d9c6;
+  --kipina-gold: #f8c537;
+  --kipina-bark: #6b4428;
+  --kipina-canvas: #fbf6ec;
+  --kipina-canvas-deep: #f2e8d5;
+  --kipina-ink: #2b2a26;
 }
 
-.brand { color: var(--kipina-accent); }
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+  --pico-font-family-sans-serif: ui-rounded, "Nunito", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --pico-border-radius: 0.75rem;
+  --pico-background-color: var(--kipina-canvas);
+  --pico-color: var(--kipina-ink);
+  --pico-muted-color: #6f675b;
+  --pico-muted-border-color: #e3d6bf;
+  --pico-card-background-color: #fffdf8;
+  --pico-card-sectioning-background-color: var(--kipina-canvas-deep);
+  --pico-card-box-shadow: 0 1px 0 #e3d6bf, 0 6px 18px rgba(107, 68, 40, 0.08);
+  --pico-primary: var(--kipina-forest);
+  --pico-primary-background: var(--kipina-forest);
+  --pico-primary-border: var(--kipina-forest);
+  --pico-primary-underline: rgba(47, 93, 58, 0.5);
+  --pico-primary-hover: var(--kipina-forest-dark);
+  --pico-primary-hover-background: var(--kipina-forest-dark);
+  --pico-primary-hover-border: var(--kipina-forest-dark);
+  --pico-primary-focus: rgba(47, 93, 58, 0.3);
+  --pico-primary-inverse: #fff;
+  --pico-form-element-background-color: #fffdf8;
+  --pico-form-element-border-color: #d8c8ab;
+  --pico-form-element-focus-color: var(--kipina-ember);
+  --pico-table-border-color: #e9dcc5;
+  --kipina-header-bg: var(--kipina-forest);
+  --kipina-header-fg: #fdf7ea;
+}
 
+@media only screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --pico-background-color: #1b211d;
+    --pico-color: #efe6d4;
+    --pico-muted-color: #b2a68f;
+    --pico-muted-border-color: #39433b;
+    --pico-card-background-color: #232b25;
+    --pico-card-sectioning-background-color: #2a332c;
+    --pico-card-box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    --pico-primary: #e8894f;
+    --pico-primary-background: #c7552a;
+    --pico-primary-border: #c7552a;
+    --pico-primary-underline: rgba(232, 137, 79, 0.5);
+    --pico-primary-hover: #f0a374;
+    --pico-primary-hover-background: #b04a22;
+    --pico-primary-hover-border: #b04a22;
+    --pico-primary-focus: rgba(232, 137, 79, 0.35);
+    --pico-primary-inverse: #fff;
+    --pico-form-element-background-color: #1f2621;
+    --pico-form-element-border-color: #445046;
+    --pico-table-border-color: #39433b;
+    --kipina-header-bg: #141a16;
+    --kipina-header-fg: #efe6d4;
+  }
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main { flex: 1; }
+
+/* --- Header: a forest-green band with the campfire logo --- */
+.site-header {
+  background: var(--kipina-header-bg);
+  color: var(--kipina-header-fg);
+  padding-block: 0;
+  box-shadow: 0 3px 0 var(--kipina-ember);
+  margin-bottom: 2rem;
+}
+.site-header nav a,
+.site-header nav summary,
+.site-header nav .muted { color: var(--kipina-header-fg); }
+.site-header nav a:hover { color: var(--kipina-gold); }
+.site-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.site-header .brand img { width: 2.2rem; height: 2.2rem; }
+.site-header .crumb::before { content: "›"; margin-right: 0.75rem; opacity: 0.6; }
+.site-header button.link {
+  background: none; border: none; color: var(--kipina-header-fg);
+  padding: 0; margin: 0; text-decoration: underline; cursor: pointer;
+}
+.site-header select { margin: 0; padding-block: 0.25rem; width: auto; font-size: 0.875rem; }
+
+/* --- Footer: treeline silhouette --- */
+.site-footer {
+  margin-top: 3rem;
+  padding: 3.5rem 0 1rem;
+  color: var(--pico-muted-color);
+  font-size: 0.85rem;
+  background:
+    url("../img/treeline.svg") repeat-x top / auto 3rem;
+}
+
+/* --- Help: "?" button + side panel --- */
+.help-button {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  text-decoration: none;
+}
+.help-button span {
+  display: inline-grid; place-items: center;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--kipina-gold); color: var(--kipina-ink); font-weight: 800;
+}
+.help-panel {
+  position: fixed; inset: 0 0 0 auto; z-index: 50;
+  width: min(30rem, 100vw); overflow-y: auto;
+  padding: 1.5rem; background: var(--pico-card-background-color);
+  border-left: 4px solid var(--kipina-ember);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.18);
+}
+.help-panel[hidden] { display: none; }
+.help-panel .close { float: right; margin: 0; padding: 0.25rem 0.75rem; }
+.help-body h2 { font-size: 1.3rem; }
+.help-body h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+.help-topics { columns: 2 12rem; }
+kbd { background: var(--kipina-canvas-deep); color: var(--kipina-ink); }
+
+/* --- Bits and pieces --- */
+.narrow { max-width: 34rem; }
+.muted { color: var(--pico-muted-color); }
 form.inline { display: inline; margin: 0; }
-form.inline button { margin: 0; padding: 0.25rem 0.75rem; }
+form.inline button, form.inline select { margin: 0; padding: 0.25rem 0.75rem; width: auto; display: inline-block; }
 
-.message { padding: 0.75rem 1rem; border-radius: var(--pico-border-radius); background: var(--pico-card-background-color); border-left: 4px solid var(--pico-primary); }
+.messages { margin-bottom: 1.5rem; }
+.message {
+  padding: 0.75rem 1rem; margin-bottom: 0.5rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-card-background-color);
+  border-left: 5px solid var(--pico-primary);
+}
 .message-error { border-left-color: #b91c1c; }
-.message-success { border-left-color: #15803d; }
+.message-success { border-left-color: #3f8f4f; }
+.message-warning { border-left-color: var(--kipina-gold); }
+small.message-error { color: #b91c1c; }
 
 .secret {
   font-family: var(--pico-font-family-monospace);
-  font-size: 1.5rem;
-  letter-spacing: 0.1em;
+  font-size: 1.75rem; letter-spacing: 0.12em;
   user-select: all;
 }
 .secret-url { font-family: var(--pico-font-family-monospace); word-break: break-all; user-select: all; }
 
-.muted { color: var(--pico-muted-color); }
+/* "Badge" for roles, like a scout patch */
+.badge {
+  display: inline-block; padding: 0.1rem 0.6rem; border-radius: 999px;
+  font-size: 0.8rem; font-weight: 700;
+  background: var(--kipina-ember-soft); color: var(--kipina-bark);
+  border: 1px dashed var(--kipina-bark);
+}
+
+.card-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.card-grid article { margin: 0; }
+.card-grid a.card { text-decoration: none; color: inherit; display: block; height: 100%; }
+.card-grid a.card article { height: 100%; transition: transform 0.1s; }
+.card-grid a.card:hover article { transform: translateY(-2px); border-color: var(--kipina-ember); }
+
+.empty-state { text-align: center; padding: 2rem 1rem; }
+.empty-state img { width: 4rem; opacity: 0.85; }
 
 @media print {
-  header, form, .messages { display: none !important; }
+  .site-header, .site-footer, .help-panel, form, .messages { display: none !important; }
+  body { background: #fff; color: #000; }
 }
-.narrow { max-width: 32rem; }

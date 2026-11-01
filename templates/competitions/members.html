@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide %}
 {% block title %}{% translate "Members" %}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "members" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Members" %}</h1>
 <table>

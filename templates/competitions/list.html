@@ -1,19 +1,31 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide static %}
 {% block title %}{% translate "Competitions" %}{% endblock %}
+{% block help %}{% help_button "competitions" %}{% endblock %}
 {% block content %}
-<h1>{% translate "Competitions" %}</h1>
+<hgroup>
+  <h1>{% translate "Competitions" %}</h1>
+  <p>{% translate "Gather round – here are the competitions you can see." %}</p>
+</hgroup>
 {% if user.is_authenticated and user.can_create_competitions %}
   <p><a href="{% url 'competitions:create' %}" role="button">{% translate "New competition" %}</a></p>
 {% endif %}
 {% if competitions %}
-  <ul>
+  <div class="card-grid">
   {% for competition in competitions %}
-    <li><a href="{{ competition.get_absolute_url }}">{{ competition.name }}</a></li>
+    <a class="card" href="{{ competition.get_absolute_url }}">
+      <article>
+        <strong>{{ competition.name }}</strong>
+        <br><small class="muted">{{ competition.created_at|date:"SHORT_DATE_FORMAT" }}{% if competition.results_public %} · {% translate "public results" %}{% endif %}</small>
+      </article>
+    </a>
   {% endfor %}
-  </ul>
+  </div>
 {% else %}
-  <p class="muted">{% translate "No competitions to show." %}
-  {% if not user.is_authenticated %}{% translate "Log in or enter an access code to see more." %}{% endif %}</p>
+  <div class="empty-state">
+    <img src="{% static 'img/kipina.svg' %}" alt="">
+    <p>{% translate "The campfire is ready, but there are no competitions to show yet." %}</p>
+    {% if not user.is_authenticated %}<p class="muted">{% translate "Log in or enter an access code to see more." %}</p>{% endif %}
+  </div>
 {% endif %}
 {% if request.session.kipina_access_codes %}
   <form method="post" action="{% url 'competitions:forget_codes' %}">

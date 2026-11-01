@@ -1,6 +1,7 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide %}
 {% block title %}{% if competition %}{% translate "Settings" %}{% else %}{% translate "New competition" %}{% endif %}{% endblock %}
 {% block nav_context %}{% if competition %}{% include "competitions/_nav.html" %}{% endif %}{% endblock %}
+{% block help %}{% help_button "settings" %}{% endblock %}
 {% block content %}
 <article class="narrow">
   <h1>{% if competition %}{% translate "Settings" %}{% else %}{% translate "New competition" %}{% endif %}</h1>

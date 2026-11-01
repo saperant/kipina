@@ -79,6 +79,7 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 INSTALLED_APPS = [
     "accounts",
     "competitions",
+    "guide",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -92,6 +93,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "config.middleware.KipinaLocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -212,9 +214,34 @@ X_FRAME_OPTIONS = "DENY"
 LANGUAGE_CODE = env("LANGUAGE_CODE", "fi")
 LANGUAGES = [("fi", _("Finnish")), ("en", _("English"))]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+USE_BROWSER_LANGUAGE = env_bool("USE_BROWSER_LANGUAGE", False)
 TIME_ZONE = env("TIME_ZONE", "Europe/Helsinki")
 USE_I18N = True
 USE_TZ = True
+
+# --- Caching ----------------------------------------------------------------
+# Cached values that depend on competition data are keyed by the
+# competition's data version (see competitions/cache.py), so a stale entry is
+# never read even when every worker process has its own local-memory cache.
+# KIPINA_CACHE_URL: locmem:// (default), db:// (shared, uses the database) or
+# redis://host:6379/0 (shared; needs the "redis" extra).
+
+
+def _cache_config(url):
+    if url.startswith("locmem://"):
+        return {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "kipina"}
+    if url.startswith("db://"):
+        return {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "kipina_cache",
+        }
+    if url.startswith(("redis://", "rediss://")):
+        return {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": url}
+    raise ImproperlyConfigured("KIPINA_CACHE_URL must be locmem://, db:// or redis://...")
+
+
+CACHE_URL = env("CACHE_URL", "locmem://")
+CACHES = {"default": {**_cache_config(CACHE_URL), "KEY_PREFIX": "kipina", "TIMEOUT": 3600}}
 
 # --- Static files -----------------------------------------------------------
 

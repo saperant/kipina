@@ -1,5 +1,6 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide %}
 {% block title %}{% translate "Invitations" %}{% endblock %}
+{% block help %}{% help_button "account" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Invite users" %}</h1>
 {% if created %}{% include "invitation_created.html" %}{% endif %}

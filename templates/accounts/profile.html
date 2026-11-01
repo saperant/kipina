@@ -1,5 +1,6 @@
-{% extends "base.html" %}{% load i18n %}
+{% extends "base.html" %}{% load i18n guide %}
 {% block title %}{% translate "Your details" %}{% endblock %}
+{% block help %}{% help_button "account" %}{% endblock %}
 {% block content %}
 <article class="narrow">
   <h1>{% translate "Your details" %}</h1>
