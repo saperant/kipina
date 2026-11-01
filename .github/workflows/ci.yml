@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py makemigrations --check --dry-run
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: kipina
+          POSTGRES_PASSWORD: kipina
+          POSTGRES_DB: kipina
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kipina" --health-interval 5s --health-retries 10
+    env:
+      KIPINA_DATABASE_URL: ${{ matrix.database == 'postgres' && 'postgres://kipina:kipina@localhost:5432/kipina' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --extra postgres
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t kipina:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name kipina -p 8000:8000 -e KIPINA_ALLOWED_HOSTS=localhost kipina:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/healthz && break; sleep 1; done
+          curl -sf -H "Host: localhost" http://localhost:8000/ | grep -q "Kipinä"

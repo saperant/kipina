@@ -1,0 +1,54 @@
+# Kipinä with PostgreSQL behind Caddy.
+#   cp deploy/env.example .env   # and edit it
+#   docker compose up -d
+#   docker compose exec app python manage.py createsuperuser
+# For SQLite instead of PostgreSQL, remove the db service and
+# KIPINA_DATABASE_URL; the database file then lives in the app-data volume.
+
+services:
+  app:
+    build: .
+    image: kipina:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      KIPINA_DATABASE_URL: postgres://kipina:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/kipina
+      KIPINA_BEHIND_PROXY: "true"
+    volumes:
+      - app-data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: docker.io/library/postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kipina
+      POSTGRES_USER: kipina
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kipina -d kipina"]
+      interval: 5s
+      retries: 10
+
+  caddy:
+    image: docker.io/library/caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      KIPINA_DOMAIN: ${KIPINA_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - app
+
+volumes:
+  app-data:
+  db-data:
+  caddy-data:

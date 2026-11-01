@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from datetime import timedelta
 
@@ -5,6 +6,7 @@ import pytest
 from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.core.management import call_command
+from django.db import connection
 from django.urls import reverse
 from django.utils import timezone
 
@@ -37,7 +39,8 @@ def test_maintenance_page_shows_status(admin_client):
     response = admin_client.get(reverse("admin:maintenance"))
     assert response.status_code == 200
     status = response.context["status"]
-    assert status["database"]["vendor"] == "sqlite"
+    assert status["database"]["vendor"] == connection.vendor
+    assert status["database"]["size"] is not None
     assert status["database"]["unapplied_migrations"] == []
     assert status["counts"]["users"] == 1
 
@@ -52,8 +55,15 @@ def test_backup_create_download_delete(admin_client, data_dir, competition):
     admin_client.post(reverse("admin:maintenance_backup"))
     [path] = backup.list_backups()
     assert path.parent == data_dir / "backups"
-    with sqlite3.connect(path) as db:
-        assert db.execute("SELECT slug FROM competitions_competition").fetchall() == [("kide25",)]
+    if connection.vendor == "sqlite":
+        with sqlite3.connect(path) as db:
+            rows = db.execute("SELECT slug FROM competitions_competition").fetchall()
+        assert rows == [("kide25",)]
+    else:
+        dump = json.loads(path.read_text())
+        assert {"model": "competitions.competition", "slug": "kide25"} in [
+            {"model": o["model"], "slug": o["fields"].get("slug")} for o in dump
+        ]
 
     response = admin_client.get(reverse("admin:maintenance_backup_download", args=[path.name]))
     assert response.status_code == 200
@@ -114,6 +124,7 @@ def test_unknown_action_and_get_are_rejected(admin_client):
     )
 
 
+@pytest.mark.skipif(connection.vendor != "sqlite", reason="SQLite only")
 def test_backup_refuses_to_run_inside_transaction():
     with pytest.raises(RuntimeError):
         backup.create_backup()

@@ -1,0 +1,11 @@
+.git
+.venv
+legacy
+PLAN.md
+var
+staticfiles
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+e2e

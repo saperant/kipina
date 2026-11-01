@@ -16,3 +16,21 @@ class KipinaLocaleMiddleware(LocaleMiddleware):
             return super().process_request(request)
         translation.activate(settings.LANGUAGE_CODE)
         request.LANGUAGE_CODE = translation.get_language()
+
+
+class HealthCheckMiddleware:
+    """Answer /healthz before host validation and everything else.
+
+    Container health checks call http://127.0.0.1:8000/healthz, which is not
+    in ALLOWED_HOSTS on a production install.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if request.path == "/healthz":
+            from django.http import HttpResponse
+
+            return HttpResponse("ok", content_type="text/plain")
+        return self.get_response(request)
