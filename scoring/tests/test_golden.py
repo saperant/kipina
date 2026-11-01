@@ -47,3 +47,41 @@ def test_large_competition_is_fast():
     golden.snapshot(competition)
     # Legacy Kipa needed ~17 s for this competition.
     assert time.perf_counter() - started < 5
+
+
+def _expected_cases():
+    for path in sorted((DATA / "fixtures").glob("*.xml.gz")):
+        competition = legacy_xml.read(path)
+        if competition.expected_results:
+            yield pytest.param(path, id=path.name[:-7])
+
+
+@pytest.mark.parametrize("source", list(_expected_cases()))
+def test_human_confirmed_expected_results(source):
+    """Legacy fixtures store expected scores confirmed by people (TestausTulos).
+
+    Compared like legacy Kipa's own test: as decimals when numeric, else as text.
+    """
+    from decimal import Decimal, InvalidOperation
+
+    from scoring.calculate import calculate_series
+
+    competition = legacy_xml.read(source)
+    cells = {}
+    for series in competition.series:
+        result = calculate_series(competition, series)
+        for row in result.rows:
+            for task, value in zip(series.tasks, row.cells, strict=True):
+                cells[(row.patrol.id, task.id)] = value
+    checked = 0
+    for expected in competition.expected_results:
+        key = (expected.patrol_id, expected.task_id)
+        if key not in cells:
+            continue
+        actual = cells[key]
+        try:
+            assert actual == Decimal(expected.points), key
+        except InvalidOperation:
+            assert str(actual) == expected.points, key
+        checked += 1
+    assert checked
