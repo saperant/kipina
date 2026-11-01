@@ -1,0 +1,12 @@
+{% load i18n %}{% csrf_token %}
+{% if form.non_field_errors %}<p class="message message-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+{% for field in form.visible_fields %}
+  {% if field.widget_type == "checkbox" %}
+    <label>{{ field }} {{ field.label }}</label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.errors %}<small class="message-error" id="{{ field.id_for_label }}-errors">{{ field.errors|join:" " }}</small>{% elif field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+{% endfor %}

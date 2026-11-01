@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block content %}
+<h1>{{ competition.name }}</h1>
+<p class="muted">{% translate "Your role" %}: {{ access.role.label }}</p>
+<p class="muted">{% translate "Series, patrols, tasks, result entry and results will appear here." %}</p>
+<nav>
+  <ul>
+    {% if "manage_access" in access.permissions %}
+      <li><a href="{% url 'competitions:members' slug=competition.slug %}">{% translate "Members" %}</a></li>
+      <li><a href="{% url 'competitions:access_codes' slug=competition.slug %}">{% translate "Access codes" %}</a></li>
+    {% endif %}
+    {% if "manage_competition" in access.permissions %}
+      <li><a href="{% url 'competitions:settings' slug=competition.slug %}">{% translate "Settings" %}</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% if access.membership %}
+  <form method="post" action="{% url 'competitions:leave' slug=competition.slug %}">
+    {% csrf_token %}<button type="submit" class="secondary outline">{% translate "Leave competition" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

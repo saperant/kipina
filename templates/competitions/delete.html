@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Delete competition" %}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Delete competition" %}</h1>
+  <p>{% blocktranslate with name=competition.name %}This permanently deletes <strong>{{ name }}</strong> and all its data. Make a backup first.{% endblocktranslate %}</p>
+  <form method="post">
+    {% csrf_token %}
+    <label for="confirm_slug">{% blocktranslate with slug=competition.slug %}Type <code>{{ slug }}</code> to confirm{% endblocktranslate %}</label>
+    <input type="text" id="confirm_slug" name="confirm_slug" autocomplete="off" required>
+    <button type="submit" class="contrast">{% translate "Delete permanently" %}</button>
+  </form>
+</article>
+{% endblock %}

@@ -1,0 +1,29 @@
+/* Kipinä's own styles on top of Pico.css. Keep this small. */
+
+:root {
+  --kipina-accent: #c2410c; /* ember orange */
+}
+
+.brand { color: var(--kipina-accent); }
+
+form.inline { display: inline; margin: 0; }
+form.inline button { margin: 0; padding: 0.25rem 0.75rem; }
+
+.message { padding: 0.75rem 1rem; border-radius: var(--pico-border-radius); background: var(--pico-card-background-color); border-left: 4px solid var(--pico-primary); }
+.message-error { border-left-color: #b91c1c; }
+.message-success { border-left-color: #15803d; }
+
+.secret {
+  font-family: var(--pico-font-family-monospace);
+  font-size: 1.5rem;
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+.secret-url { font-family: var(--pico-font-family-monospace); word-break: break-all; user-select: all; }
+
+.muted { color: var(--pico-muted-color); }
+
+@media print {
+  header, form, .messages { display: none !important; }
+}
+.narrow { max-width: 32rem; }

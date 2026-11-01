@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Invitations" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Invite users" %}</h1>
+{% if created %}{% include "invitation_created.html" %}{% endif %}
+<form method="post">
+  {% include "form_snippet.html" %}
+  <button type="submit">{% translate "Invite" %}</button>
+</form>
+<h2>{% translate "Pending invitations" %}</h2>
+{% include "pending_invitations.html" with invitations=pending revoke_url_name="accounts:revoke_site_invitation" %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Create an account" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Create an account" %}</h1>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Create account" %}</button>
+  </form>
+  <p>{% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></p>
+</article>
+{% endblock %}

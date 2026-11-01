@@ -1,0 +1,4 @@
+{% load i18n %}<p>
+{% if invitation.invited_by %}{% blocktranslate with inviter=invitation.invited_by %}{{ inviter }} has invited you to Kipinä.{% endblocktranslate %}{% else %}{% translate "You have been invited to Kipinä." %}{% endif %}
+{% if invitation.competition %}{% blocktranslate with competition=invitation.competition.name role=invitation.get_role_display %}You will join <strong>{{ competition }}</strong> as {{ role }}.{% endblocktranslate %}{% endif %}
+</p>

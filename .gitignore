@@ -1,0 +1,17 @@
+# Private reference material, kept out of the repository on purpose
+/legacy/
+/PLAN.md
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local state
+/var/
+/staticfiles/
+*.sqlite3
+*.sqlite3-*
+.env

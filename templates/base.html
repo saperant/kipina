@@ -1,0 +1,51 @@
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} – Kipinä</title>
+  <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/kipina.css' %}">
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header class="container">
+    <nav>
+      <ul>
+        <li><a href="{% url 'competitions:list' %}" class="brand"><strong>Kipinä</strong></a></li>
+        {% block nav_context %}{% endblock %}
+      </ul>
+      <ul>
+        {% if user.is_authenticated %}
+          {% if user.is_staff %}
+            <li><a href="{% url 'accounts:site_invitations' %}">{% translate "Invitations" %}</a></li>
+            <li><a href="{% url 'admin:index' %}">{% translate "Admin" %}</a></li>
+          {% endif %}
+          <li><a href="{% url 'accounts:profile' %}">{{ user }}</a></li>
+          <li>
+            <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+              {% csrf_token %}
+              <button type="submit" class="secondary outline">{% translate "Log out" %}</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="{% url 'competitions:redeem_code' %}">{% translate "Access code" %}</a></li>
+          <li><a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></li>
+          {% if SIGNUP_OPEN %}<li><a href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a></li>{% endif %}
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+  <main class="container">
+    {% if messages %}
+      <section class="messages" aria-live="polite">
+        {% for message in messages %}
+          <p class="message message-{{ message.tags }}" role="status">{{ message }}</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Members" %}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Members" %}</h1>
+<table>
+  <thead><tr><th>{% translate "User" %}</th><th>{% translate "Role" %}</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row.membership.user }} <small class="muted">{{ row.membership.user.username }}</small></td>
+      <td>
+        {% if row.editable %}
+          <form method="post" class="inline" action="{% url 'competitions:member_change_role' slug=competition.slug pk=row.membership.pk %}">
+            {% csrf_token %}{{ row.form.role }}
+            <button type="submit" class="secondary outline">{% translate "Change" %}</button>
+          </form>
+        {% else %}{{ row.membership.get_role_display }}{% endif %}
+      </td>
+      <td>
+        {% if row.editable %}
+          <form method="post" class="inline" action="{% url 'competitions:member_remove' slug=competition.slug pk=row.membership.pk %}">
+            {% csrf_token %}<button type="submit" class="secondary outline">{% translate "Remove" %}</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>{% translate "Add a member" %}</h2>
+<p class="muted">{% translate "Enter the username or email address of an existing user. If nobody has the email address yet, an invitation is created." %}</p>
+{% if created_invitation %}{% include "invitation_created.html" with created=created_invitation %}{% endif %}
+<form method="post">
+  {% include "form_snippet.html" %}
+  <button type="submit">{% translate "Add" %}</button>
+</form>
+
+<h2>{% translate "Pending invitations" %}</h2>
+{% include "pending_invitations.html" with invitations=pending_invitations revoke_url_name="competitions:invitation_revoke" %}
+{% endblock %}

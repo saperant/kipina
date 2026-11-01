@@ -1,0 +1,42 @@
+[project]
+name = "kipina"
+description = "Kipinä – results service for scout skill competitions"
+license = "GPL-3.0-or-later"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "dj-database-url>=2.3",
+    "django>=5.2,<5.3",
+    "gunicorn>=23",
+    "whitenoise>=6.8",
+]
+
+[project.optional-dependencies]
+postgres = [
+    "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.3",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.test_settings"
+python_files = ["test_*.py"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["legacy", "*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "C4", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]
+"conftest.py" = ["S105", "S106", "S107"]

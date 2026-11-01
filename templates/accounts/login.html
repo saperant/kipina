@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Log in" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Log in" %}</h1>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">{% translate "Log in" %}</button>
+  </form>
+  <p>
+    <a href="{% url 'accounts:password_reset' %}">{% translate "Forgot your password?" %}</a>
+    {% if SIGNUP_OPEN %} · <a href="{% url 'accounts:signup' %}">{% translate "Create an account" %}</a>{% endif %}
+    · <a href="{% url 'competitions:redeem_code' %}">{% translate "I have an access code" %}</a>
+  </p>
+</article>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Your details" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Your details" %}</h1>
+  <p>{% translate "Username" %}: <strong>{{ user.username }}</strong></p>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Save" %}</button>
+  </form>
+  <p><a href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a></p>
+</article>
+{% endblock %}

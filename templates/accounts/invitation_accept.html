@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Invitation" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Invitation" %}</h1>
+  {% include "accounts/invitation_summary.html" %}
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">{% blocktranslate %}Accept as {{ user }}{% endblocktranslate %}</button>
+  </form>
+</article>
+{% endblock %}

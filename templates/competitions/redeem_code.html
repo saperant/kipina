@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Access code" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Access code" %}</h1>
+  <p>{% translate "Enter the code you got from the competition's results office." %}</p>
+  <form method="post" action="{% url 'competitions:redeem_code' %}">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Continue" %}</button>
+  </form>
+</article>
+{% endblock %}

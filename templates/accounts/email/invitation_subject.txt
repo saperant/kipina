@@ -1,0 +1,1 @@
+{% load i18n %}{% if invitation.competition %}{% blocktranslate with competition=invitation.competition.name %}Invitation to {{ competition }} in Kipinä{% endblocktranslate %}{% else %}{% translate "Invitation to Kipinä" %}{% endif %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Access codes" %}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Access codes" %}</h1>
+<p class="muted">{% translate "Access codes let checkpoint judges enter results without an account. Each code is shown only once, when it is created." %}</p>
+
+{% if created %}
+<article>
+  <header>{% blocktranslate with label=created.access_code.label %}New code for “{{ label }}”{% endblocktranslate %}</header>
+  <p class="secret">{{ created.code }}</p>
+  <p>{% translate "Or open this link:" %} <span class="secret-url">{{ created.url }}</span></p>
+</article>
+{% endif %}
+
+<form method="post">
+  {% include "form_snippet.html" %}
+  <button type="submit">{% translate "Create code" %}</button>
+</form>
+
+<table>
+  <thead><tr><th>{% translate "Label" %}</th><th>{% translate "Role" %}</th><th>{% translate "Expires" %}</th><th>{% translate "Last used" %}</th><th></th></tr></thead>
+  <tbody>
+  {% for code in codes %}
+    <tr{% if not code.is_usable %} class="muted"{% endif %}>
+      <td>{{ code.label }}</td>
+      <td>{{ code.get_role_display }}</td>
+      <td>{{ code.expires_at|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+      <td>{{ code.last_used_at|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
+      <td>
+        {% if code.revoked_at %}{% translate "Revoked" %}
+        {% elif not code.is_usable %}{% translate "Expired" %}
+        {% else %}
+          <form method="post" class="inline" action="{% url 'competitions:access_code_revoke' slug=competition.slug pk=code.pk %}">
+            {% csrf_token %}<button type="submit" class="secondary outline">{% translate "Revoke" %}</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="muted">{% translate "No access codes yet." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

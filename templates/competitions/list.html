@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Competitions" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Competitions" %}</h1>
+{% if user.is_authenticated and user.can_create_competitions %}
+  <p><a href="{% url 'competitions:create' %}" role="button">{% translate "New competition" %}</a></p>
+{% endif %}
+{% if competitions %}
+  <ul>
+  {% for competition in competitions %}
+    <li><a href="{{ competition.get_absolute_url }}">{{ competition.name }}</a></li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p class="muted">{% translate "No competitions to show." %}
+  {% if not user.is_authenticated %}{% translate "Log in or enter an access code to see more." %}{% endif %}</p>
+{% endif %}
+{% if request.session.kipina_access_codes %}
+  <form method="post" action="{% url 'competitions:forget_codes' %}">
+    {% csrf_token %}<button type="submit" class="secondary outline">{% translate "Forget access codes in this browser" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

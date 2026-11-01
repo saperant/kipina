@@ -1,0 +1,20 @@
+{% load i18n %}{% if invitations %}
+<table>
+  <thead><tr><th>{% translate "Email" %}</th><th>{% translate "Role" %}</th><th>{% translate "Invited by" %}</th><th>{% translate "Expires" %}</th><th></th></tr></thead>
+  <tbody>
+  {% for invitation in invitations %}
+    <tr>
+      <td>{{ invitation.email }}</td>
+      <td>{% if invitation.role %}{{ invitation.get_role_display }}{% elif invitation.can_create_competitions %}{% translate "May create competitions" %}{% endif %}</td>
+      <td>{{ invitation.invited_by|default:"" }}</td>
+      <td>{{ invitation.expires_at|date:"SHORT_DATETIME_FORMAT" }}</td>
+      <td>
+        <form method="post" class="inline" action="{% if competition %}{% url revoke_url_name slug=competition.slug pk=invitation.pk %}{% else %}{% url revoke_url_name pk=invitation.pk %}{% endif %}">
+          {% csrf_token %}<button type="submit" class="secondary outline">{% translate "Revoke" %}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">{% translate "No pending invitations." %}</p>{% endif %}

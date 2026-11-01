@@ -1,0 +1,8 @@
+{% load i18n %}<article>
+  {% if created.emailed %}
+    <p>{% blocktranslate with email=created.invitation.email %}An invitation was sent to {{ email }}. You can also pass on this link yourself:{% endblocktranslate %}</p>
+  {% else %}
+    <p>{% blocktranslate with email=created.invitation.email %}Email is not configured. Give this link to {{ email }} yourself. It is shown only now:{% endblocktranslate %}</p>
+  {% endif %}
+  <p class="secret-url">{{ created.url }}</p>
+</article>

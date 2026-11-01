@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Invitation" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Welcome to Kipinä" %}</h1>
+  {% include "accounts/invitation_summary.html" %}
+  <p>{% blocktranslate with email=invitation.email %}Create your account for <strong>{{ email }}</strong>:{% endblocktranslate %}</p>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Create account" %}</button>
+  </form>
+  <p>{% translate "Already have an account?" %}
+    <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% translate "Log in to accept the invitation" %}</a></p>
+</article>
+{% endblock %}

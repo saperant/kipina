@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% if competition %}{% translate "Settings" %}{% else %}{% translate "New competition" %}{% endif %}{% endblock %}
+{% block nav_context %}{% if competition %}{% include "competitions/_nav.html" %}{% endif %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% if competition %}{% translate "Settings" %}{% else %}{% translate "New competition" %}{% endif %}</h1>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Save" %}</button>
+  </form>
+  {% if competition %}
+    <p><a href="{% url 'competitions:delete' slug=competition.slug %}" class="secondary">{% translate "Delete competition…" %}</a></p>
+  {% endif %}
+</article>
+{% endblock %}

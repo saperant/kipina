@@ -1,0 +1,31 @@
+from django.urls import path
+
+from . import views
+
+app_name = "competitions"
+
+urlpatterns = [
+    path("", views.competition_list, name="list"),
+    path("new/", views.competition_create, name="create"),
+    path("code/", views.redeem_code, name="redeem_code"),
+    path("code/forget/", views.forget_codes, name="forget_codes"),
+    path("code/<str:code>/", views.redeem_code, name="redeem_code_link"),
+    path("c/<slug:slug>/", views.competition_detail, name="detail"),
+    path("c/<slug:slug>/settings/", views.competition_settings, name="settings"),
+    path("c/<slug:slug>/delete/", views.competition_delete, name="delete"),
+    path("c/<slug:slug>/members/", views.members, name="members"),
+    path(
+        "c/<slug:slug>/members/<int:pk>/role/", views.member_change_role, name="member_change_role"
+    ),
+    path("c/<slug:slug>/members/<int:pk>/remove/", views.member_remove, name="member_remove"),
+    path("c/<slug:slug>/leave/", views.leave, name="leave"),
+    path(
+        "c/<slug:slug>/invitations/<int:pk>/revoke/",
+        views.invitation_revoke,
+        name="invitation_revoke",
+    ),
+    path("c/<slug:slug>/codes/", views.access_codes, name="access_codes"),
+    path(
+        "c/<slug:slug>/codes/<int:pk>/revoke/", views.access_code_revoke, name="access_code_revoke"
+    ),
+]
