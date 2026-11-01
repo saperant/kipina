@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}{% load i18n %}
+{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% translate "Home" %}</a> › {% translate "Maintenance" %}</div>{% endblock %}
+{% block content %}
+<div id="content-main" class="maintenance">
+  {% if status.database.unapplied_migrations %}
+    <ul class="messagelist"><li class="error">{% translate "The database has unapplied migrations. Run manage.py migrate." %}
+      {{ status.database.unapplied_migrations|join:", " }}</li></ul>
+  {% endif %}
+
+  <div class="module">
+    <h2>{% translate "Backups" %}</h2>
+    <p>{% blocktranslate with dir=status.config.data_dir %}Backups are stored in {{ dir }}/backups. Download them to another device, too – a backup on the same disk does not survive a broken laptop.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'admin:maintenance_backup' %}">{% csrf_token %}
+      <input type="submit" class="default" value="{% translate 'Make a backup now' %}">
+    </form>
+    <table>
+      <thead><tr><th>{% translate "File" %}</th><th>{% translate "Size" %}</th><th></th></tr></thead>
+      <tbody>
+      {% for b in backups %}
+        <tr>
+          <td><a href="{% url 'admin:maintenance_backup_download' name=b.name %}">{{ b.name }}</a></td>
+          <td>{{ b.size|filesizeformat }}</td>
+          <td><form method="post" action="{% url 'admin:maintenance_backup_delete' name=b.name %}">{% csrf_token %}
+            <input type="submit" value="{% translate 'Delete' %}"></form></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">{% translate "No backups yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module">
+    <h2>{% translate "Tools" %}</h2>
+    <table>
+      <tr><td><form method="post" action="{% url 'admin:maintenance_action' action='cleanup' %}">{% csrf_token %}<input type="submit" value="{% translate 'Clean up' %}"></form></td>
+          <td>{% translate "Remove expired sessions and invitations older than 90 days." %}</td></tr>
+      <tr><td><form method="post" action="{% url 'admin:maintenance_action' action='clear-cache' %}">{% csrf_token %}<input type="submit" value="{% translate 'Clear cache' %}"></form></td>
+          <td>{% translate "Forget all cached results. Safe; they are recomputed when needed." %}</td></tr>
+      <tr><td><form method="post" action="{% url 'admin:maintenance_action' action='optimize-db' %}">{% csrf_token %}<input type="submit" value="{% translate 'Optimise database' %}"></form></td>
+          <td>{% translate "Update query planner statistics and tidy the database files." %}</td></tr>
+      <tr><td><form method="post" action="{% url 'admin:maintenance_action' action='test-email' %}">{% csrf_token %}<input type="submit" value="{% translate 'Send test email' %}"></form></td>
+          <td>{% translate "Send a test message to your own email address." %}</td></tr>
+      <tr><td><a class="button" href="{% url 'accounts:site_invitations' %}">{% translate "Invite users" %}</a></td>
+          <td>{% translate "Invite people to create an account (and optionally competitions)." %}</td></tr>
+    </table>
+  </div>
+
+  <div class="module">
+    <h2>{% translate "System status" %}</h2>
+    <table>
+      {% for name, value in status.versions.items %}<tr><th>{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}
+      <tr><th>{% translate "Database" %}</th><td>{{ status.database.vendor }} · {{ status.database.name }}{% if status.database.size is not None %} · {{ status.database.size|filesizeformat }}{% endif %}</td></tr>
+      {% for name, value in status.config.items %}<tr><th>{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}
+      {% for name, value in status.counts.items %}<tr><th>{{ name }}</th><td>{{ value }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

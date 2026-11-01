@@ -1,0 +1,11 @@
+{% extends "admin/index.html" %}{% load i18n %}
+{% block content %}
+{% if request.user.is_superuser %}
+<div class="module" style="margin-bottom:1.5em">
+  <h2>{% translate "Maintenance" %}</h2>
+  <p style="padding:.5em 1em">{% translate "Backups, clean-up, cache, email test and system status." %}
+    <a href="{% url 'admin:maintenance' %}"><strong>{% translate "Open maintenance tools" %} →</strong></a></p>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}
