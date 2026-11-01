@@ -41,6 +41,8 @@ def competition_targets(request, competition, access):
             targets.append({"label": f"{series.name} – {label}", "group": group, "url": url})
         if access.can(Perm.ENTER_RESULTS):
             for task in series.tasks.all():
+                if not access.can_enter_task(task):
+                    continue
                 url = reverse("competitions:task_entry", kwargs={"slug": slug, "task_pk": task.pk})
                 label = _("enter results")
                 targets.append(

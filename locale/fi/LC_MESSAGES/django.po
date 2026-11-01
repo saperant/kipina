@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 01:51+0200\n"
+"POT-Creation-Date: 2026-11-02 01:54+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -221,7 +221,6 @@ msgstr "Tuodut tiedot eivät anna samoja tuloksia kuin varmuuskopio."
 msgid "Competition home"
 msgstr "Kisan etusivu"
 
-#| msgid "results"
 msgid "Enter results"
 msgstr "Syötä tuloksia"
 
@@ -234,7 +233,6 @@ msgstr "vartiot"
 msgid "tasks"
 msgstr "tehtävät"
 
-#| msgid "results"
 msgid "enter results"
 msgstr "syötä tuloksia"
 
@@ -318,6 +316,11 @@ msgstr "Esim. rasti tai koodin käyttäjä."
 
 msgid "last used"
 msgstr "käytetty viimeksi"
+
+msgid "Limit result entry to these tasks. None selected = all tasks."
+msgstr ""
+"Rajaa tulosten syöttö näihin tehtäviin. Jos mitään ei valita, kaikki "
+"tehtävät."
 
 msgid "access code"
 msgstr "pääsykoodi"
@@ -538,7 +541,6 @@ msgstr "Tuomarien pääsykoodit"
 msgid "Competition settings"
 msgstr "Kisan asetukset"
 
-#| msgid "results"
 msgid "Entering results"
 msgstr "Tulosten syöttö"
 
@@ -849,6 +851,9 @@ msgstr "Vanhenee"
 msgid "Last used"
 msgstr "Käytetty viimeksi"
 
+msgid "all"
+msgstr "kaikki"
+
 msgid "Revoked"
 msgstr "Peruttu"
 
@@ -911,7 +916,6 @@ msgstr ""
 "Valitse tehtävä. Vinkki: Ctrl+K ja muutama kirjain tehtävän nimestä vie "
 "suoraan perille."
 
-#| msgid "Tasks"
 msgid "Task"
 msgstr "Tehtävä"
 
@@ -930,7 +934,6 @@ msgstr[1] "%(n)s syöttöä eroaa"
 msgid "No tasks in this series yet."
 msgstr "Sarjassa ei ole vielä tehtäviä."
 
-#| msgid "No patrols in this series yet."
 msgid "This competition has no series yet."
 msgstr "Kisassa ei ole vielä sarjoja."
 
@@ -1059,11 +1062,9 @@ msgstr "Kaava"
 msgid "Parameters"
 msgstr "Parametrit"
 
-#| msgid "second entry"
 msgid "First entry"
 msgstr "Ensimmäinen syöttö"
 
-#| msgid "second entry"
 msgid "Second entry"
 msgstr "Toinen syöttö"
 
@@ -1077,7 +1078,6 @@ msgstr ""
 msgid "This task has no inputs."
 msgstr "Tehtävällä ei ole syötteitä."
 
-#| msgid "points"
 msgid "Points"
 msgstr "Pisteet"
 
@@ -1088,7 +1088,6 @@ msgstr ""
 "Arvot tallentuvat, kun siirryt seuraavaan soluun. Kirjoita numerot pilkulla "
 "tai pisteellä, ajat muodossa h:mm:ss, sekä h = hylätty, e = ei tehnyt."
 
-#| msgid "not checked"
 msgid "Mark as not checked"
 msgstr "Merkitse tarkistamattomaksi"
 

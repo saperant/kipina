@@ -136,7 +136,7 @@ See [deployment.md](deployment.md).
   cleaner syntax with automatic translation of imported formulas.
 * Whether imported competitions reproduce legacy results exactly, or use fixed
   rules with a difference report.
-* Task-scoped access codes and memberships (a judge may only enter results for
-  their own checkpoint). The model has room for this; it needs the Task model.
+* Task-scoped judge memberships (access codes can already be limited to
+  tasks).
 * Organisations (multi-tenancy) above competitions, if a hosted instance
   serves many scout groups or districts.

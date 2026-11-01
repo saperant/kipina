@@ -20,12 +20,13 @@
 </form>
 
 <table>
-  <thead><tr><th>{% translate "Label" %}</th><th>{% translate "Role" %}</th><th>{% translate "Expires" %}</th><th>{% translate "Last used" %}</th><th></th></tr></thead>
+  <thead><tr><th>{% translate "Label" %}</th><th>{% translate "Role" %}</th><th>{% translate "Tasks" %}</th><th>{% translate "Expires" %}</th><th>{% translate "Last used" %}</th><th></th></tr></thead>
   <tbody>
   {% for code in codes %}
     <tr{% if not code.is_usable %} class="muted"{% endif %}>
       <td>{{ code.label }}</td>
       <td>{{ code.get_role_display }}</td>
+      <td>{% for task in code.tasks.all %}{{ task.series.name }}: {{ task.number }}. {{ task.name }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">{% translate "all" %}</span>{% endfor %}</td>
       <td>{{ code.expires_at|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
       <td>{{ code.last_used_at|date:"SHORT_DATETIME_FORMAT"|default:"–" }}</td>
       <td>
@@ -39,7 +40,7 @@
       </td>
     </tr>
   {% empty %}
-    <tr><td colspan="5" class="muted">{% translate "No access codes yet." %}</td></tr>
+    <tr><td colspan="6" class="muted">{% translate "No access codes yet." %}</td></tr>
   {% endfor %}
   </tbody>
 </table>

@@ -122,8 +122,8 @@ class AccessCode(models.Model):
 
     Meant for checkpoint judges: the organiser prints the code or its QR link,
     the judge opens it on their phone and may enter results. Only a hash of
-    the code is stored. Codes can be revoked and can expire. Later they will
-    also be scoped to specific tasks.
+    the code is stored. Codes can be revoked and can expire, and judge codes
+    can be limited to specific tasks (e.g. one checkpoint's task).
     """
 
     competition = models.ForeignKey(
@@ -146,6 +146,13 @@ class AccessCode(models.Model):
     expires_at = models.DateTimeField(_("expires"), null=True, blank=True)
     revoked_at = models.DateTimeField(_("revoked"), null=True, blank=True)
     last_used_at = models.DateTimeField(_("last used"), null=True, blank=True)
+    tasks = models.ManyToManyField(
+        "Task",
+        blank=True,
+        related_name="access_codes",
+        verbose_name=_("tasks"),
+        help_text=_("Limit result entry to these tasks. None selected = all tasks."),
+    )
 
     objects = AccessCodeQuerySet.as_manager()
 

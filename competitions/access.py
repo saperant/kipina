@@ -64,6 +64,7 @@ class Access:
     role: Role | None
     membership: Membership | None = None
     access_codes: list[AccessCode] = field(default_factory=list)
+    member_role: Role | None = None  # from membership or superuser status only
 
     @property
     def permissions(self):
@@ -80,6 +81,25 @@ class Access:
 
     def can_assign(self, role) -> bool:
         return role in self.assignable_roles
+
+    def can_enter_task(self, task) -> bool:
+        """May results be entered for this task?
+
+        Members (and superusers) with entry permission may enter any task.
+        Access codes may be limited to some tasks: such a code only allows
+        entry for those.
+        """
+        if not self.can(Perm.ENTER_RESULTS):
+            return False
+        if self.member_role and Perm.ENTER_RESULTS in ROLE_PERMISSIONS[self.member_role]:
+            return True
+        for code in self.access_codes:
+            if Perm.ENTER_RESULTS not in ROLE_PERMISSIONS.get(Role(code.role), ()):
+                continue
+            task_ids = {t.pk for t in code.tasks.all()}
+            if not task_ids or task.pk in task_ids:
+                return True
+        return False
 
 
 def session_access_code_ids(request):
@@ -110,11 +130,16 @@ def get_access(request, competition: Competition) -> Access:
         membership = Membership.objects.filter(competition=competition, user=user).first()
         if membership:
             roles.append(membership.role)
+    member_role = strongest(roles)
 
     codes = []
     code_ids = session_access_code_ids(request)
     if code_ids:
-        codes = list(AccessCode.objects.usable().filter(pk__in=code_ids, competition=competition))
+        codes = list(
+            AccessCode.objects.usable()
+            .filter(pk__in=code_ids, competition=competition)
+            .prefetch_related("tasks")
+        )
         roles.extend(code.role for code in codes)
         _touch(codes)
 
@@ -127,6 +152,7 @@ def get_access(request, competition: Competition) -> Access:
         role=Role(role) if role else None,
         membership=membership,
         access_codes=codes,
+        member_role=Role(member_role) if member_role else None,
     )
 
 

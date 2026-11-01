@@ -235,3 +235,62 @@ def test_cell_of_other_series_is_404(client, user, setup):
         post_cell(client, competition, task, other_patrol, definition, "1", original="").status_code
         == 404
     )
+
+
+@pytest.fixture
+def two_tasks(db, user):
+    competition = import_backup(
+        DATA / "tehtavan_kaava.xml.gz", name="T", slug="t", owner=user
+    ).competition
+    tasks = list(competition.series.first().tasks.all())
+    return competition, tasks
+
+
+@pytest.mark.django_db
+def test_task_scoped_code_enters_only_its_task(client, two_tasks):
+    competition, tasks = two_tasks
+    code_obj, code = AccessCode.create(competition=competition, label="Rasti 1")
+    code_obj.tasks.set([tasks[0]])
+    response = client.post(reverse("competitions:redeem_code"), {"code": code})
+    # A single-task code goes straight to that task's grid.
+    assert response.url == reverse(
+        "competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": tasks[0].pk}
+    )
+    ok = reverse(
+        "competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": tasks[0].pk}
+    )
+    other = reverse(
+        "competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": tasks[1].pk}
+    )
+    assert client.get(ok).status_code == 200
+    assert client.get(other).status_code == 403
+    patrol = tasks[1].series.patrols.first()
+    definition = tasks[1].subtasks.first().inputs.first()
+    assert post_cell(client, competition, tasks[1], patrol, definition, "1").status_code == 403
+    index = client.get(reverse("competitions:entry_index", kwargs={"slug": competition.slug}))
+    listed = [item["task"] for row in index.context["rows"] for item in row["tasks"]]
+    assert listed == [tasks[0]]
+
+
+@pytest.mark.django_db
+def test_members_are_not_limited_by_codes(client, user, two_tasks):
+    competition, tasks = two_tasks
+    code_obj, code = AccessCode.create(competition=competition, label="Rasti 1")
+    code_obj.tasks.set([tasks[0]])
+    client.force_login(user)
+    client.post(reverse("competitions:redeem_code"), {"code": code})
+    other = reverse(
+        "competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": tasks[1].pk}
+    )
+    assert client.get(other).status_code == 200
+
+
+@pytest.mark.django_db
+def test_create_task_scoped_code(client, user, two_tasks):
+    competition, tasks = two_tasks
+    client.force_login(user)
+    client.post(
+        reverse("competitions:access_codes", kwargs={"slug": competition.slug}),
+        {"label": "Rasti 2", "role": "judge", "tasks": [tasks[1].pk]},
+    )
+    assert list(AccessCode.objects.get(label="Rasti 2").tasks.all()) == [tasks[1]]

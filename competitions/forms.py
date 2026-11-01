@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from .models import AccessCode, Competition, Role
+from .models import AccessCode, Competition, Role, Task
 
 User = get_user_model()
 
@@ -52,12 +52,30 @@ class ChangeRoleForm(forms.Form):
         self.fields["role"].choices = [(r.value, r.label) for r in roles]
 
 
+class TaskChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, task):
+        return f"{task.series.name}: {task.number}. {task.name}"
+
+
 class AccessCodeForm(forms.ModelForm):
     class Meta:
         model = AccessCode
-        fields = ["label", "role", "expires_at"]
+        fields = ["label", "role", "tasks", "expires_at"]
         widgets = {"expires_at": forms.DateTimeInput(attrs={"type": "datetime-local"})}
         help_texts = {"expires_at": _("Leave empty for no expiry. You can always revoke a code.")}
+        field_classes = {"tasks": TaskChoiceField}
+
+    def __init__(self, *args, competition, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tasks"].queryset = (
+            Task.objects.filter(series__competition=competition)
+            .select_related("series")
+            .order_by("series__position", "series__pk", "number", "pk")
+        )
+        self.fields["tasks"].widget = forms.CheckboxSelectMultiple(
+            choices=self.fields["tasks"].choices
+        )
+        self.fields["tasks"].required = False
 
 
 class RedeemCodeForm(forms.Form):

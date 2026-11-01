@@ -202,7 +202,7 @@ def leave(request, slug):
 
 @competition_view(Perm.MANAGE_ACCESS)
 def access_codes(request, competition, access):
-    form = AccessCodeForm(request.POST or None)
+    form = AccessCodeForm(request.POST or None, competition=competition)
     created = None
     if form.is_valid():
         code_obj, code = AccessCode.create(
@@ -212,11 +212,12 @@ def access_codes(request, competition, access):
             role=form.cleaned_data["role"],
             expires_at=form.cleaned_data["expires_at"],
         )
+        code_obj.tasks.set(form.cleaned_data["tasks"])
         url = request.build_absolute_uri(
             reverse("competitions:redeem_code_link", kwargs={"code": code})
         )
         created = {"access_code": code_obj, "code": code, "url": url}
-        form = AccessCodeForm()
+        form = AccessCodeForm(competition=competition)
     return render(
         request,
         "competitions/access_codes.html",
@@ -225,7 +226,7 @@ def access_codes(request, competition, access):
             "access": access,
             "form": form,
             "created": created,
-            "codes": competition.access_codes.all(),
+            "codes": competition.access_codes.prefetch_related("tasks__series"),
             "now": timezone.now(),
         },
     )
@@ -252,6 +253,14 @@ def redeem_code(request, code=""):
                 request,
                 _("Access code accepted: %(label)s.") % {"label": access_code.label},
             )
+            tasks = list(access_code.tasks.all())
+            if access_code.role == Role.JUDGE and len(tasks) == 1:
+                # A checkpoint's code: straight to its task's entry grid.
+                return redirect(
+                    "competitions:task_entry",
+                    slug=access_code.competition.slug,
+                    task_pk=tasks[0].pk,
+                )
             return redirect(access_code.competition)
     else:
         form = RedeemCodeForm(initial={"code": code})

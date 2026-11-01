@@ -65,6 +65,12 @@ and an optional expiry. The code (`ABCD-EFGH-JKMN`, 12 characters from an
 alphabet without look-alike characters, ~59 bits) and a link containing it
 are shown once; only the hash is stored.
 
+A judge code can be **limited to chosen tasks** (e.g. one checkpoint's
+task); with none chosen it allows entry for all tasks. A code limited to one
+task opens that task's entry grid directly when redeemed, which makes a
+printed QR code at the checkpoint a one-step login. Members' rights are never
+limited by codes they redeem.
+
 Redeeming a code stores the code's id in the browser session. Every request
 re-checks that the code is still valid, so **revoking a code takes effect
 immediately** on all devices. "Last used" is updated at most every five
@@ -87,7 +93,7 @@ When adding a feature, add a `Perm` if none fits, map it to roles in
 
 ## Planned
 
-* Scope access codes and judge memberships to specific tasks.
+* Limit judge *memberships* to specific tasks (access codes already can be).
 * Rate limiting of login and code attempts for Internet installations (the
   reverse proxy can do this meanwhile).
 * SSO and two-factor authentication via django-allauth, when needed.

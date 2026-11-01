@@ -12,6 +12,7 @@
 from collections import defaultdict
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -34,12 +35,15 @@ def _mode(request):
     return mode if mode in MODES else "value"
 
 
-def _task(competition, task_pk):
-    return get_object_or_404(
+def _task(competition, task_pk, access=None):
+    task = get_object_or_404(
         Task.objects.select_related("series").prefetch_related("subtasks__inputs"),
         pk=task_pk,
         series__competition=competition,
     )
+    if access is not None and not access.can_enter_task(task):
+        raise PermissionDenied
+    return task
 
 
 def _columns(task):
@@ -83,12 +87,15 @@ def entry_index(request, competition, access):
         patrols = len(series.patrols.all())
         tasks = []
         for task in series.tasks.all():
+            if not access.can_enter_task(task):
+                continue
             cells = patrols * sum(len(st.inputs.all()) for st in task.subtasks.all())
             entered, mismatches = values[task.pk]
             tasks.append(
                 {"task": task, "entered": entered, "cells": cells, "mismatches": mismatches}
             )
-        rows.append({"series": series, "tasks": tasks})
+        if tasks or access.member_role:
+            rows.append({"series": series, "tasks": tasks})
     return render(
         request,
         "competitions/entry_index.html",
@@ -98,7 +105,7 @@ def entry_index(request, competition, access):
 
 @competition_view(Perm.ENTER_RESULTS)
 def task_entry(request, competition, access, task_pk):
-    task = _task(competition, task_pk)
+    task = _task(competition, task_pk, access)
     mode = _mode(request)
     if request.method == "POST":
         return _save_form(request, competition, access, task, mode)
@@ -120,13 +127,15 @@ def task_entry(request, competition, access, task_pk):
         }
         for patrol in patrols
     ]
-    tasks = list(task.series.tasks.all())
+    tasks = [t for t in task.series.tasks.all() if access.can_enter_task(t)]
     index = [t.pk for t in tasks].index(task.pk)
     all_series = list(competition.series.all())
     series_index = all_series.index(task.series)
 
     def first_task(series):
-        return series.tasks.first() if series else None
+        if not series:
+            return None
+        return next((t for t in series.tasks.all() if access.can_enter_task(t)), None)
 
     return render(
         request,
@@ -199,7 +208,7 @@ def _resolve(task, patrol_pk, definition_pk):
 @competition_view(Perm.ENTER_RESULTS)
 def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
     """Save one cell (htmx). Returns the cell's new content and the patrol's score."""
-    task = _task(competition, task_pk)
+    task = _task(competition, task_pk, access)
     mode = _mode(request)
     patrol, definition = _resolve(task, patrol_pk, definition_pk)
     key = f"{patrol.pk}-{definition.pk}"
