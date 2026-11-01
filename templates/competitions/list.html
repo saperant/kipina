@@ -7,7 +7,8 @@
   <p>{% translate "Gather round – here are the competitions you can see." %}</p>
 </hgroup>
 {% if user.is_authenticated and user.can_create_competitions %}
-  <p><a href="{% url 'competitions:create' %}" role="button">{% translate "New competition" %}</a></p>
+  <p><a href="{% url 'competitions:create' %}" role="button">{% translate "New competition" %}</a>
+     <a href="{% url 'competitions:import' %}" role="button" class="secondary outline">{% translate "Import from old Kipa" %}</a></p>
 {% endif %}
 {% if competitions %}
   <div class="card-grid">

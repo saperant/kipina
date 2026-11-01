@@ -1,12 +1,13 @@
 from django.urls import path
 
-from . import views
+from . import series_views, views
 
 app_name = "competitions"
 
 urlpatterns = [
     path("", views.competition_list, name="list"),
     path("new/", views.competition_create, name="create"),
+    path("import/", series_views.import_view, name="import"),
     path("jump/", views.jump, name="jump"),
     path("code/", views.redeem_code, name="redeem_code"),
     path("code/forget/", views.forget_codes, name="forget_codes"),
@@ -26,6 +27,21 @@ urlpatterns = [
         name="invitation_revoke",
     ),
     path("c/<slug:slug>/codes/", views.access_codes, name="access_codes"),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/",
+        series_views.series_results_view,
+        name="series_results",
+    ),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/patrols/",
+        series_views.series_patrols,
+        name="series_patrols",
+    ),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/tasks/",
+        series_views.series_tasks,
+        name="series_tasks",
+    ),
     path(
         "c/<slug:slug>/codes/<int:pk>/revoke/", views.access_code_revoke, name="access_code_revoke"
     ),

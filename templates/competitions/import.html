@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Import from old Kipa" %}{% endblock %}
+{% block help %}{% help_button "import" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Import from old Kipa" %}</h1>
+  <p>{% translate "Bring a competition saved from old Kipa into Kipinä. After importing, Kipinä calculates the results from the imported data and checks that they are exactly the same as in the backup." %}</p>
+  {% if problems %}
+    <ul class="message message-error">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Import" %}</button>
+  </form>
+</article>
+{% endblock %}

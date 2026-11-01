@@ -30,6 +30,8 @@ class Competition(models.Model):
 
     name = models.CharField(_("name"), max_length=200)
     slug = models.SlugField(_("short name"), max_length=60, unique=True)
+    date_text = models.CharField(_("date"), max_length=100, blank=True)
+    place = models.CharField(_("place"), max_length=200, blank=True)
     results_public = models.BooleanField(
         _("results are public"),
         default=False,
@@ -174,3 +176,198 @@ class AccessCode(models.Model):
         if self.revoked_at is not None:
             return False
         return self.expires_at is None or self.expires_at > timezone.now()
+
+
+# --- Competition data ---------------------------------------------------------
+#
+# The structure follows legacy Kipa (legacy/kipa-spec/01) so that old
+# competitions can be imported and scored identically. Formulas and their
+# parameters are stored as text, exactly as the scoring engine expects them
+# (docs/scoring.md). ``legacy_id`` keeps the primary key from an imported
+# backup, for tracing results back to the old system.
+
+
+class Series(models.Model):
+    """A series (sarja). All results are calculated within one series."""
+
+    competition = models.ForeignKey(Competition, on_delete=models.CASCADE, related_name="series")
+    name = models.CharField(_("name"), max_length=200)
+    position = models.PositiveIntegerField(_("position"), default=0)
+    # Legacy tie-break settings: 1-based *positions* in the task list.
+    tie_break_1 = models.PositiveSmallIntegerField(_("tie-break 1"), null=True, blank=True)
+    tie_break_2 = models.PositiveSmallIntegerField(_("tie-break 2"), null=True, blank=True)
+    tie_break_3 = models.PositiveSmallIntegerField(_("tie-break 3"), null=True, blank=True)
+    legacy_id = models.IntegerField(null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("series")
+        verbose_name_plural = _("series")
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.name
+
+
+class Patrol(models.Model):
+    """A patrol (vartio): the competing team."""
+
+    series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="patrols")
+    number = models.IntegerField(_("number"))
+    name = models.CharField(_("name"), max_length=200)
+    group = models.CharField(_("scout group"), max_length=200, blank=True)
+    district = models.CharField(_("district"), max_length=200, blank=True)
+    dropped_out_from = models.IntegerField(
+        _("dropped out from task"),
+        null=True,
+        blank=True,
+        help_text=_("Number of the first task the patrol did not do."),
+    )
+    outside_from = models.IntegerField(
+        _("outside the competition from task"),
+        null=True,
+        blank=True,
+        help_text=_("Number of the first task done outside the competition (1 = all)."),
+    )
+    legacy_id = models.IntegerField(null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("patrol")
+        verbose_name_plural = _("patrols")
+        ordering = ["number", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["series", "number"], name="patrol_number_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.number} {self.name}"
+
+
+class Task(models.Model):
+    """A task (tehtävä) done by every patrol of the series."""
+
+    series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="tasks")
+    number = models.IntegerField(_("number"), help_text=_("Order on the course."))
+    name = models.CharField(_("name"), max_length=200)
+    short_name = models.CharField(_("short name"), max_length=50, blank=True)
+    formula = models.CharField(
+        _("formula"), max_length=255, default="ss", help_text=_("ss = sum of the sub-tasks")
+    )
+    max_points = models.CharField(_("max points"), max_length=32, blank=True)
+    verified = models.BooleanField(
+        _("checked"), default=False, help_text=_("Results are shown only for checked tasks.")
+    )
+    instructions_url = models.CharField(_("instructions link"), max_length=500, blank=True)
+    legacy_id = models.IntegerField(null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("task")
+        verbose_name_plural = _("tasks")
+        ordering = ["number", "pk"]
+
+    def __str__(self):
+        return f"{self.number}. {self.name}"
+
+    @property
+    def label(self):
+        return self.short_name or self.name
+
+
+class SubTask(models.Model):
+    """A part of a task (osatehtävä), named a, b, c…"""
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="subtasks")
+    name = models.CharField(_("name"), max_length=20)
+    kind = models.CharField(_("type"), max_length=10, blank=True)
+    formula = models.TextField(_("formula"), blank=True)
+    legacy_id = models.IntegerField(null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("sub-task")
+        verbose_name_plural = _("sub-tasks")
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return f"{self.task}: {self.name}"
+
+
+class Parameter(models.Model):
+    """A named text value substituted into a sub-task's formula."""
+
+    subtask = models.ForeignKey(SubTask, on_delete=models.CASCADE, related_name="parameters")
+    name = models.CharField(_("name"), max_length=100)
+    value = models.TextField(_("value"), blank=True)
+
+    class Meta:
+        verbose_name = _("parameter")
+        verbose_name_plural = _("parameters")
+        ordering = ["pk"]
+
+    def __str__(self):
+        return f"{self.name}={self.value}"
+
+
+class InputDefinition(models.Model):
+    """One input field of a sub-task (syötemääritte)."""
+
+    KINDS = [("piste", _("number")), ("aika", _("time"))]
+
+    subtask = models.ForeignKey(SubTask, on_delete=models.CASCADE, related_name="inputs")
+    name = models.CharField(_("name"), max_length=20)
+    kind = models.CharField(_("type"), max_length=10, choices=KINDS, default="piste")
+    label = models.CharField(_("description"), max_length=255, blank=True)
+    legacy_id = models.IntegerField(null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = _("input")
+        verbose_name_plural = _("inputs")
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return f"{self.subtask}.{self.name}"
+
+
+class InputValue(models.Model):
+    """A patrol's value for one input (syöte), with an optional second entry.
+
+    Values are stored as text in the legacy format: a decimal number (times
+    in seconds), ``h`` (disqualified), ``e`` (not done), ``kesk`` or empty.
+    """
+
+    patrol = models.ForeignKey(Patrol, on_delete=models.CASCADE, related_name="input_values")
+    definition = models.ForeignKey(InputDefinition, on_delete=models.CASCADE, related_name="values")
+    # NULL and "" differ for the engine (legacy: no value vs. an empty text).
+    value = models.CharField(_("value"), max_length=255, null=True, blank=True)  # noqa: DJ001
+    verification = models.CharField(  # noqa: DJ001
+        _("second entry"), max_length=255, null=True, blank=True
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("input value")
+        verbose_name_plural = _("input values")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["patrol", "definition"], name="input_value_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.patrol}: {self.definition} = {self.value}"
+
+
+class JuryOverride(models.Model):
+    """The jury's (tuomarineuvosto) points that replace a computed task score."""
+
+    patrol = models.ForeignKey(Patrol, on_delete=models.CASCADE, related_name="jury_overrides")
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="jury_overrides")
+    points = models.CharField(_("points"), max_length=64)
+
+    class Meta:
+        verbose_name = _("jury decision")
+        verbose_name_plural = _("jury decisions")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["patrol", "task"], name="jury_override_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.patrol}: {self.task} = {self.points}"

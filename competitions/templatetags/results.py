@@ -1,0 +1,38 @@
+from decimal import Decimal
+
+from django import template
+from django.utils.formats import localize
+from django.utils.html import format_html
+from django.utils.translation import gettext as _
+
+register = template.Library()
+
+MARKERS = {
+    "S": _("not entered or not checked"),
+    "H": _("disqualified"),
+    "E": _("not done"),
+    "K": _("dropped out"),
+}
+
+
+@register.filter
+def cell(value):
+    """Show a result cell: localised number, marker with explanation, or error."""
+    if isinstance(value, Decimal):
+        return localize(value)
+    if isinstance(value, int) and not isinstance(value, bool):
+        return localize(value)
+    if value is None:
+        return format_html(
+            '<span class="cell-error" title="{}">{}</span>', _("formula error"), _("error")
+        )
+    text = str(value)
+    if text in MARKERS:
+        return format_html('<span class="marker" title="{}">{}</span>', MARKERS[text], text)
+    if text.endswith(" (?)"):
+        return format_html(
+            '<span class="over-max" title="{}">{}</span>',
+            _("More than the task's max points; not counted in the total."),
+            text,
+        )
+    return text

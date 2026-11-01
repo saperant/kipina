@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 01:02+0200\n"
+"POT-Creation-Date: 2026-11-02 01:44+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,7 +15,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#| msgid "Account"
 msgid "Accounts"
 msgstr "Tunnukset"
 
@@ -110,8 +109,98 @@ msgstr "Pääsykoodi"
 msgid "This code is not valid or has expired."
 msgstr "Koodi ei kelpaa tai se on vanhentunut."
 
+msgid "Kipa backup file"
+msgstr "Kipan varmuuskopiotiedosto"
+
+msgid "The XML file saved from old Kipa (Tallenna kisa)."
+msgstr "Vanhasta Kipasta tallennettu XML-tiedosto (Tallenna kisa)."
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Leave empty to use the file name."
+msgstr "Jätä tyhjäksi, niin nimeksi tulee tiedoston nimi."
+
+#| msgid "short name"
+msgid "Short name"
+msgstr "Lyhenne"
+
+#| msgid "Used in web addresses. Letters, numbers, hyphens."
+msgid "Used in web addresses. Leave empty to make one from the name."
+msgstr ""
+"Käytetään verkko-osoitteissa. Jätä tyhjäksi, niin lyhenne tehdään nimestä."
+
+#| msgid "results are public"
+msgid "Results are public"
+msgstr "Tulokset ovat julkisia"
+
+#| msgid "short name"
+msgid "Give a short name."
+msgstr "Anna lyhenne."
+
+#| msgid "A user with this email address already exists."
+msgid "A competition with this short name already exists."
+msgstr "Tällä lyhenteellä on jo kisa."
+
+msgid "The file is too large."
+msgstr "Tiedosto on liian suuri."
+
+#, python-format
+msgid "Series %(series)s has %(count)s patrols with number %(number)s."
+msgstr "Sarjassa %(series)s on %(count)s vartiota numerolla %(number)s."
+
+#, python-format
+msgid "Series %(series)s has %(count)s tasks named “%(name)s”."
+msgstr "Sarjassa %(series)s on %(count)s tehtävää nimellä ”%(name)s”."
+
+#, python-format
+msgid "Series %(series)s: tasks not marked as checked show S: %(tasks)s."
+msgstr "Sarja %(series)s: tarkistamattomat tehtävät näkyvät S:nä: %(tasks)s."
+
+#, python-format
+msgid ""
+"Series %(series)s: tie-break %(n)s is task position %(setting)s, which is "
+"task number %(number)s (%(name)s)."
+msgstr ""
+"Sarja %(series)s: tasapistetehtävä %(n)s on järjestyksessä %(setting)s. "
+"tehtävä, jonka numero on %(number)s (%(name)s)."
+
+#, python-format
+msgid "%(count)s inputs have more than one stored value."
+msgstr "%(count)s syötteellä on useampi tallennettu arvo."
+
+#, python-format
+msgid ""
+"%(count)s input values belong to a missing patrol or to another series."
+msgstr "%(count)s syötettä kuuluu puuttuvalle vartiolle tai toiseen sarjaan."
+
+#, python-format
+msgid "The file is not a Kipa backup: %(error)s"
+msgstr "Tiedosto ei ole Kipan varmuuskopio: %(error)s"
+
+msgid "The backup has errors and was not imported."
+msgstr "Varmuuskopiossa on virheitä, eikä sitä tuotu."
+
+#, python-format
+msgid "%(count)s duplicate or orphan jury decisions were skipped."
+msgstr ""
+"%(count)s päällekkäistä tai irrallista tuomarineuvoston päätöstä ohitettiin."
+
+msgid "The imported data does not give the same results as the backup."
+msgstr "Tuodut tiedot eivät anna samoja tuloksia kuin varmuuskopio."
+
 msgid "Competition home"
 msgstr "Kisan etusivu"
+
+#| msgid "public results"
+msgid "results"
+msgstr "tulokset"
+
+msgid "patrols"
+msgstr "vartiot"
+
+msgid "tasks"
+msgstr "tehtävät"
 
 msgid "Members"
 msgstr "Jäsenet"
@@ -158,6 +247,12 @@ msgstr "nimi"
 msgid "short name"
 msgstr "lyhenne"
 
+msgid "date"
+msgstr "aika"
+
+msgid "place"
+msgstr "paikka"
+
 msgid "results are public"
 msgstr "tulokset ovat julkisia"
 
@@ -193,6 +288,150 @@ msgstr "pääsykoodi"
 
 msgid "access codes"
 msgstr "pääsykoodit"
+
+#| msgid "competition"
+msgid "position"
+msgstr "järjestys"
+
+msgid "tie-break 1"
+msgstr "tasapistetehtävä 1"
+
+msgid "tie-break 2"
+msgstr "tasapistetehtävä 2"
+
+msgid "tie-break 3"
+msgstr "tasapistetehtävä 3"
+
+msgid "series"
+msgstr "sarja"
+
+#| msgid "Members"
+msgid "number"
+msgstr "numero"
+
+msgid "scout group"
+msgstr "lippukunta"
+
+msgid "district"
+msgstr "piiri"
+
+msgid "dropped out from task"
+msgstr "keskeyttänyt tehtävästä"
+
+msgid "Number of the first task the patrol did not do."
+msgstr "Ensimmäisen tehtävän numero, jota vartio ei tehnyt."
+
+#| msgid "Role in the competition."
+msgid "outside the competition from task"
+msgstr "kilpailun ulkopuolella tehtävästä"
+
+msgid "Number of the first task done outside the competition (1 = all)."
+msgstr ""
+"Ensimmäisen kilpailun ulkopuolella tehdyn tehtävän numero (1 = kaikki)."
+
+msgid "patrol"
+msgstr "vartio"
+
+msgid "Order on the course."
+msgstr "Järjestys radalla."
+
+msgid "formula"
+msgstr "kaava"
+
+msgid "ss = sum of the sub-tasks"
+msgstr "ss = osatehtävien summa"
+
+msgid "max points"
+msgstr "maksimipisteet"
+
+msgid "checked"
+msgstr "tarkistettu"
+
+msgid "Results are shown only for checked tasks."
+msgstr "Tulokset näytetään vain tarkistetuista tehtävistä."
+
+msgid "instructions link"
+msgstr "rastikäskyn linkki"
+
+msgid "task"
+msgstr "tehtävä"
+
+msgid "type"
+msgstr "tyyppi"
+
+msgid "sub-task"
+msgstr "osatehtävä"
+
+msgid "sub-tasks"
+msgstr "osatehtävät"
+
+msgid "value"
+msgstr "arvo"
+
+msgid "parameter"
+msgstr "parametri"
+
+msgid "parameters"
+msgstr "parametrit"
+
+msgid "time"
+msgstr "aika"
+
+msgid "description"
+msgstr "kuvaus"
+
+msgid "input"
+msgstr "syöte"
+
+msgid "inputs"
+msgstr "syötteet"
+
+msgid "second entry"
+msgstr "tarkistussyöte"
+
+msgid "input value"
+msgstr "syötetty arvo"
+
+msgid "input values"
+msgstr "syötetyt arvot"
+
+msgid "points"
+msgstr "pisteet"
+
+msgid "jury decision"
+msgstr "tuomarineuvoston päätös"
+
+msgid "jury decisions"
+msgstr "tuomarineuvoston päätökset"
+
+#, python-format
+msgid ""
+"Imported %(series)s series, %(patrols)s patrols, %(tasks)s tasks and "
+"%(inputs)s results. The results were checked to match the backup."
+msgstr ""
+"Tuotiin %(series)s sarjaa, %(patrols)s vartiota, %(tasks)s tehtävää ja "
+"%(inputs)s tulosta. Tulokset tarkistettiin samoiksi kuin varmuuskopiossa."
+
+msgid "not entered or not checked"
+msgstr "syöttämättä tai tarkistamatta"
+
+msgid "disqualified"
+msgstr "hylätty"
+
+msgid "not done"
+msgstr "ei tehnyt"
+
+msgid "dropped out"
+msgstr "keskeyttänyt"
+
+msgid "formula error"
+msgstr "virhe kaavassa"
+
+msgid "error"
+msgstr "virhe"
+
+msgid "More than the task's max points; not counted in the total."
+msgstr "Ylittää tehtävän maksimipisteet; ei lasketa yhteispisteisiin."
 
 msgid "Competition created."
 msgstr "Kisa luotu."
@@ -265,6 +504,12 @@ msgstr "Tuomarien pääsykoodit"
 
 msgid "Competition settings"
 msgstr "Kisan asetukset"
+
+msgid "Results"
+msgstr "Tulokset"
+
+msgid "Importing from old Kipa"
+msgstr "Tuonti vanhasta Kipasta"
 
 msgid "Keyboard shortcuts"
 msgstr "Pikanäppäimet"
@@ -523,6 +768,18 @@ msgstr "↑↓ valitse · Enter siirry · Esc sulje"
 msgid "Close help"
 msgstr "Sulje ohje"
 
+msgid "Equal total"
+msgstr "Tasapisteet"
+
+msgid "Series"
+msgstr "Sarjat"
+
+msgid "Patrols"
+msgstr "Vartiot"
+
+msgid "Tasks"
+msgstr "Tehtävät"
+
 msgid ""
 "Access codes let checkpoint judges enter results without an account. Each "
 "code is shown only once, when it is created."
@@ -582,8 +839,24 @@ msgstr "Poista pysyvästi"
 msgid "Your role"
 msgstr "Roolisi"
 
-msgid "Series, patrols, tasks, result entry and results will appear here."
-msgstr "Sarjat, vartiot, tehtävät, tulosten syöttö ja tulokset tulevat tähän."
+#, python-format
+msgid "%(n)s patrol"
+msgid_plural "%(n)s patrols"
+msgstr[0] "%(n)s vartio"
+msgstr[1] "%(n)s vartiota"
+
+#, python-format
+msgid "%(n)s task"
+msgid_plural "%(n)s tasks"
+msgstr[0] "%(n)s tehtävä"
+msgstr[1] "%(n)s tehtävää"
+
+msgid ""
+"This competition has no series yet. Series, patrols and tasks can be "
+"imported from old Kipa; editing them in Kipinä comes later."
+msgstr ""
+"Kisassa ei ole vielä sarjoja. Sarjat, vartiot ja tehtävät voi tuoda vanhasta"
+" Kipasta; niiden muokkaus Kipinässä tulee myöhemmin."
 
 msgid "Leave competition"
 msgstr "Poistu kisasta"
@@ -593,6 +866,21 @@ msgstr "Uusi kisa"
 
 msgid "Delete competition…"
 msgstr "Poista kisa…"
+
+msgid "Import from old Kipa"
+msgstr "Tuo vanhasta Kipasta"
+
+msgid ""
+"Bring a competition saved from old Kipa into Kipinä. After importing, Kipinä"
+" calculates the results from the imported data and checks that they are "
+"exactly the same as in the backup."
+msgstr ""
+"Tuo vanhasta Kipasta tallennettu kisa Kipinään. Tuonnin jälkeen Kipinä "
+"laskee tulokset tuoduista tiedoista ja tarkistaa, että ne ovat täsmälleen "
+"samat kuin varmuuskopiossa."
+
+msgid "Import"
+msgstr "Tuo"
 
 msgid "Gather round – here are the competitions you can see."
 msgstr "Tule nuotiolle – tässä ovat kisat, jotka näet."
@@ -636,6 +924,75 @@ msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
 
 msgid "Continue"
 msgstr "Jatka"
+
+#| msgid "Members"
+msgid "Number"
+msgstr "Numero"
+
+msgid "Scout group"
+msgstr "Lippukunta"
+
+msgid "District"
+msgstr "Piiri"
+
+#| msgid "System status"
+msgid "Status"
+msgstr "Tila"
+
+#, python-format
+msgid "Dropped out from task %(n)s"
+msgstr "Keskeyttänyt tehtävästä %(n)s"
+
+#, python-format
+msgid "Outside the competition from task %(n)s"
+msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
+
+msgid "No patrols in this series yet."
+msgstr "Sarjassa ei ole vielä vartioita."
+
+msgid "Place"
+msgstr "Sija"
+
+msgid "Patrol"
+msgstr "Vartio"
+
+msgid "Total"
+msgstr "Yht."
+
+msgid "Outside the competition or dropped out"
+msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
+
+msgid ""
+"S = not entered or not checked · H = disqualified · E = not done · K = "
+"dropped out · ! = equal total"
+msgstr ""
+"S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
+"keskeyttänyt · ! = tasapisteet"
+
+#, python-format
+msgid "max %(p)s p"
+msgstr "max %(p)s p"
+
+msgid "not checked"
+msgstr "tarkistamatta"
+
+msgid "Task formula"
+msgstr "Tehtävän kaava"
+
+msgid "Sub-task"
+msgstr "Osatehtävä"
+
+msgid "Inputs"
+msgstr "Syötteet"
+
+msgid "Formula"
+msgstr "Kaava"
+
+msgid "Parameters"
+msgstr "Parametrit"
+
+msgid "No tasks in this series yet."
+msgstr "Sarjassa ei ole vielä tehtäviä."
 
 msgid "Help topics"
 msgstr "Ohjeen aiheet"

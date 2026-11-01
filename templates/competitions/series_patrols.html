@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{{ series.name }} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "results" %}{% endblock %}
+{% block content %}
+<h1>{{ series.name }}</h1>
+{% include "competitions/_series_nav.html" %}
+<table>
+  <thead><tr><th>{% translate "Number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Scout group" %}</th><th>{% translate "District" %}</th><th>{% translate "Status" %}</th></tr></thead>
+  <tbody>
+  {% for patrol in patrols %}
+    <tr>
+      <td>{{ patrol.number }}</td><td>{{ patrol.name }}</td><td>{{ patrol.group }}</td><td>{{ patrol.district }}</td>
+      <td>{% if patrol.dropped_out_from is not None %}{% blocktranslate with n=patrol.dropped_out_from %}Dropped out from task {{ n }}{% endblocktranslate %}{% endif %}
+          {% if patrol.outside_from is not None %}{% blocktranslate with n=patrol.outside_from %}Outside the competition from task {{ n }}{% endblocktranslate %}{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="muted">{% translate "No patrols in this series yet." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

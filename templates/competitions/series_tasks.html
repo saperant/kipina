@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{{ series.name }} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "results" %}{% endblock %}
+{% block content %}
+<h1>{{ series.name }}</h1>
+{% include "competitions/_series_nav.html" %}
+{% for task in tasks %}
+  <details class="task">
+    <summary><strong>{{ task.number }}. {{ task.name }}</strong>{% if task.short_name %} ({{ task.short_name }}){% endif %}
+      {% if task.max_points %}<span class="muted"> · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}</span>{% endif %}
+      {% if not task.verified %} <span class="badge">{% translate "not checked" %}</span>{% endif %}</summary>
+    <p>{% translate "Task formula" %}: <code>{{ task.formula }}</code></p>
+    <table>
+      <thead><tr><th>{% translate "Sub-task" %}</th><th>{% translate "Inputs" %}</th><th>{% translate "Formula" %}</th></tr></thead>
+      <tbody>
+      {% for subtask in task.subtasks.all %}
+        <tr>
+          <td>{{ subtask.name }}{% if subtask.kind %} <small class="muted">({{ subtask.kind }})</small>{% endif %}</td>
+          <td>{% for input in subtask.inputs.all %}<div><code>{{ input.name }}</code> {{ input.label }} <small class="muted">({{ input.get_kind_display }})</small></div>{% endfor %}</td>
+          <td><code class="formula">{{ subtask.formula }}</code>
+            {% if subtask.parameters.all %}<details><summary><small>{% translate "Parameters" %}</small></summary>
+              {% for p in subtask.parameters.all %}<div><small><code>{{ p.name }} = {{ p.value }}</code></small></div>{% endfor %}
+            </details>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+{% empty %}
+  <p class="muted">{% translate "No tasks in this series yet." %}</p>
+{% endfor %}
+{% endblock %}

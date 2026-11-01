@@ -221,3 +221,34 @@ table[data-grid] td.grid-editing > input { outline-style: dashed; }
 table[data-grid] tr.grid-row-active > *,
 table[data-grid] .grid-col-active { background-color: rgba(248, 197, 55, 0.14); }
 table[data-grid] thead th { position: sticky; top: 0; background: var(--pico-card-sectioning-background-color); z-index: 1; }
+
+/* --- Results --- */
+.series-tabs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 2px solid var(--pico-muted-border-color); }
+.series-tabs ul { margin: 0; padding: 0; flex-wrap: wrap; }
+.series-tabs li { padding: 0.25rem 0.5rem; }
+.series-tabs a[aria-current="page"] { font-weight: 800; color: var(--kipina-ember); text-decoration: underline 3px; text-underline-offset: 0.4rem; }
+.table-scroll { overflow-x: auto; }
+table.results { font-variant-numeric: tabular-nums; font-size: 0.92rem; }
+table.results th, table.results td { padding: 0.35rem 0.5rem; white-space: nowrap; }
+table.results thead th { position: sticky; top: 0; background: var(--pico-card-sectioning-background-color); vertical-align: bottom; }
+table.results .num { text-align: right; }
+table.results .total { font-weight: 800; }
+table.results tbody th { font-weight: 600; }
+table.results .patrol-number { display: inline-block; min-width: 2.5em; color: var(--pico-muted-color); }
+table.results tr.group-heading th { background: var(--kipina-canvas-deep); color: var(--kipina-ink); font-weight: 700; }
+.tie { color: var(--kipina-ember); font-weight: 800; margin-right: 0.15rem; }
+.marker { color: var(--pico-muted-color); }
+.cell-error { color: #b91c1c; font-weight: 700; }
+.over-max { color: #b45309; }
+details.task { border-bottom: 1px solid var(--pico-muted-border-color); padding: 0.5rem 0; }
+code.formula { white-space: pre-wrap; word-break: break-all; font-size: 0.8rem; }
+@media print {
+  .series-tabs, .legend { display: none !important; }
+  table.results { font-size: 9pt; }
+  table.results thead th { position: static; }
+}
+/* Wide tables use the whole window width, not just the content column. */
+.wide { width: calc(100vw - 2rem); max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
+table.results tbody th { position: sticky; left: 0; background: var(--pico-background-color); z-index: 1; }
+table.results tbody th small { font-weight: 400; }
+table.results td.total { border-right: 2px solid var(--pico-muted-border-color); }

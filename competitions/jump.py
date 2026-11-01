@@ -1,9 +1,9 @@
 """Targets for the quick-jump switcher (Ctrl+K).
 
 Every place a user may want to go directly is listed here, filtered by
-what the visitor may access. When series, tasks and patrols are added, their
-entry and result pages are added to :func:`competition_targets`, so judges can
-jump straight to e.g. "Task 5 – Series A" without going through menus.
+what the visitor may access: competitions, each series' results, patrols and
+tasks, management pages and help. When result entry exists, its per-task
+pages belong here too, so judges can jump straight to "Series A – task 5".
 """
 
 from django.urls import reverse
@@ -23,6 +23,14 @@ def competition_targets(request, competition, access):
     targets = [
         {"label": _("Competition home"), "group": group, "url": competition.get_absolute_url()}
     ]
+    for series in competition.series.all():
+        for page, label in (
+            ("series_results", _("results")),
+            ("series_patrols", _("patrols")),
+            ("series_tasks", _("tasks")),
+        ):
+            url = reverse(f"competitions:{page}", kwargs={"slug": slug, "series_pk": series.pk})
+            targets.append({"label": f"{series.name} – {label}", "group": group, "url": url})
     if access.can(Perm.MANAGE_ACCESS):
         targets += [
             {

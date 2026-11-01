@@ -1,0 +1,101 @@
+"""Results of a competition: database rows → scoring engine → cached results.
+
+Results are always computed from the stored inputs (never stored), and
+cached per series under keys that include the competition's data version
+(see cache.py). Every change to competition data bumps the version
+(signals.py), so a cached result is never stale.
+"""
+
+from scoring import model as sm
+from scoring.calculate import calculate_series
+
+from .cache import cached
+from .models import InputValue, JuryOverride, Series
+
+
+def scoring_model(competition, series_list=None):
+    """Build the engine's model for the given series (default: all)."""
+    if series_list is None:
+        series_list = list(competition.series.all())
+    series_ids = [s.pk for s in series_list]
+    result = sm.Competition(
+        name=competition.name, date_text=competition.date_text, place=competition.place
+    )
+    full = (
+        Series.objects.filter(pk__in=series_ids)
+        .prefetch_related("patrols", "tasks__subtasks__parameters", "tasks__subtasks__inputs")
+        .order_by("position", "pk")
+    )
+    for series in full:
+        model_series = sm.Series(
+            id=series.pk,
+            name=series.name,
+            tie_break=(series.tie_break_1, series.tie_break_2, series.tie_break_3),
+        )
+        for p in sorted(series.patrols.all(), key=lambda p: (p.number, p.pk)):
+            model_series.patrols.append(
+                sm.Patrol(
+                    id=p.pk,
+                    number=p.number,
+                    name=p.name,
+                    group=p.group,
+                    district=p.district,
+                    dropped_out_from=p.dropped_out_from,
+                    outside_from=p.outside_from,
+                )
+            )
+        for t in sorted(series.tasks.all(), key=lambda t: (t.number, t.pk)):
+            task = sm.Task(
+                id=t.pk,
+                name=t.name,
+                number=t.number,
+                formula=t.formula,
+                short_name=t.short_name,
+                max_points=t.max_points,
+                verified=t.verified,
+                instructions_url=t.instructions_url,
+            )
+            for st in sorted(t.subtasks.all(), key=lambda s: (s.name, s.pk)):
+                task.subtasks.append(
+                    sm.SubTask(
+                        id=st.pk,
+                        name=st.name,
+                        type=st.kind,
+                        formula=st.formula,
+                        parameters=[
+                            (p.name, p.value)
+                            for p in sorted(st.parameters.all(), key=lambda p: p.pk)
+                        ],
+                        inputs=[
+                            sm.InputDef(id=i.pk, name=i.name, type=i.kind, label=i.label)
+                            for i in sorted(st.inputs.all(), key=lambda i: (i.name, i.pk))
+                        ],
+                    )
+                )
+            model_series.tasks.append(task)
+        result.series.append(model_series)
+
+    for patrol_id, definition_id, value, verification, pk in (
+        InputValue.objects.filter(patrol__series__in=series_ids)
+        .order_by("pk")
+        .values_list("patrol_id", "definition_id", "value", "verification", "pk")
+    ):
+        result.inputs.append(sm.InputValue(pk, patrol_id, definition_id, value, verification))
+    for pk, patrol_id, task_id, points in (
+        JuryOverride.objects.filter(task__series__in=series_ids)
+        .order_by("pk")
+        .values_list("pk", "patrol_id", "task_id", "points")
+    ):
+        result.jury_results.append(sm.JuryResult(pk, patrol_id, task_id, points))
+    return result
+
+
+def series_results(series):
+    """The calculated results of one series (cached)."""
+    competition = series.competition
+
+    def compute():
+        model = scoring_model(competition, [series])
+        return calculate_series(model, model.series[0])
+
+    return cached(competition, "results", series.pk, compute=compute)

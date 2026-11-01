@@ -69,3 +69,40 @@ class RedeemCodeForm(forms.Form):
             raise forms.ValidationError(_("This code is not valid or has expired."))
         self.cleaned_data["access_code"] = code
         return self.cleaned_data["code"]
+
+
+class ImportForm(forms.Form):
+    file = forms.FileField(
+        label=_("Kipa backup file"),
+        help_text=_("The XML file saved from old Kipa (Tallenna kisa)."),
+    )
+    name = forms.CharField(
+        label=_("Name"),
+        max_length=200,
+        required=False,
+        help_text=_("Leave empty to use the file name."),
+    )
+    slug = forms.SlugField(
+        label=_("Short name"),
+        max_length=60,
+        required=False,
+        help_text=_("Used in web addresses. Leave empty to make one from the name."),
+    )
+    results_public = forms.BooleanField(label=_("Results are public"), required=False)
+
+    def clean(self):
+        cleaned = super().clean()
+        from django.utils.text import slugify
+
+        upload = cleaned.get("file")
+        name = cleaned.get("name") or (
+            upload.name.split(".")[0].replace("_", " ") if upload else ""
+        )
+        slug = cleaned.get("slug") or slugify(name)
+        if not slug:
+            self.add_error("slug", _("Give a short name."))
+        elif Competition.objects.filter(slug=slug).exists():
+            self.add_error("slug", _("A competition with this short name already exists."))
+        if upload and upload.size > 50 * 1024 * 1024:
+            self.add_error("file", _("The file is too large."))
+        return cleaned

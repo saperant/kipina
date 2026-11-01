@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -40,10 +41,13 @@ def competition_create(request):
 
 @competition_view(Perm.VIEW_RESULTS)
 def competition_detail(request, competition, access):
+    series_list = competition.series.annotate(
+        patrol_count=Count("patrols", distinct=True), task_count=Count("tasks", distinct=True)
+    )
     return render(
         request,
         "competitions/detail.html",
-        {"competition": competition, "access": access, "Perm": Perm},
+        {"competition": competition, "access": access, "Perm": Perm, "series_list": series_list},
     )
 
 

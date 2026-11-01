@@ -5,7 +5,21 @@
 {% block content %}
 <h1>{{ competition.name }}</h1>
 <p>{% translate "Your role" %}: <span class="badge">{{ access.role.label }}</span></p>
-<p class="muted">{% translate "Series, patrols, tasks, result entry and results will appear here." %}</p>
+{% if competition.date_text or competition.place %}<p class="muted">{{ competition.date_text }}{% if competition.date_text and competition.place %} · {% endif %}{{ competition.place }}</p>{% endif %}
+{% if series_list %}
+<div class="card-grid">
+  {% for s in series_list %}
+    <a class="card" href="{% url 'competitions:series_results' slug=competition.slug series_pk=s.pk %}">
+      <article>
+        <strong>{{ s.name }}</strong><br>
+        <small class="muted">{% blocktranslate count n=s.patrol_count %}{{ n }} patrol{% plural %}{{ n }} patrols{% endblocktranslate %} · {% blocktranslate count n=s.task_count %}{{ n }} task{% plural %}{{ n }} tasks{% endblocktranslate %}</small>
+      </article>
+    </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="muted">{% translate "This competition has no series yet. Series, patrols and tasks can be imported from old Kipa; editing them in Kipinä comes later." %}</p>
+{% endif %}
 <nav>
   <ul>
     {% if "manage_access" in access.permissions %}
