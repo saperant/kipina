@@ -1,0 +1,102 @@
+# Deployment
+
+Kipinä runs in two ways. Pick by where the competition is.
+
+## 1. On-site: one laptop in the results office
+
+Recommended for competitions: no dependency on the Internet. Other devices
+(phones, laptops) connect over the local network.
+
+1. Install [uv](https://docs.astral.sh/uv/) and get the Kipinä source (git
+   clone or a release zip).
+2. Run `scripts/start.sh` (Linux/macOS) or `scripts\start.bat` (Windows).
+   The first run installs dependencies (needs the Internet once), creates the
+   database and asks for an administrator account.
+3. Others open `http://<laptop-ip>:8000/`. Allow port 8000 in the laptop's
+   firewall.
+
+The script runs `manage.py serve`: migrations, `collectstatic`, then the
+waitress server. Defaults: production settings, SQLite in `var/`, open
+sign-up, `ALLOWED_HOSTS=*`. Override any of them with `KIPINA_*` variables.
+
+Prepare before the event: run it once with Internet access so that everything
+is installed; create the competition; create access codes for checkpoints and
+print them.
+
+**Backups:** *Administration → Maintenance → Make a backup now*, then download
+the file to another device. Or `uv run manage.py backup --keep 20` from a
+scheduled task. A backup of SQLite is a complete database file: to restore,
+stop Kipinä and copy it over `var/kipina.sqlite3`.
+
+## 2. Hosted: container behind a reverse proxy
+
+`compose.yaml` runs Kipinä with PostgreSQL behind Caddy, which gets HTTPS
+certificates automatically. Works with Docker Compose and `podman compose`.
+
+```sh
+cp deploy/env.example .env      # set domain, passwords, SMTP
+docker compose up -d
+docker compose exec app python manage.py createsuperuser
+```
+
+The image (`Dockerfile`):
+
+* Python 3.12 slim, dependencies installed with uv from `uv.lock`;
+* gunicorn serving `config.wsgi`, static files served by WhiteNoise
+  (compressed, cache-busting names);
+* runs as non-root user `kipina`, keeps all state in the `/data` volume;
+* entrypoint applies migrations on start (`KIPINA_MIGRATE=false` to skip);
+* health check on `/healthz`, which answers before host validation.
+
+**SQLite in a container:** leave out `KIPINA_DATABASE_URL` and the `db`
+service; the database is then `/data/kipina.sqlite3` in the `app-data` volume.
+Use one app container with SQLite.
+
+**PostgreSQL backups:** use `pg_dump` (e.g.
+`docker compose exec db pg_dump -U kipina kipina > kipina.sql`). The
+maintenance page's backup writes a JSON dump for PostgreSQL, restorable with
+`manage.py loaddata`.
+
+### nginx instead of Caddy
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name kipina.example.org;
+    # ssl_certificate ...;
+    client_max_body_size 20m;
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+With `KIPINA_BEHIND_PROXY=true`, `KIPINA_HTTPS=true` and
+`KIPINA_ALLOWED_HOSTS=kipina.example.org`.
+
+### Checklist for an Internet installation
+
+* `KIPINA_SIGNUP_MODE=invite` (default in production).
+* `KIPINA_ALLOWED_HOSTS` and `KIPINA_CSRF_TRUSTED_ORIGINS` set to the domain.
+* `KIPINA_HTTPS=true`, `KIPINA_BEHIND_PROXY=true`.
+* SMTP configured, then *Maintenance → Send test email*.
+* `python manage.py check --deploy` shows no serious warnings.
+* Scheduled `manage.py cleanup` (daily) and database backups.
+* Rate limiting of `/accounts/login/` and `/code/` in the proxy is
+  recommended until Kipinä does it itself.
+
+## Maintenance commands
+
+| Command | Purpose |
+|---|---|
+| `manage.py backup [--keep N]` | Backup into `DATA_DIR/backups` (SQLite online backup or JSON dump) |
+| `manage.py cleanup` | Delete expired sessions and invitations older than 90 days |
+| `manage.py serve` | On-site server (see above) |
+| `manage.py changepassword <user>` | Set a user's password (when there is no email) |
+
+The same tools are on the admin's **Maintenance** page (superusers only),
+which also shows versions, database size, unapplied migrations and the
+effective configuration.

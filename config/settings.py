@@ -78,6 +78,7 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 # --- Applications -----------------------------------------------------------
 
 INSTALLED_APPS = [
+    "config.apps.KipinaConfig",
     "accounts",
     "competitions",
     "guide",

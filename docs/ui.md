@@ -1,0 +1,102 @@
+# User interface
+
+## Look and feel
+
+A warm campfire / scout theme on top of Pico.css: forest-green header with an
+ember-orange edge, canvas-coloured background, rounded cards, a treeline in
+the footer and a campfire logo (`static/img/kipina.svg`). Dark mode ("campfire
+at night") follows the operating system. Colours are CSS variables at the top
+of `static/css/kipina.css`; the admin uses the same colours
+(`templates/admin/base_site.html`).
+
+Print styles hide navigation, forms and help, so result lists print cleanly.
+
+## Built-in help
+
+There is no separate user manual. Help lives in the app:
+
+* Every page shows a **? Help** button in the header, and the <kbd>?</kbd> key
+  opens it. With JavaScript, the topic opens in a side panel (htmx); without,
+  it is a normal link to `/help/<topic>/`.
+* A page chooses its topic in its template:
+  `{% block help %}{% help_button "members" %}{% endblock %}`.
+* Topics are registered in `guide/topics.py`. The text is a template per
+  language: `templates/guide/<language>/<topic>.html`. A missing language
+  falls back to English, then Finnish. A test checks that every topic exists
+  in every configured language.
+* Form fields still use `help_text` for field-level hints.
+
+**When you add or change a feature, update its help topic in the same
+commit.**
+
+## Keyboard
+
+Fast keyboard data entry is the most important UI feature.
+
+### Entry grids — `static/js/grid.js`
+
+Any `<table data-grid>` gets spreadsheet-style navigation for the inputs and
+selects in its body cells:
+
+| Key | Action |
+|---|---|
+| Arrow keys | Move to the next cell (Left/Right only in navigate mode) |
+| Enter / Shift+Enter | Down / up (Enter never submits the form) |
+| Tab / Shift+Tab | Right / left, wrapping to the next/previous row |
+| Ctrl+arrow | To the edge of the row or column |
+| Home / End | First / last cell of the row |
+| Ctrl+Home / Ctrl+End | First / last cell of the table |
+| PageUp / PageDown | 10 rows up / down |
+| F2 | Toggle edit mode |
+| Esc | Undo changes to the current cell |
+
+Like in a spreadsheet, arriving in a cell selects its value (*navigate
+mode*): typing replaces it. After typing, a click or F2, the cell is in *edit
+mode*, where Left/Right move the caret. The active row and column are
+highlighted. The normal `change` event fires when leaving a changed cell, so
+htmx autosave with `hx-trigger="change"` works unchanged.
+
+Use `<input inputmode="decimal">` (not `type=number`, whose arrow keys change
+the value) and give each input an `aria-label` such as "Patrol 12, a".
+
+### Quick jump — `static/js/jump.js`
+
+<kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>/</kbd> when not typing) opens a
+switcher: type a few letters and press Enter. The targets come from
+`/jump/?competition=<slug>` (`competitions/jump.py`) and respect permissions.
+When series and tasks exist, add their pages to `competition_targets()` so
+judges can jump straight to "Task 5 – Series A".
+
+Pages can also define previous/next links for
+<kbd>Alt</kbd>+<kbd>PageUp</kbd>/<kbd>PageDown</kbd> (next task) and with
+<kbd>Shift</kbd> (next series):
+
+```html
+<a href="…" data-shortcut="next">Next task</a>
+<a href="…" data-shortcut="prev-group">Previous series</a>
+```
+
+Browser tests for all of this are in `e2e/test_keyboard.py`.
+
+## Translations
+
+* UI strings are written in English in code and templates (`{% translate %}`,
+  `gettext_lazy`) and translated in `locale/<lang>/LC_MESSAGES/django.po`.
+* Finnish (`fi`) is the default language. The site default wins over the
+  browser's language, because many Finnish users have English browsers; set
+  `KIPINA_USE_BROWSER_LANGUAGE=true` to use the browser's language instead.
+  A language chosen with the switcher in the header is remembered in a cookie.
+* The compiled `.mo` files are committed, so a checkout runs without gettext.
+  A test fails if a string is untranslated or the `.mo` is out of date.
+
+Workflow (needs GNU gettext installed):
+
+```sh
+uv run manage.py makemessages -l fi --ignore=legacy --ignore=.venv --ignore=e2e --no-obsolete --no-location
+# edit locale/fi/LC_MESSAGES/django.po
+uv run manage.py compilemessages -l fi --ignore=.venv
+```
+
+To add a language (e.g. Swedish): add it to `LANGUAGES` in settings, run
+`makemessages -l sv`, translate, compile, and add `templates/guide/sv/`
+help topics.

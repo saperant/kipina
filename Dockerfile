@@ -9,7 +9,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project --extra postgres --extra redis
 COPY . .
 RUN uv sync --frozen --no-dev --extra postgres --extra redis
-RUN KIPINA_ENV=production KIPINA_DATA_DIR=/tmp/build-data KIPINA_STATIC_ROOT=/app/staticfiles \
+RUN KIPINA_ENV=production KIPINA_ALLOWED_HOSTS=build KIPINA_DATA_DIR=/tmp/build-data KIPINA_STATIC_ROOT=/app/staticfiles \
     .venv/bin/python manage.py collectstatic --noinput -v0 \
  && rm -rf /tmp/build-data
 

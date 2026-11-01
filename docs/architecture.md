@@ -1,0 +1,138 @@
+# Architecture
+
+This document records the main decisions and why they were made. When a
+decision changes, update it here in the same commit.
+
+## Goals that drive the decisions
+
+1. **Runs on-site without the Internet.** Most competitions run Kipinä on a
+   laptop in the results office, so a network outage cannot stop them. 5–10+
+   browsers on the LAN enter data at the same time.
+2. **Can also be hosted** for many competitions on the public Internet, with
+   real authentication.
+3. **Cheap to maintain:** boring, long-lived dependencies, no JavaScript build
+   chain, plain Django conventions.
+4. **Keyboard-first data entry**, because judges type hundreds of results.
+
+## Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Language | Python 3.12+ | |
+| Framework | Django 5.2 LTS | Supported until April 2028. Upgrade between LTS releases only. |
+| Templates | Server-rendered Django templates | No SPA, works without JS for viewing. |
+| Interactivity | htmx 2 + a few small vanilla JS files, vendored in `static/` | No npm and no build step. Works offline. |
+| CSS | Pico.css 2 (vendored) + `static/css/kipina.css` | Good defaults with little CSS of our own. |
+| Database | SQLite (WAL) by default, PostgreSQL in hosted installs | One file is easy to back up and move. Any Django database works through `KIPINA_DATABASE_URL`. CI runs the tests on both. |
+| App server | waitress (laptop mode, works on Windows), gunicorn (container) | |
+| Static files | WhiteNoise | No separate static file server needed, also in laptop mode. |
+| Dependencies | uv, `pyproject.toml` + `uv.lock` | |
+| Tests | pytest + pytest-django, Playwright for browser behaviour | |
+| Lint/format | ruff | |
+
+**Adding a dependency needs a reason in the commit message.** Current runtime
+dependencies: Django, dj-database-url (database URL parsing), whitenoise,
+gunicorn, waitress; optional psycopg (PostgreSQL) and redis.
+
+## Settings: one module, configured by environment
+
+`config/settings.py` is the only settings module. Everything that differs
+between installations comes from `KIPINA_*` environment variables (see
+[configuration.md](configuration.md)). `KIPINA_ENV` selects safe defaults:
+
+* `manage.py` defaults to `development` (DEBUG, console email, open sign-up).
+* `config/wsgi.py`, `config/asgi.py` and the container default to `production`.
+
+So the same code runs in development, on a laptop and in a container, with no
+separate `local.py` / `production.py` files to keep in sync.
+
+The secret key comes from `KIPINA_SECRET_KEY`, or is generated once into
+`KIPINA_DATA_DIR/secret_key`. The data directory holds all state of an
+installation (SQLite database, secret key, backups), which makes backing up
+and moving an on-site installation trivial.
+
+## Django apps
+
+| App | Responsibility |
+|---|---|
+| `accounts` | Custom user model, login by username or email, sign-up, invitations, password reset, profile |
+| `competitions` | Competitions, memberships and roles, access codes, permission checks (`access.py`), quick-jump targets, per-competition caching |
+| `guide` | Built-in help: topics, help panel, help pages |
+| `maintenance` | Admin site with maintenance tools, `backup`, `cleanup` and `serve` commands |
+| `config` | Settings, URLs, WSGI/ASGI, middleware |
+
+Planned: `scoring/` as a **pure Python package without Django imports**
+(formula parser, evaluator, ranking), plus the competition data model (series,
+patrols, tasks, inputs) and an importer for old Kipa XML backups.
+
+## Authentication and authorisation
+
+Old Kipa had no access control at all and no CSRF protection. Kipinä has:
+
+* a **custom user model** from day one (cheap now, painful to add later);
+* two **sign-up modes**: `open` for on-site use (anyone on the LAN can make an
+  account, no email needed) and `invite` for the Internet (accounts only
+  through invitation links, sent by email or passed on by hand);
+* **per-competition roles** (owner, organiser, judge, viewer) instead of
+  global permissions;
+* **access codes**: revocable, expiring codes that give judge or viewer
+  access to one competition without an account, for checkpoint judges.
+
+All of this is resolved in one function, `competitions.access.get_access()`,
+and views check **permissions**, never roles. Details in
+[access-control.md](access-control.md).
+
+SSO (OIDC, PartioID) and two-factor authentication are not built yet. The
+custom user model and the single authentication backend leave room for them:
+django-allauth can be added later without changing the user model.
+
+## Caching
+
+Two kinds of things are expensive in Kipinä, and they are cached differently:
+
+1. **Compiled formulas** (planned scoring engine). Parsing a formula into an
+   AST depends only on the formula text, so the parser is memoised in the
+   process by formula text (`functools.lru_cache`). No invalidation is needed.
+   Old Kipa re-parsed every formula with regexes and `eval` on every request.
+2. **Computed results** per series. Cached in Django's cache under keys that
+   include the competition's `data_version` (`competitions/cache.py`). Every
+   change to data that affects results increments the version in the same
+   transaction. Old entries are then never read again and simply expire.
+
+Because the version comes from the database, this is correct with any cache
+backend, even one local-memory cache per worker process. The backend is
+chosen with `KIPINA_CACHE_URL`: `locmem://` (default), `db://` (shared through
+the database) or `redis://…`.
+
+## Front end
+
+* Server-rendered pages. htmx for partial updates (help panel, and later
+  autosaving cells and live formula preview).
+* `static/js/grid.js`: spreadsheet-style keyboard navigation for any
+  `<table data-grid>`. `static/js/jump.js`: Ctrl+K quick jump.
+* Built-in help instead of a separate manual: per-page help topics written as
+  templates, in each language.
+* Finnish is the default language. English is the source language of the code
+  and the UI strings.
+
+See [ui.md](ui.md).
+
+## Deployment
+
+* **Laptop / on-site:** `manage.py serve` (migrate, collectstatic, waitress),
+  wrapped by `scripts/start.sh` / `start.bat`. SQLite, open sign-up.
+* **Hosted:** Docker/Podman image (gunicorn + WhiteNoise, non-root, data in
+  `/data`) behind Caddy (automatic HTTPS) or nginx, with PostgreSQL.
+
+See [deployment.md](deployment.md).
+
+## Decisions still open
+
+* Formula language: keep the legacy syntax as the user-facing language, or a
+  cleaner syntax with automatic translation of imported formulas.
+* Whether imported competitions reproduce legacy results exactly, or use fixed
+  rules with a difference report.
+* Task-scoped access codes and memberships (a judge may only enter results for
+  their own checkpoint). The model has room for this; it needs the Task model.
+* Organisations (multi-tenancy) above competitions, if a hosted instance
+  serves many scout groups or districts.
