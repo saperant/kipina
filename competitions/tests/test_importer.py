@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from django.core.management import call_command
+from django.utils import translation
 
 from competitions.importer import ImportError_, import_backup
 from competitions.models import Competition, InputValue, Membership, Role
@@ -32,6 +33,7 @@ def test_imported_fixture_scores_like_legacy(path, user):
     assert Membership.objects.get(competition=competition).role == Role.OWNER
 
 
+@translation.override("en")
 def test_broken_backup_is_rejected_with_reasons(user):
     with pytest.raises(ImportError_) as excinfo:
         import_backup(DATA / "fixtures" / "paska.xml.gz", name="x", slug="x", owner=user)
@@ -44,6 +46,7 @@ def test_not_a_backup_is_rejected(user):
         import_backup(b"<html></html>", name="x", slug="x", owner=user)
 
 
+@translation.override("en")
 def test_warnings_for_legacy_quirks(user):
     report = import_backup(DATA / "fixtures" / "tarkistettu.xml.gz", name="t", slug="t", owner=user)
     assert any("not marked as checked" in w for w in report.warnings)
