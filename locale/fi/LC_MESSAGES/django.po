@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 00:46+0200\n"
+"POT-Creation-Date: 2026-11-02 01:02+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -14,6 +14,10 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#| msgid "Account"
+msgid "Accounts"
+msgstr "Tunnukset"
 
 msgid "A user with this email address already exists."
 msgstr "Tällä sähköpostiosoitteella on jo käyttäjä."
@@ -79,6 +83,9 @@ msgstr "Tietosi tallennettiin."
 msgid "Invitation revoked."
 msgstr "Kutsu peruttu."
 
+msgid "Competitions"
+msgstr "Kisat"
+
 msgid "Used in web addresses. Letters, numbers, hyphens."
 msgstr "Käytetään verkko-osoitteissa. Kirjaimia, numeroita ja väliviivoja."
 
@@ -114,9 +121,6 @@ msgstr "Pääsykoodit"
 
 msgid "Settings"
 msgstr "Asetukset"
-
-msgid "Competitions"
-msgstr "Kisat"
 
 msgid "All competitions"
 msgstr "Kaikki kisat"

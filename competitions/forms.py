@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from .models import AccessCode, Competition
+from .models import AccessCode, Competition, Role
 
 User = get_user_model()
 
@@ -26,6 +26,8 @@ class AddMemberForm(forms.Form):
     def __init__(self, *args, roles, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["role"].choices = [(r.value, r.label) for r in roles]
+        if Role.JUDGE in roles:
+            self.fields["role"].initial = Role.JUDGE
 
     def clean_identifier(self):
         identifier = self.cleaned_data["identifier"].strip()
