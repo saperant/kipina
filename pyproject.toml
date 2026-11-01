@@ -23,6 +23,7 @@ postgres = [
 dev = [
     "pytest>=9.2.0",
     "pytest-django>=4.14.0",
+    "pytest-playwright>=0.10.0",
     "ruff>=0.17.3",
 ]
 
@@ -30,6 +31,7 @@ dev = [
 DJANGO_SETTINGS_MODULE = "config.test_settings"
 python_files = ["test_*.py"]
 addopts = "--strict-markers"
+markers = ["e2e: browser tests with Playwright (deselect with -m 'not e2e')"]
 
 [tool.ruff]
 line-length = 100

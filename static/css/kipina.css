@@ -186,3 +186,32 @@ small.message-error { color: #b91c1c; }
   .site-header, .site-footer, .help-panel, form, .messages { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* --- Quick jump (Ctrl+K) --- */
+.jump-dialog {
+  width: min(36rem, 94vw); margin: 10vh auto auto; padding: 1rem;
+  border: 3px solid var(--kipina-ember); border-radius: var(--pico-border-radius);
+  background: var(--pico-card-background-color); color: var(--pico-color);
+}
+.jump-dialog::backdrop { background: rgba(20, 26, 22, 0.45); }
+.jump-dialog ul { list-style: none; padding: 0; margin: 0 0 0.5rem; max-height: 50vh; overflow-y: auto; }
+.jump-dialog li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4rem 0.75rem; border-radius: 0.5rem; margin: 0; }
+.jump-dialog li[aria-selected="true"] { background: var(--kipina-ember-soft); }
+.jump-dialog li[aria-selected="true"] a { color: var(--kipina-bark); font-weight: 700; }
+.jump-dialog li small { color: var(--pico-muted-color); }
+.site-header kbd { font-size: 0.7rem; padding: 0.1rem 0.35rem; }
+
+/* --- Entry grids (table[data-grid]) --- */
+table[data-grid] td { padding: 0; }
+table[data-grid] td > input, table[data-grid] td > select {
+  margin: 0; border-radius: 0; border-color: transparent; background: transparent;
+  height: auto; padding: 0.4rem 0.5rem; text-align: right; font-variant-numeric: tabular-nums;
+}
+table[data-grid] td > input:focus, table[data-grid] td > select:focus {
+  outline: 2px solid var(--kipina-ember); outline-offset: -2px; box-shadow: none;
+  background: var(--pico-form-element-background-color);
+}
+table[data-grid] td.grid-editing > input { outline-style: dashed; }
+table[data-grid] tr.grid-row-active > *,
+table[data-grid] .grid-col-active { background-color: rgba(248, 197, 55, 0.14); }
+table[data-grid] thead th { position: sticky; top: 0; background: var(--pico-card-sectioning-background-color); z-index: 1; }

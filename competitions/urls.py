@@ -7,6 +7,7 @@ app_name = "competitions"
 urlpatterns = [
     path("", views.competition_list, name="list"),
     path("new/", views.competition_create, name="create"),
+    path("jump/", views.jump, name="jump"),
     path("code/", views.redeem_code, name="redeem_code"),
     path("code/forget/", views.forget_codes, name="forget_codes"),
     path("code/<str:code>/", views.redeem_code, name="redeem_code_link"),

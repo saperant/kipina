@@ -27,7 +27,7 @@
   });
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") { closeHelp(); return; }
+    if (event.key === "Escape") { if (!event.defaultPrevented) closeHelp(); return; }
     // "?" opens help, unless the user is typing.
     var el = document.activeElement;
     var typing = el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));

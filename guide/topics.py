@@ -16,6 +16,7 @@ TOPICS = {
     "members": _("Members and roles"),
     "access-codes": _("Access codes for judges"),
     "settings": _("Competition settings"),
+    "keyboard": _("Keyboard shortcuts"),
 }
 
 FALLBACK_LANGUAGES = ["en", "fi"]

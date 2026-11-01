@@ -1,0 +1,12 @@
+<table data-grid id="practice-grid">
+  <thead><tr><th>{{ patrol }}</th><th>a</th><th>b</th><th>c</th></tr></thead>
+  <tbody>
+    {% for n in "12345" %}
+    <tr><th scope="row">{{ n }}</th>
+      <td><input aria-label="{{ n }} a" inputmode="decimal" value=""></td>
+      <td><input aria-label="{{ n }} b" inputmode="decimal" value=""></td>
+      <td><input aria-label="{{ n }} c" inputmode="decimal" value=""></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

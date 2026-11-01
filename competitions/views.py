@@ -259,3 +259,12 @@ def forget_codes(request):
     forget_access_codes(request)
     messages.success(request, _("Access codes removed from this browser."))
     return redirect("competitions:list")
+
+
+def jump(request):
+    """JSON list of quick-jump targets for the Ctrl+K switcher."""
+    from django.http import JsonResponse
+
+    from .jump import jump_targets
+
+    return JsonResponse({"targets": jump_targets(request, request.GET.get("competition"))})

@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="{% static 'css/kipina.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/kipina.js' %}" defer></script>
+  <script src="{% static 'js/jump.js' %}" defer></script>
+  <script src="{% static 'js/grid.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <header class="site-header">
@@ -19,6 +21,7 @@
         {% block nav_context %}{% endblock %}
       </ul>
       <ul>
+        <li><a href="#" data-open-jump title="{% translate 'Jump to… (Ctrl+K)' %}" aria-keyshortcuts="Control+K">{% translate "Jump to…" %} <kbd>Ctrl K</kbd></a></li>
         <li>{% block help %}{% help_button "index" %}{% endblock %}</li>
         {% if user.is_authenticated %}
           {% if user.is_staff %}
@@ -64,6 +67,13 @@
       Kipinä · {% translate "results service for scout skill competitions" %} · <a href="{% url 'guide:index' %}">{% translate "Help" %}</a>
     </div>
   </footer>
+
+  <dialog id="jump-dialog" class="jump-dialog" data-url="{% url 'competitions:jump' %}{% if competition %}?competition={{ competition.slug|urlencode }}{% endif %}" aria-label="{% translate 'Jump to' %}">
+    <input id="jump-input" type="search" autocomplete="off" role="combobox" aria-controls="jump-results" aria-expanded="true"
+           placeholder="{% translate 'Type to find a competition, page, series or task…' %}">
+    <ul id="jump-results" role="listbox"></ul>
+    <small class="muted">{% translate "↑↓ choose · Enter go · Esc close" %}</small>
+  </dialog>
 
   <aside id="help-panel" class="help-panel" hidden aria-label="{% translate 'Help' %}">
     <button type="button" class="close secondary outline" data-close-help aria-label="{% translate 'Close help' %}">✕</button>
