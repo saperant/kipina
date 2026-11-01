@@ -1,0 +1,735 @@
+# Finnish translation of Kipinä.
+# This file is distributed under the same license as Kipinä (GPL-3.0-or-later).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Kipinä\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-02 00:46+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A user with this email address already exists."
+msgstr "Tällä sähköpostiosoitteella on jo käyttäjä."
+
+msgid "Email address"
+msgstr "Sähköpostiosoite"
+
+msgid "May create competitions"
+msgstr "Saa luoda kisoja"
+
+msgid "email address"
+msgstr "sähköpostiosoite"
+
+msgid "user"
+msgstr "käyttäjä"
+
+msgid "users"
+msgstr "käyttäjät"
+
+msgid "invited by"
+msgstr "kutsuja"
+
+msgid "competition"
+msgstr "kisa"
+
+msgid "role"
+msgstr "rooli"
+
+msgid "Role in the competition."
+msgstr "Rooli kisassa."
+
+msgid "may create competitions"
+msgstr "saa luoda kisoja"
+
+msgid "created"
+msgstr "luotu"
+
+msgid "expires"
+msgstr "vanhenee"
+
+msgid "accepted"
+msgstr "hyväksytty"
+
+msgid "revoked"
+msgstr "peruttu"
+
+msgid "invitation"
+msgstr "kutsu"
+
+msgid "invitations"
+msgstr "kutsut"
+
+#, python-format
+msgid "Welcome to Kipinä, %(name)s!"
+msgstr "Tervetuloa Kipinään, %(name)s!"
+
+msgid "Invitation accepted."
+msgstr "Kutsu hyväksytty."
+
+msgid "Your details were saved."
+msgstr "Tietosi tallennettiin."
+
+msgid "Invitation revoked."
+msgstr "Kutsu peruttu."
+
+msgid "Used in web addresses. Letters, numbers, hyphens."
+msgstr "Käytetään verkko-osoitteissa. Kirjaimia, numeroita ja väliviivoja."
+
+msgid "Username or email address"
+msgstr "Käyttäjätunnus tai sähköpostiosoite"
+
+msgid "Role"
+msgstr "Rooli"
+
+msgid ""
+"No user with this username. Enter an email address to send an invitation."
+msgstr ""
+"Käyttäjätunnusta ei löydy. Kirjoita sähköpostiosoite, niin Kipinä tekee "
+"kutsun."
+
+msgid "Leave empty for no expiry. You can always revoke a code."
+msgstr "Jätä tyhjäksi, jos koodi ei vanhene. Koodin voi aina perua."
+
+msgid "Access code"
+msgstr "Pääsykoodi"
+
+msgid "This code is not valid or has expired."
+msgstr "Koodi ei kelpaa tai se on vanhentunut."
+
+msgid "Competition home"
+msgstr "Kisan etusivu"
+
+msgid "Members"
+msgstr "Jäsenet"
+
+msgid "Access codes"
+msgstr "Pääsykoodit"
+
+msgid "Settings"
+msgstr "Asetukset"
+
+msgid "Competitions"
+msgstr "Kisat"
+
+msgid "All competitions"
+msgstr "Kaikki kisat"
+
+msgid "Help"
+msgstr "Ohje"
+
+msgid "Your details"
+msgstr "Omat tiedot"
+
+msgid "Account"
+msgstr "Tunnus"
+
+msgid "Maintenance"
+msgstr "Huolto"
+
+msgid "Administration"
+msgstr "Ylläpito"
+
+msgid "Owner"
+msgstr "Omistaja"
+
+msgid "Organiser"
+msgstr "Järjestäjä"
+
+msgid "Judge"
+msgstr "Tuomari"
+
+msgid "Viewer"
+msgstr "Katsoja"
+
+msgid "name"
+msgstr "nimi"
+
+msgid "short name"
+msgstr "lyhenne"
+
+msgid "results are public"
+msgstr "tulokset ovat julkisia"
+
+msgid "Anyone, also without logging in, may view the results."
+msgstr "Kuka tahansa voi katsoa tuloksia, myös kirjautumatta."
+
+msgid "created by"
+msgstr "luoja"
+
+msgid "members"
+msgstr "jäsenet"
+
+msgid "competitions"
+msgstr "kisat"
+
+msgid "membership"
+msgstr "jäsenyys"
+
+msgid "memberships"
+msgstr "jäsenyydet"
+
+msgid "label"
+msgstr "nimi"
+
+msgid "E.g. the checkpoint or the person using it."
+msgstr "Esim. rasti tai koodin käyttäjä."
+
+msgid "last used"
+msgstr "käytetty viimeksi"
+
+msgid "access code"
+msgstr "pääsykoodi"
+
+msgid "access codes"
+msgstr "pääsykoodit"
+
+msgid "Competition created."
+msgstr "Kisa luotu."
+
+msgid "Settings saved."
+msgstr "Asetukset tallennettu."
+
+msgid "Competition deleted."
+msgstr "Kisa poistettu."
+
+msgid "The short name did not match. Nothing was deleted."
+msgstr "Lyhenne ei täsmännyt. Mitään ei poistettu."
+
+msgid "You may not change this member's role."
+msgstr "Et voi muuttaa tämän jäsenen roolia."
+
+#, python-format
+msgid "%(user)s is now %(role)s."
+msgstr "%(user)s: rooli on nyt %(role)s."
+
+#, python-format
+msgid "%(user)s added as %(role)s."
+msgstr "%(user)s lisätty, rooli %(role)s."
+
+msgid "Role changed."
+msgstr "Rooli muutettu."
+
+#, python-format
+msgid "%(user)s removed."
+msgstr "%(user)s poistettu."
+
+msgid "You are the only owner. Add another owner before leaving."
+msgstr "Olet kisan ainoa omistaja. Lisää toinen omistaja ennen kuin poistut."
+
+#, python-format
+msgid "You left %(competition)s."
+msgstr "Poistuit kisasta %(competition)s."
+
+#, python-format
+msgid "Access code “%(label)s” revoked."
+msgstr "Pääsykoodi ”%(label)s” peruttu."
+
+#, python-format
+msgid "Access code accepted: %(label)s."
+msgstr "Pääsykoodi hyväksytty: %(label)s."
+
+msgid "Access codes removed from this browser."
+msgstr "Pääsykoodit poistettu tästä selaimesta."
+
+msgid "Finnish"
+msgstr "suomi"
+
+msgid "English"
+msgstr "englanti"
+
+msgid "Help (shortcut: ?)"
+msgstr "Ohje (pikanäppäin: ?)"
+
+msgid "Using Kipinä"
+msgstr "Kipinän käyttö"
+
+msgid "Your account"
+msgstr "Oma tunnus"
+
+msgid "Members and roles"
+msgstr "Jäsenet ja roolit"
+
+msgid "Access codes for judges"
+msgstr "Tuomarien pääsykoodit"
+
+msgid "Competition settings"
+msgstr "Kisan asetukset"
+
+msgid "Keyboard shortcuts"
+msgstr "Pikanäppäimet"
+
+msgid "Kipinä administration"
+msgstr "Kipinän ylläpito"
+
+#, python-format
+msgid "Backup %(name)s created."
+msgstr "Varmuuskopio %(name)s tehty."
+
+#, python-format
+msgid "Backup %(name)s deleted."
+msgstr "Varmuuskopio %(name)s poistettu."
+
+#, python-format
+msgid ""
+"Removed %(sessions)s expired sessions and %(invitations)s old invitations."
+msgstr ""
+"Poistettiin %(sessions)s vanhentunutta istuntoa ja %(invitations)s vanhaa "
+"kutsua."
+
+msgid "Cache cleared."
+msgstr "Välimuisti tyhjennetty."
+
+msgid "Your account has no email address."
+msgstr "Tunnuksellasi ei ole sähköpostiosoitetta."
+
+msgid "Kipinä test email"
+msgstr "Kipinän testiviesti"
+
+msgid "Email sending works."
+msgstr "Sähköpostin lähetys toimii."
+
+#, python-format
+msgid "Sending failed: %(error)s"
+msgstr "Lähetys epäonnistui: %(error)s"
+
+#, python-format
+msgid "Test email sent to %(email)s."
+msgstr "Testiviesti lähetetty osoitteeseen %(email)s."
+
+msgid "Database optimised."
+msgstr "Tietokanta optimoitu."
+
+msgid "Hello!"
+msgstr "Hei!"
+
+#, python-format
+msgid ""
+"%(inviter)s has invited you to Kipinä, the results service for scout "
+"competitions."
+msgstr ""
+"%(inviter)s on kutsunut sinut Kipinään, partiotaitokilpailujen "
+"tulospalveluun."
+
+#, python-format
+msgid "You will join %(competition)s as %(role)s."
+msgstr "Pääset kisaan %(competition)s, roolisi on %(role)s."
+
+msgid "Open this link to create your account:"
+msgstr "Luo tunnuksesi avaamalla tämä linkki:"
+
+#, python-format
+msgid "The link is valid until %(date)s."
+msgstr "Linkki on voimassa %(date)s asti."
+
+#, python-format
+msgid "Invitation to %(competition)s in Kipinä"
+msgstr "Kutsu kisaan %(competition)s Kipinässä"
+
+msgid "Invitation to Kipinä"
+msgstr "Kutsu Kipinään"
+
+#, python-format
+msgid ""
+"Someone asked to reset the password of the Kipinä account %(user)s. If it "
+"was you, open this link to set a new password:"
+msgstr ""
+"Joku pyysi Kipinä-tunnuksen %(user)s salasanan vaihtamista. Jos se olit "
+"sinä, aseta uusi salasana avaamalla tämä linkki:"
+
+msgid "If you did not ask for this, you can ignore this message."
+msgstr "Jos et pyytänyt tätä, voit jättää viestin huomiotta."
+
+msgid "Kipinä password reset"
+msgstr "Kipinän salasanan vaihto"
+
+msgid "Invitation"
+msgstr "Kutsu"
+
+#, python-format
+msgid "Accept as %(user)s"
+msgstr "Hyväksy käyttäjänä %(user)s"
+
+msgid "Invitation not valid"
+msgstr "Kutsu ei ole voimassa"
+
+msgid ""
+"This invitation link has already been used, has expired or has been revoked."
+" Ask the person who invited you for a new one."
+msgstr ""
+"Kutsulinkki on jo käytetty, vanhentunut tai peruttu. Pyydä kutsujalta uusi."
+
+msgid "Welcome to Kipinä"
+msgstr "Tervetuloa Kipinään"
+
+#, python-format
+msgid "Create your account for <strong>%(email)s</strong>:"
+msgstr "Luo tunnus osoitteelle <strong>%(email)s</strong>:"
+
+msgid "Create account"
+msgstr "Luo tunnus"
+
+msgid "Already have an account?"
+msgstr "Onko sinulla jo tunnus?"
+
+msgid "Log in to accept the invitation"
+msgstr "Kirjaudu sisään ja hyväksy kutsu"
+
+#, python-format
+msgid "%(inviter)s has invited you to Kipinä."
+msgstr "%(inviter)s on kutsunut sinut Kipinään."
+
+msgid "You have been invited to Kipinä."
+msgstr "Sinut on kutsuttu Kipinään."
+
+#, python-format
+msgid "You will join <strong>%(competition)s</strong> as %(role)s."
+msgstr "Pääset kisaan <strong>%(competition)s</strong>, roolisi on %(role)s."
+
+msgid "Log in"
+msgstr "Kirjaudu sisään"
+
+msgid "Forgot your password?"
+msgstr "Unohditko salasanan?"
+
+msgid "Create an account"
+msgstr "Luo tunnus"
+
+msgid "I have an access code"
+msgstr "Minulla on pääsykoodi"
+
+msgid "Change password"
+msgstr "Vaihda salasana"
+
+msgid "Password changed"
+msgstr "Salasana vaihdettu"
+
+msgid "Back to competitions"
+msgstr "Takaisin kisoihin"
+
+msgid "Reset password"
+msgstr "Uusi salasana"
+
+msgid ""
+"Enter your email address and we will send you a link for setting a new "
+"password."
+msgstr ""
+"Kirjoita sähköpostiosoitteesi, niin lähetämme linkin uuden salasanan "
+"asettamiseen."
+
+msgid "Send link"
+msgstr "Lähetä linkki"
+
+msgid "Password set"
+msgstr "Salasana asetettu"
+
+msgid "Set a new password"
+msgstr "Aseta uusi salasana"
+
+msgid "Set password"
+msgstr "Aseta salasana"
+
+msgid "This link is not valid any more. It may have been used already."
+msgstr "Linkki ei ole enää voimassa. Se on ehkä jo käytetty."
+
+msgid "Request a new link"
+msgstr "Pyydä uusi linkki"
+
+msgid "Check your email"
+msgstr "Katso sähköpostisi"
+
+msgid ""
+"If an account with that email address exists, we have sent a link for "
+"setting a new password."
+msgstr ""
+"Jos osoitteella on tunnus, lähetimme siihen linkin uuden salasanan "
+"asettamiseen."
+
+msgid ""
+"This Kipinä installation cannot send email. Ask the competition's results "
+"office or the administrator to set a new password for you."
+msgstr ""
+"Tämä Kipinä ei voi lähettää sähköpostia. Pyydä kisan tulospalvelua tai "
+"ylläpitäjää asettamaan sinulle uusi salasana."
+
+msgid "Username"
+msgstr "Käyttäjätunnus"
+
+msgid "Save"
+msgstr "Tallenna"
+
+msgid "Invitations"
+msgstr "Kutsut"
+
+msgid "Invite users"
+msgstr "Kutsu käyttäjiä"
+
+msgid "Invite"
+msgstr "Kutsu"
+
+msgid "Pending invitations"
+msgstr "Odottavat kutsut"
+
+msgid "Django site admin"
+msgstr "Kipinän ylläpito"
+
+msgid "Django administration"
+msgstr "Kipinän ylläpito"
+
+msgid "Back to Kipinä"
+msgstr "Takaisin Kipinään"
+
+msgid "Backups, clean-up, cache, email test and system status."
+msgstr ""
+"Varmuuskopiot, siivous, välimuisti, sähköpostitesti ja järjestelmän tila."
+
+msgid "Open maintenance tools"
+msgstr "Avaa huoltotyökalut"
+
+msgid "Jump to… (Ctrl+K)"
+msgstr "Siirry… (Ctrl+K)"
+
+msgid "Jump to…"
+msgstr "Siirry…"
+
+msgid "Log out"
+msgstr "Kirjaudu ulos"
+
+msgid "Sign up"
+msgstr "Rekisteröidy"
+
+msgid "results service for scout skill competitions"
+msgstr "partiotaitokilpailujen tulospalvelu"
+
+msgid "Jump to"
+msgstr "Siirry"
+
+msgid "Type to find a competition, page, series or task…"
+msgstr "Kirjoita kisan, sivun, sarjan tai tehtävän nimeä…"
+
+msgid "↑↓ choose · Enter go · Esc close"
+msgstr "↑↓ valitse · Enter siirry · Esc sulje"
+
+msgid "Close help"
+msgstr "Sulje ohje"
+
+msgid ""
+"Access codes let checkpoint judges enter results without an account. Each "
+"code is shown only once, when it is created."
+msgstr ""
+"Pääsykoodilla rastituomari voi syöttää tuloksia ilman tunnusta. Koodi "
+"näytetään vain kerran, kun se tehdään."
+
+#, python-format
+msgid "New code for “%(label)s”"
+msgstr "Uusi koodi: ”%(label)s”"
+
+msgid "Or open this link:"
+msgstr "Tai avaa tämä linkki:"
+
+msgid "Create code"
+msgstr "Tee koodi"
+
+msgid "Label"
+msgstr "Nimi"
+
+msgid "Expires"
+msgstr "Vanhenee"
+
+msgid "Last used"
+msgstr "Käytetty viimeksi"
+
+msgid "Revoked"
+msgstr "Peruttu"
+
+msgid "Expired"
+msgstr "Vanhentunut"
+
+msgid "Revoke"
+msgstr "Peru"
+
+msgid "No access codes yet."
+msgstr "Pääsykoodeja ei ole vielä."
+
+msgid "Delete competition"
+msgstr "Poista kisa"
+
+#, python-format
+msgid ""
+"This permanently deletes <strong>%(name)s</strong> and all its data. Make a "
+"backup first."
+msgstr ""
+"Tämä poistaa kisan <strong>%(name)s</strong> ja kaikki sen tiedot pysyvästi."
+" Ota ensin varmuuskopio."
+
+#, python-format
+msgid "Type <code>%(slug)s</code> to confirm"
+msgstr "Vahvista kirjoittamalla <code>%(slug)s</code>"
+
+msgid "Delete permanently"
+msgstr "Poista pysyvästi"
+
+msgid "Your role"
+msgstr "Roolisi"
+
+msgid "Series, patrols, tasks, result entry and results will appear here."
+msgstr "Sarjat, vartiot, tehtävät, tulosten syöttö ja tulokset tulevat tähän."
+
+msgid "Leave competition"
+msgstr "Poistu kisasta"
+
+msgid "New competition"
+msgstr "Uusi kisa"
+
+msgid "Delete competition…"
+msgstr "Poista kisa…"
+
+msgid "Gather round – here are the competitions you can see."
+msgstr "Tule nuotiolle – tässä ovat kisat, jotka näet."
+
+msgid "public results"
+msgstr "julkiset tulokset"
+
+msgid "The campfire is ready, but there are no competitions to show yet."
+msgstr "Nuotio on sytytetty, mutta näytettäviä kisoja ei vielä ole."
+
+msgid "Log in or enter an access code to see more."
+msgstr "Kirjaudu sisään tai syötä pääsykoodi nähdäksesi lisää."
+
+msgid "Forget access codes in this browser"
+msgstr "Unohda pääsykoodit tästä selaimesta"
+
+msgid "User"
+msgstr "Käyttäjä"
+
+msgid "Change"
+msgstr "Muuta"
+
+msgid "Remove"
+msgstr "Poista"
+
+msgid "Add a member"
+msgstr "Lisää jäsen"
+
+msgid ""
+"Enter the username or email address of an existing user. If nobody has the "
+"email address yet, an invitation is created."
+msgstr ""
+"Kirjoita olemassa olevan käyttäjän tunnus tai sähköpostiosoite. Jos "
+"osoitteella ei ole vielä tunnusta, Kipinä tekee kutsun."
+
+msgid "Add"
+msgstr "Lisää"
+
+msgid "Enter the code you got from the competition's results office."
+msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
+
+msgid "Continue"
+msgstr "Jatka"
+
+msgid "Help topics"
+msgstr "Ohjeen aiheet"
+
+msgid "All help topics"
+msgstr "Kaikki ohjeen aiheet"
+
+#, python-format
+msgid ""
+"An invitation was sent to %(email)s. You can also pass on this link "
+"yourself:"
+msgstr ""
+"Kutsu lähetettiin osoitteeseen %(email)s. Voit myös antaa tämän linkin itse:"
+
+#, python-format
+msgid ""
+"Email is not configured. Give this link to %(email)s yourself. It is shown "
+"only now:"
+msgstr ""
+"Sähköposti ei ole käytössä. Anna tämä linkki itse osoitteen %(email)s "
+"omistajalle. Linkki näytetään vain nyt:"
+
+msgid "Home"
+msgstr "Etusivu"
+
+msgid "The database has unapplied migrations. Run manage.py migrate."
+msgstr "Tietokannasta puuttuu migraatioita. Aja manage.py migrate."
+
+msgid "Backups"
+msgstr "Varmuuskopiot"
+
+#, python-format
+msgid ""
+"Backups are stored in %(dir)s/backups. Download them to another device, too "
+"– a backup on the same disk does not survive a broken laptop."
+msgstr ""
+"Varmuuskopiot tallentuvat hakemistoon %(dir)s/backups. Lataa ne myös "
+"toiselle laitteelle – samalla levyllä oleva kopio ei pelasta, jos kone "
+"hajoaa."
+
+msgid "Make a backup now"
+msgstr "Ota varmuuskopio nyt"
+
+msgid "File"
+msgstr "Tiedosto"
+
+msgid "Size"
+msgstr "Koko"
+
+msgid "Delete"
+msgstr "Poista"
+
+msgid "No backups yet."
+msgstr "Varmuuskopioita ei ole vielä."
+
+msgid "Tools"
+msgstr "Työkalut"
+
+msgid "Clean up"
+msgstr "Siivoa"
+
+msgid "Remove expired sessions and invitations older than 90 days."
+msgstr "Poista vanhentuneet istunnot ja yli 90 päivää vanhat kutsut."
+
+msgid "Clear cache"
+msgstr "Tyhjennä välimuisti"
+
+msgid "Forget all cached results. Safe; they are recomputed when needed."
+msgstr ""
+"Unohda välimuistissa olevat tulokset. Turvallista: ne lasketaan tarvittaessa"
+" uudelleen."
+
+msgid "Optimise database"
+msgstr "Optimoi tietokanta"
+
+msgid "Update query planner statistics and tidy the database files."
+msgstr "Päivitä kyselyjen tilastot ja siisti tietokantatiedostot."
+
+msgid "Send test email"
+msgstr "Lähetä testiviesti"
+
+msgid "Send a test message to your own email address."
+msgstr "Lähetä testiviesti omaan sähköpostiosoitteeseesi."
+
+msgid "Invite people to create an account (and optionally competitions)."
+msgstr "Kutsu ihmisiä luomaan tunnus (ja halutessasi kisoja)."
+
+msgid "System status"
+msgstr "Järjestelmän tila"
+
+msgid "Database"
+msgstr "Tietokanta"
+
+msgid "Email"
+msgstr "Sähköposti"
+
+msgid "Invited by"
+msgstr "Kutsuja"
+
+msgid "No pending invitations."
+msgstr "Ei odottavia kutsuja."
