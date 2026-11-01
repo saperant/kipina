@@ -137,6 +137,8 @@
     if (!table || !isControl(event.target)) return;
     var el = event.target;
     if (!("gridOriginal" in el.dataset)) el.dataset.gridOriginal = el.value;
+    // Arriving in a cell selects its value (navigate mode), however focus came.
+    if (!editing(el) && supportsSelection(el)) el.select();
     highlight(table, el);
   });
 

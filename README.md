@@ -8,9 +8,11 @@ checkpoint judges enter results; Kipinä calculates points and rankings.
 It runs either on **one laptop at the competition site** (no Internet needed)
 or as a **hosted service** in a container behind a reverse proxy.
 
-> Status: early development. Accounts, competition access control, built-in
-> help, keyboard navigation, maintenance tools and deployment are in place.
-> The scoring engine, the competition data model and result entry come next.
+> Status: early development. In place: accounts and access control, built-in
+> help, maintenance tools and deployment; the scoring engine (reproduces old
+> Kipa's results exactly); importing old Kipa backups; results pages; and
+> keyboard-first result entry with double entry. Next: editing series,
+> patrols and tasks in Kipinä.
 
 ## Quick start (development)
 

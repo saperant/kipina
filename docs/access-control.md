@@ -70,6 +70,9 @@ re-checks that the code is still valid, so **revoking a code takes effect
 immediately** on all devices. "Last used" is updated at most every five
 minutes.
 
+Every saved result records who saved it: the user, or the access code
+(`InputValue.entered_by` / `entered_with_code`).
+
 ## How permissions are checked
 
 Everything goes through `competitions.access.get_access(request, competition)`,
@@ -85,7 +88,6 @@ When adding a feature, add a `Perm` if none fits, map it to roles in
 ## Planned
 
 * Scope access codes and judge memberships to specific tasks.
-* Record who entered each result (user or access code) for auditing.
 * Rate limiting of login and code attempts for Internet installations (the
   reverse proxy can do this meanwhile).
 * SSO and two-factor authentication via django-allauth, when needed.

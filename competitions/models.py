@@ -341,6 +341,13 @@ class InputValue(models.Model):
         _("second entry"), max_length=255, null=True, blank=True
     )
     updated_at = models.DateTimeField(auto_now=True)
+    # Who saved the value last: a user, or an access code (judges without account).
+    entered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    entered_with_code = models.ForeignKey(
+        AccessCode, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         verbose_name = _("input value")

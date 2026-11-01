@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Enter results" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "entry" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Enter results" %}</h1>
+<p class="muted">{% translate "Choose a task. Tip: Ctrl+K and a few letters of the task name take you straight there." %}</p>
+{% for row in rows %}
+  <section>
+    <h2>{{ row.series.name }}</h2>
+    <table class="entry-index">
+      <thead><tr><th>{% translate "Task" %}</th><th class="num">{% translate "Entered" %}</th><th>{% translate "Status" %}</th></tr></thead>
+      <tbody>
+      {% for item in row.tasks %}
+        <tr>
+          <td><a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=item.task.pk %}">{{ item.task.number }}. {{ item.task.name }}</a></td>
+          <td class="num"><progress value="{{ item.entered }}" max="{{ item.cells|default:1 }}"></progress> {{ item.entered }} / {{ item.cells }}</td>
+          <td>
+            {% if item.task.verified %}<span class="badge badge-ok">{% translate "checked" %}</span>{% endif %}
+            {% if item.mismatches %}<span class="badge badge-warn">{% blocktranslate count n=item.mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="muted">{% translate "No tasks in this series yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% empty %}
+  <p class="muted">{% translate "This competition has no series yet." %}</p>
+{% endfor %}
+{% endblock %}

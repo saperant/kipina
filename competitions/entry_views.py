@@ -1,0 +1,290 @@
+"""Result entry: a keyboard-first grid per task, saving each cell as it changes.
+
+* Each cell is saved on its own (htmx, on change), so several people can
+  enter results at the same time without overwriting each other's work.
+  If a cell changed on the server after the page was loaded, the save is
+  refused and the cell shows the current value (no silent overwrites).
+* Without JavaScript the grid is an ordinary form with a Save button.
+* Double entry: the same grid in "second entry" mode stores verification
+  values; cells whose two entries disagree are highlighted.
+"""
+
+from collections import defaultdict
+
+from django.contrib import messages
+from django.db import transaction
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from . import entry
+from .access import Perm
+from .cache import bump_data_version
+from .decorators import competition_view
+from .models import InputValue, Patrol, Task
+from .results import series_results
+
+MODES = ("value", "verification")
+
+
+def _mode(request):
+    mode = request.GET.get("mode") or request.POST.get("mode") or "value"
+    return mode if mode in MODES else "value"
+
+
+def _task(competition, task_pk):
+    return get_object_or_404(
+        Task.objects.select_related("series").prefetch_related("subtasks__inputs"),
+        pk=task_pk,
+        series__competition=competition,
+    )
+
+
+def _columns(task):
+    return [(st, d) for st in task.subtasks.all() for d in st.inputs.all()]
+
+
+def _cell(patrol, definition, row, mode, *, typed=None, error=None, conflict=False):
+    stored = getattr(row, mode) if row else None
+    return {
+        "patrol": patrol,
+        "definition": definition,
+        "stored": stored or "",
+        "shown": typed if typed is not None else entry.display(definition.kind, stored),
+        "mismatch": bool(row) and entry.differs(row.value, row.verification),
+        "error": error,
+        "conflict": conflict,
+    }
+
+
+def _score_cells(competition, task):
+    """The task's current score per patrol id."""
+    task.series.competition = competition
+    result = series_results(task.series)
+    index = [t.pk for t in task.series.tasks.all()].index(task.pk)
+    return {row.patrol.id: row.cells[index] for row in result.rows}
+
+
+@competition_view(Perm.ENTER_RESULTS)
+def entry_index(request, competition, access):
+    series_list = list(competition.series.prefetch_related("tasks__subtasks__inputs", "patrols"))
+    values = defaultdict(lambda: [0, 0])  # task id -> [entered, mismatches]
+    for task_id, value, verification in InputValue.objects.filter(
+        patrol__series__competition=competition
+    ).values_list("definition__subtask__task_id", "value", "verification"):
+        if value not in (None, ""):
+            values[task_id][0] += 1
+        if entry.differs(value, verification):
+            values[task_id][1] += 1
+    rows = []
+    for series in series_list:
+        patrols = len(series.patrols.all())
+        tasks = []
+        for task in series.tasks.all():
+            cells = patrols * sum(len(st.inputs.all()) for st in task.subtasks.all())
+            entered, mismatches = values[task.pk]
+            tasks.append(
+                {"task": task, "entered": entered, "cells": cells, "mismatches": mismatches}
+            )
+        rows.append({"series": series, "tasks": tasks})
+    return render(
+        request,
+        "competitions/entry_index.html",
+        {"competition": competition, "access": access, "rows": rows},
+    )
+
+
+@competition_view(Perm.ENTER_RESULTS)
+def task_entry(request, competition, access, task_pk):
+    task = _task(competition, task_pk)
+    mode = _mode(request)
+    if request.method == "POST":
+        return _save_form(request, competition, access, task, mode)
+
+    columns = _columns(task)
+    patrols = list(task.series.patrols.all())
+    rows_by_key = {
+        (v.patrol_id, v.definition_id): v
+        for v in InputValue.objects.filter(definition__subtask__task=task)
+    }
+    scores = _score_cells(competition, task)
+    grid = [
+        {
+            "patrol": patrol,
+            "cells": [
+                _cell(patrol, d, rows_by_key.get((patrol.pk, d.pk)), mode) for _, d in columns
+            ],
+            "score": scores.get(patrol.pk),
+        }
+        for patrol in patrols
+    ]
+    tasks = list(task.series.tasks.all())
+    index = [t.pk for t in tasks].index(task.pk)
+    all_series = list(competition.series.all())
+    series_index = all_series.index(task.series)
+
+    def first_task(series):
+        return series.tasks.first() if series else None
+
+    return render(
+        request,
+        "competitions/task_entry.html",
+        {
+            "competition": competition,
+            "access": access,
+            "task": task,
+            "series": task.series,
+            "columns": columns,
+            "grid": grid,
+            "mode": mode,
+            "can_verify": access.can(Perm.EDIT_SETUP),
+            "previous_task": tasks[index - 1] if index > 0 else None,
+            "next_task": tasks[index + 1] if index + 1 < len(tasks) else None,
+            "previous_series_task": first_task(all_series[series_index - 1])
+            if series_index > 0
+            else None,
+            "next_series_task": first_task(all_series[series_index + 1])
+            if series_index + 1 < len(all_series)
+            else None,
+            "mismatches": sum(c["mismatch"] for row in grid for c in row["cells"]),
+        },
+    )
+
+
+def _author(request, access):
+    if request.user.is_authenticated:
+        return {"entered_by": request.user, "entered_with_code": None}
+    code = access.access_codes[0] if access.access_codes else None
+    return {"entered_by": None, "entered_with_code": code}
+
+
+def _apply(request, access, patrol, definition, mode, typed, original):
+    """Save one cell. Returns the cell dict to show."""
+    row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+    current = getattr(row, mode) if row else None
+    if entry.decoded(original) != entry.decoded(current):
+        return _cell(patrol, definition, row, mode, conflict=True), "conflict"
+    try:
+        new = entry.parse(definition.kind, typed)
+    except entry.InvalidValue as exc:
+        return _cell(patrol, definition, row, mode, typed=typed, error=str(exc)), "error"
+    if entry.decoded(new) == entry.decoded(current) and (new is None) == (current is None):
+        return _cell(patrol, definition, row, mode), "unchanged"
+
+    if row is None:
+        row = InputValue(patrol=patrol, definition=definition)
+    setattr(row, mode, new)
+    for field, value in _author(request, access).items():
+        setattr(row, field, value)
+    if row.pk and row.value in (None, "") and row.verification in (None, ""):
+        row.delete()  # nothing left in either entry
+        bump_data_version(patrol.series.competition)
+        row = None
+    elif row.value is not None or row.verification is not None:
+        row.save()
+    return _cell(patrol, definition, row, mode), "saved"
+
+
+def _resolve(task, patrol_pk, definition_pk):
+    patrol = get_object_or_404(Patrol, pk=patrol_pk, series=task.series)
+    for _subtask, definition in _columns(task):
+        if definition.pk == int(definition_pk):
+            return patrol, definition
+    raise Http404
+
+
+@require_POST
+@competition_view(Perm.ENTER_RESULTS)
+def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
+    """Save one cell (htmx). Returns the cell's new content and the patrol's score."""
+    task = _task(competition, task_pk)
+    mode = _mode(request)
+    patrol, definition = _resolve(task, patrol_pk, definition_pk)
+    key = f"{patrol.pk}-{definition.pk}"
+    with transaction.atomic():
+        cell, outcome = _apply(
+            request,
+            access,
+            patrol,
+            definition,
+            mode,
+            request.POST.get(f"c-{key}", ""),
+            request.POST.get(f"o-{key}", ""),
+        )
+    competition.refresh_from_db(fields=["data_version"])
+    score = _score_cells(competition, task).get(patrol.pk)
+    messages_by_outcome = {
+        "saved": _("Saved: patrol %(patrol)s.") % {"patrol": patrol.number},
+        "unchanged": "",
+        "error": cell["error"] or "",
+        "conflict": _(
+            "Patrol %(patrol)s: someone else changed this value meanwhile. "
+            "The current value is shown; enter yours again if needed."
+        )
+        % {"patrol": patrol.number},
+    }
+    html = render_to_string(
+        "competitions/_entry_cell_response.html",
+        {
+            "cell": cell,
+            "task": task,
+            "competition": competition,
+            "mode": mode,
+            "patrol": patrol,
+            "score": score,
+            "status": messages_by_outcome[outcome],
+            "outcome": outcome,
+            "saved": outcome == "saved",
+        },
+        request=request,
+    )
+    return HttpResponse(html)
+
+
+def _save_form(request, competition, access, task, mode):
+    """Save the whole grid (fallback without JavaScript)."""
+    columns = _columns(task)
+    outcomes = defaultdict(int)
+    errors = []
+    with transaction.atomic():
+        for patrol in task.series.patrols.all():
+            for _subtask, definition in columns:
+                key = f"{patrol.pk}-{definition.pk}"
+                if f"c-{key}" not in request.POST:
+                    continue
+                cell, outcome = _apply(
+                    request,
+                    access,
+                    patrol,
+                    definition,
+                    mode,
+                    request.POST[f"c-{key}"],
+                    request.POST.get(f"o-{key}", ""),
+                )
+                outcomes[outcome] += 1
+                if outcome in ("error", "conflict"):
+                    reason = cell["error"] or _("changed by someone else")
+                    errors.append(f"{patrol.number} {definition.name}: {reason}")
+    if outcomes["saved"]:
+        messages.success(request, _("Saved %(count)s values.") % {"count": outcomes["saved"]})
+    for error in errors:
+        messages.error(request, error)
+    url = request.path + (f"?mode={mode}" if mode != "value" else "")
+    return redirect(url)
+
+
+@require_POST
+@competition_view(Perm.EDIT_SETUP)
+def toggle_verified(request, competition, access, task_pk):
+    task = _task(competition, task_pk)
+    task.verified = not task.verified
+    task.save(update_fields=["verified"])
+    if task.verified:
+        messages.success(request, _("Task marked as checked; its results are now shown."))
+    else:
+        messages.success(request, _("Task marked as not checked; its results show S."))
+    mode = _mode(request)
+    url = request.path.rsplit("verified/", 1)[0] + (f"?mode={mode}" if mode != "value" else "")
+    return redirect(url)

@@ -1,0 +1,77 @@
+"""Result entry in a real browser: keyboard, autosave, live score, errors."""
+
+from pathlib import Path
+
+import pytest
+from django.contrib.auth import get_user_model
+from playwright.sync_api import expect
+
+from competitions.importer import import_backup
+from competitions.models import InputValue
+
+pytestmark = pytest.mark.django_db(transaction=True)
+
+DATA = Path(__file__).resolve().parents[1] / "scoring" / "tests" / "data" / "fixtures"
+
+
+@pytest.fixture
+def entry_page(live_server, page):
+    user = get_user_model().objects.create_user("judge", password="pw-For-tests-123")
+    competition = import_backup(
+        DATA / "tehtavan_kaava.xml.gz", name="T", slug="t", owner=user
+    ).competition
+    task = competition.series.first().tasks.first()
+    page.goto(f"{live_server.url}/accounts/login/")
+    page.fill("#id_username", "judge")
+    page.fill("#id_password", "pw-For-tests-123")
+    page.click("main button[type=submit]")
+    page.goto(f"{live_server.url}/c/t/enter/{task.pk}/")
+    yield page, task
+    # Let in-flight saves finish before the database is cleaned up.
+    page.wait_for_load_state("networkidle")
+
+
+def grid_inputs(page):
+    return page.locator("table[data-grid] tbody input:not([type=hidden])")
+
+
+def test_typing_saves_and_updates_score(entry_page):
+    page, task = entry_page
+    first = grid_inputs(page).nth(0)
+    first.focus()
+    page.keyboard.type("1,5")
+    page.keyboard.press("Enter")
+    expect(page.locator("#entry-status")).to_contain_text("1")
+    patrol = task.series.patrols.first()
+    definition = task.subtasks.first().inputs.first()
+    expect(page.locator("td.cell-saved").first).to_be_visible()
+    assert InputValue.objects.get(patrol=patrol, definition=definition).value == "1.5"
+
+
+def test_invalid_value_is_marked_and_not_saved(entry_page):
+    page, task = entry_page
+    first = grid_inputs(page).nth(0)
+    before = first.input_value()
+    first.focus()
+    page.keyboard.type("xyz")
+    page.keyboard.press("Enter")
+    expect(page.locator("td.cell-invalid input:not([type=hidden])")).to_have_value("xyz")
+    expect(page.locator("#entry-status")).to_have_class("entry-status entry-status-error")
+    patrol = task.series.patrols.first()
+    definition = task.subtasks.first().inputs.first()
+    stored = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+    assert (stored.value if stored else "") in (before.replace(",", "."), before, "")
+
+
+def test_navigation_continues_after_save(entry_page):
+    page, _task = entry_page
+    inputs = grid_inputs(page)
+    inputs.nth(0).focus()
+    page.keyboard.type("2")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.type("3")
+    page.keyboard.press("ArrowUp")
+    # The first cell was replaced by the server's response; it is still reachable.
+    expect(
+        page.locator("table[data-grid] tbody tr").nth(0).locator("input:not([type=hidden])").first
+    ).to_be_focused()

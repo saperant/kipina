@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load i18n guide results %}
+{% block title %}{{ task.number }}. {{ task.name }} – {{ series.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}<li class="crumb"><a href="{% url 'competitions:entry_index' slug=competition.slug %}">{% translate "Enter results" %}</a></li>{% endblock %}
+{% block help %}{% help_button "entry" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{{ task.number }}. {{ task.name }}</h1>
+  <p>{{ series.name }}{% if task.max_points %} · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}{% endif %}
+    · {% if task.verified %}<span class="badge badge-ok">{% translate "checked" %}</span>{% else %}<span class="badge">{% translate "not checked" %}</span>{% endif %}</p>
+</hgroup>
+
+<nav class="entry-tools">
+  <ul>
+    <li>{% if mode == "value" %}<strong>{% translate "First entry" %}</strong>{% else %}<a href="?mode=value">{% translate "First entry" %}</a>{% endif %}</li>
+    <li>{% if mode == "verification" %}<strong>{% translate "Second entry" %}</strong>{% else %}<a href="?mode=verification">{% translate "Second entry" %}</a>{% endif %}</li>
+    {% if mismatches %}<li><span class="badge badge-warn">{% blocktranslate count n=mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}</span></li>{% endif %}
+  </ul>
+  <ul>
+    {% if previous_task %}<li><a data-shortcut="prev" href="{% url 'competitions:task_entry' slug=competition.slug task_pk=previous_task.pk %}{% if mode != 'value' %}?mode={{ mode }}{% endif %}" title="Alt+PageUp">← {{ previous_task.number }}. {{ previous_task.name }}</a></li>{% endif %}
+    {% if next_task %}<li><a data-shortcut="next" href="{% url 'competitions:task_entry' slug=competition.slug task_pk=next_task.pk %}{% if mode != 'value' %}?mode={{ mode }}{% endif %}" title="Alt+PageDown">{{ next_task.number }}. {{ next_task.name }} →</a></li>{% endif %}
+    {% if previous_series_task %}<a hidden data-shortcut="prev-group" href="{% url 'competitions:task_entry' slug=competition.slug task_pk=previous_series_task.pk %}"></a>{% endif %}
+    {% if next_series_task %}<a hidden data-shortcut="next-group" href="{% url 'competitions:task_entry' slug=competition.slug task_pk=next_series_task.pk %}"></a>{% endif %}
+  </ul>
+</nav>
+{% if mode == "verification" %}<p class="message">{% translate "Second entry: type the results again from the paper without looking at the first entry. Cells where the entries differ are highlighted." %}</p>{% endif %}
+
+{% if not columns %}
+  <p class="muted">{% translate "This task has no inputs." %}</p>
+{% else %}
+<form method="post">
+  {% csrf_token %}<input type="hidden" name="mode" value="{{ mode }}">
+  <div class="table-scroll">
+  <table data-grid class="entry-grid">
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Patrol" %}</th>
+        {% for subtask, definition in columns %}<th scope="col" class="num" title="{{ subtask.name }}.{{ definition.name }}">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% endif %}</small></th>{% endfor %}
+        <th scope="col" class="num">{% translate "Points" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in grid %}
+        <tr>
+          <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
+          {% for cell in row.cells %}{% include "competitions/_entry_cell.html" %}{% endfor %}
+          <td id="score-{{ row.patrol.pk }}" class="num score">{{ row.score|cell }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{{ columns|length|add:2 }}" class="muted">{% translate "No patrols in this series yet." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p id="entry-status" class="entry-status" role="status"></p>
+  <noscript><button type="submit">{% translate "Save" %}</button></noscript>
+</form>
+<p class="muted"><small>{% translate "Values are saved as you move to the next cell. Type numbers with a comma or a dot, times as h:mm:ss, and h = disqualified, e = not done." %}</small></p>
+{% endif %}
+
+{% if can_verify %}
+<form method="post" action="{% url 'competitions:toggle_verified' slug=competition.slug task_pk=task.pk %}">
+  {% csrf_token %}<input type="hidden" name="mode" value="{{ mode }}">
+  <button type="submit" class="secondary outline">{% if task.verified %}{% translate "Mark as not checked" %}{% else %}{% translate "Mark as checked: show results" %}{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

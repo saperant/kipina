@@ -50,14 +50,37 @@ selects in its body cells:
 | F2 | Toggle edit mode |
 | Esc | Undo changes to the current cell |
 
-Like in a spreadsheet, arriving in a cell selects its value (*navigate
-mode*): typing replaces it. After typing, a click or F2, the cell is in *edit
+Like in a spreadsheet, arriving in a cell (by keyboard or otherwise) selects
+its value (*navigate mode*): typing replaces it. After typing, a click or F2, the cell is in *edit
 mode*, where Left/Right move the caret. The active row and column are
 highlighted. The normal `change` event fires when leaving a changed cell, so
 htmx autosave with `hx-trigger="change"` works unchanged.
 
 Use `<input inputmode="decimal">` (not `type=number`, whose arrow keys change
 the value) and give each input an `aria-label` such as "Patrol 12, a".
+
+### Result entry — `competitions/entry_views.py`
+
+One grid per task (`/c/<slug>/enter/<task>/`): patrols × the task's inputs,
+with the patrol's current points at the end of the row.
+
+* **Per-cell autosave.** Each input posts itself with htmx on `change`
+  (i.e. when leaving the cell). The response replaces the cell (green flash
+  when saved, red with a message when invalid) and, out of band, the patrol's
+  points and the status line.
+* **No lost updates.** Each cell sends the value it was showing; if the
+  stored value changed meanwhile, the save is refused and the current value
+  is shown (`cell-conflict`).
+* **Double entry.** `?mode=verification` stores the second entry in
+  `InputValue.verification`; cells whose entries disagree (compared as
+  decimals) are yellow in both modes. Scores always use the first entry.
+* **Formats** (`competitions/entry.py`): numbers with comma or dot, times as
+  `h:mm:ss`/`h:mm`/`h.mm.ss` (stored as seconds), markers `h`, `e`, `kesk`.
+  Clearing both entries deletes the row.
+* **Without JavaScript** the grid is a form with a Save button that saves
+  all cells (same conflict checks).
+* Who saved a value is recorded (`entered_by` user or `entered_with_code`).
+* Alt+PageUp/PageDown move between tasks, with Shift between series.
 
 ### Quick jump — `static/js/jump.js`
 

@@ -1,0 +1,237 @@
+from decimal import Decimal
+from pathlib import Path
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from django.utils import translation
+
+from competitions import entry
+from competitions.importer import import_backup
+from competitions.models import AccessCode, InputValue, Membership, Role
+from competitions.results import series_results
+
+DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fixtures"
+
+
+# --- Parsing and display -------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("kind", "typed", "stored"),
+    [
+        ("piste", "4,5", "4.5"),
+        ("piste", " 4.50 ", "4.50"),
+        ("piste", "7", "7"),
+        ("piste", "7.0", "7"),
+        ("piste", "-2", "-2"),
+        ("piste", "H", "h"),
+        ("piste", "e", "e"),
+        ("piste", "KESK", "kesk"),
+        ("piste", "", None),
+        ("aika", "1:02:03", "3723"),
+        ("aika", "0:05", "300"),
+        ("aika", "12.30.00", "45000"),
+        ("aika", "3723", "3723"),
+    ],
+)
+def test_parse(kind, typed, stored):
+    assert entry.parse(kind, typed) == stored
+
+
+@pytest.mark.parametrize(
+    ("kind", "typed"), [("piste", "abc"), ("piste", "nan"), ("aika", "1:75:00")]
+)
+def test_parse_rejects(kind, typed):
+    with pytest.raises(entry.InvalidValue):
+        entry.parse(kind, typed)
+
+
+def test_display():
+    with translation.override("fi"):
+        assert entry.display("piste", "4.5") == "4,5"
+        assert entry.display("piste", "37260.0") == "37260"
+        assert entry.display("aika", "3723") == "1:02:03"
+        assert entry.display("aika", "h") == "h"
+        assert entry.display("piste", None) == ""
+
+
+def test_double_entry_compares_decoded_values():
+    assert not entry.differs("37260.0", "37260")
+    assert not entry.differs("4.5", None)
+    assert entry.differs("4.5", "4.6")
+    assert entry.differs("4.5", "h")
+
+
+# --- Views ---------------------------------------------------------------------
+
+
+@pytest.fixture
+def setup(db, user):
+    competition = import_backup(DATA / "summa.xml.gz", name="S", slug="s", owner=user).competition
+    task = competition.series.get().tasks.get()
+    patrol = task.series.patrols.first()
+    definition = task.subtasks.first().inputs.first()
+    return competition, task, patrol, definition
+
+
+def cell_url(competition, task, patrol, definition):
+    return reverse(
+        "competitions:save_cell",
+        kwargs={
+            "slug": competition.slug,
+            "task_pk": task.pk,
+            "patrol_pk": patrol.pk,
+            "definition_pk": definition.pk,
+        },
+    )
+
+
+def post_cell(client, competition, task, patrol, definition, value, original=None, mode="value"):
+    key = f"{patrol.pk}-{definition.pk}"
+    if original is None:
+        row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+        original = (getattr(row, mode) if row else None) or ""
+    return client.post(
+        cell_url(competition, task, patrol, definition),
+        {f"c-{key}": value, f"o-{key}": original, "mode": mode},
+        headers={"HX-Request": "true"},
+    )
+
+
+@pytest.mark.django_db
+def test_entry_pages_render(client, user, setup):
+    competition, task, *_ = setup
+    client.force_login(user)
+    assert (
+        client.get(
+            reverse("competitions:entry_index", kwargs={"slug": competition.slug})
+        ).status_code
+        == 200
+    )
+    page = client.get(
+        reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
+    )
+    assert page.status_code == 200
+    assert b"data-grid" in page.content
+
+
+@pytest.mark.django_db
+def test_save_cell_updates_value_and_score(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    response = post_cell(client, competition, task, patrol, definition, "2,5")
+    assert response.status_code == 200
+    row = InputValue.objects.get(patrol=patrol, definition=definition)
+    assert row.value == "2.5"
+    assert row.entered_by == user
+    assert f'id="score-{patrol.pk}"' in response.content.decode()
+    competition.refresh_from_db()
+    task.series.competition = competition
+    scores = {r.patrol.id: r.cells[0] for r in series_results(task.series).rows}
+    # summa scores the sum over all patrols: 1 + 1 + 1 → 2.5 + 1 + 1
+    assert scores[patrol.pk] == Decimal("4.5")
+
+
+@pytest.mark.django_db
+def test_invalid_value_is_not_saved(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    before = InputValue.objects.get(patrol=patrol, definition=definition).value
+    response = post_cell(client, competition, task, patrol, definition, "abc")
+    assert 'aria-invalid="true"' in response.content.decode()
+    assert InputValue.objects.get(patrol=patrol, definition=definition).value == before
+
+
+@pytest.mark.django_db
+def test_conflicting_change_is_refused(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    InputValue.objects.filter(patrol=patrol, definition=definition).update(value="9")
+    response = post_cell(client, competition, task, patrol, definition, "5", original="1")
+    assert "cell-conflict" in response.content.decode()
+    assert InputValue.objects.get(patrol=patrol, definition=definition).value == "9"
+
+
+@pytest.mark.django_db
+def test_clearing_both_entries_deletes_the_row(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    post_cell(client, competition, task, patrol, definition, "")
+    assert not InputValue.objects.filter(patrol=patrol, definition=definition).exists()
+
+
+@pytest.mark.django_db
+def test_second_entry_is_stored_separately_and_mismatch_shown(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    post_cell(client, competition, task, patrol, definition, "1", mode="value")
+    response = post_cell(client, competition, task, patrol, definition, "2", mode="verification")
+    row = InputValue.objects.get(patrol=patrol, definition=definition)
+    assert (row.value, row.verification) == ("1", "2")
+    assert "cell-mismatch" in response.content.decode()
+    page = client.get(
+        reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk}),
+        {"mode": "verification"},
+    )
+    assert page.context["mismatches"] == 1
+
+
+@pytest.mark.django_db
+def test_form_fallback_saves_all_cells(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    key = f"{patrol.pk}-{definition.pk}"
+    url = reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
+    current = InputValue.objects.get(patrol=patrol, definition=definition).value
+    response = client.post(url, {f"c-{key}": "8", f"o-{key}": current, "mode": "value"})
+    assert response.status_code == 302
+    assert InputValue.objects.get(patrol=patrol, definition=definition).value == "8"
+
+
+@pytest.mark.django_db
+def test_judge_with_access_code_can_enter(client, setup):
+    competition, task, patrol, definition = setup
+    code_obj, code = AccessCode.create(competition=competition, label="Rasti", role=Role.JUDGE)
+    client.post(reverse("competitions:redeem_code"), {"code": code})
+    post_cell(client, competition, task, patrol, definition, "6")
+    row = InputValue.objects.get(patrol=patrol, definition=definition)
+    assert (row.value, row.entered_with_code, row.entered_by) == ("6", code_obj, None)
+
+
+@pytest.mark.django_db
+def test_viewer_cannot_enter(client, setup):
+    competition, task, patrol, definition = setup
+    viewer = get_user_model().objects.create_user("v", password="x")
+    Membership.objects.create(competition=competition, user=viewer, role=Role.VIEWER)
+    client.force_login(viewer)
+    assert post_cell(client, competition, task, patrol, definition, "6").status_code == 403
+
+
+@pytest.mark.django_db
+def test_toggle_verified_needs_setup_permission(client, user, setup):
+    competition, task, *_ = setup
+    url = reverse(
+        "competitions:toggle_verified", kwargs={"slug": competition.slug, "task_pk": task.pk}
+    )
+    judge = get_user_model().objects.create_user("j", password="x")
+    Membership.objects.create(competition=competition, user=judge, role=Role.JUDGE)
+    client.force_login(judge)
+    assert client.post(url).status_code == 403
+    client.force_login(user)
+    was = task.verified
+    client.post(url)
+    task.refresh_from_db()
+    assert task.verified is not was
+
+
+@pytest.mark.django_db
+def test_cell_of_other_series_is_404(client, user, setup):
+    competition, task, patrol, definition = setup
+    other = import_backup(DATA / "jarjestys.xml.gz", name="J", slug="j", owner=user).competition
+    other_patrol = other.series.first().patrols.first()
+    client.force_login(user)
+    assert (
+        post_cell(client, competition, task, other_patrol, definition, "1", original="").status_code
+        == 404
+    )

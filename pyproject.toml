@@ -47,5 +47,6 @@ ignore = ["S101"]  # assert is fine in tests
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S105", "S106"]
 "conftest.py" = ["S105", "S106", "S107"]
+"e2e/**" = ["S105", "S106"]
 # Faithful port of legacy semantics; keep the structure recognisable.
 "scoring/runtime.py" = ["SIM105"]

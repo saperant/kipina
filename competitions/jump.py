@@ -23,7 +23,15 @@ def competition_targets(request, competition, access):
     targets = [
         {"label": _("Competition home"), "group": group, "url": competition.get_absolute_url()}
     ]
-    for series in competition.series.all():
+    if access.can(Perm.ENTER_RESULTS):
+        targets.append(
+            {
+                "label": _("Enter results"),
+                "group": group,
+                "url": reverse("competitions:entry_index", kwargs={"slug": slug}),
+            }
+        )
+    for series in competition.series.prefetch_related("tasks"):
         for page, label in (
             ("series_results", _("results")),
             ("series_patrols", _("patrols")),
@@ -31,6 +39,17 @@ def competition_targets(request, competition, access):
         ):
             url = reverse(f"competitions:{page}", kwargs={"slug": slug, "series_pk": series.pk})
             targets.append({"label": f"{series.name} – {label}", "group": group, "url": url})
+        if access.can(Perm.ENTER_RESULTS):
+            for task in series.tasks.all():
+                url = reverse("competitions:task_entry", kwargs={"slug": slug, "task_pk": task.pk})
+                label = _("enter results")
+                targets.append(
+                    {
+                        "label": f"{series.name} – {task.number}. {task.name} ({label})",
+                        "group": group,
+                        "url": url,
+                    }
+                )
     if access.can(Perm.MANAGE_ACCESS):
         targets += [
             {

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 01:44+0200\n"
+"POT-Creation-Date: 2026-11-02 01:51+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,6 +85,40 @@ msgstr "Kutsu peruttu."
 msgid "Competitions"
 msgstr "Kisat"
 
+msgid "Minutes and seconds must be 0–59."
+msgstr "Minuuttien ja sekuntien pitää olla 0–59."
+
+msgid "Enter a time as h:mm:ss, or h, e or kesk."
+msgstr "Kirjoita aika muodossa h:mm:ss, tai h, e tai kesk."
+
+msgid "Enter a number, or h (disqualified), e (not done) or kesk."
+msgstr "Kirjoita numero, tai h (hylätty), e (ei tehnyt) tai kesk."
+
+#, python-format
+msgid "Saved: patrol %(patrol)s."
+msgstr "Tallennettu: vartio %(patrol)s."
+
+#, python-format
+msgid ""
+"Patrol %(patrol)s: someone else changed this value meanwhile. The current "
+"value is shown; enter yours again if needed."
+msgstr ""
+"Vartio %(patrol)s: joku muu muutti arvoa sillä välin. Solussa näkyy nykyinen"
+" arvo; syötä omasi uudelleen tarvittaessa."
+
+msgid "changed by someone else"
+msgstr "joku muu muutti arvoa"
+
+#, python-format
+msgid "Saved %(count)s values."
+msgstr "Tallennettiin %(count)s arvoa."
+
+msgid "Task marked as checked; its results are now shown."
+msgstr "Tehtävä merkitty tarkistetuksi; sen tulokset näkyvät nyt."
+
+msgid "Task marked as not checked; its results show S."
+msgstr "Tehtävä merkitty tarkistamattomaksi; sen tulokset näkyvät S:nä."
+
 msgid "Used in web addresses. Letters, numbers, hyphens."
 msgstr "Käytetään verkko-osoitteissa. Kirjaimia, numeroita ja väliviivoja."
 
@@ -121,24 +155,19 @@ msgstr "Nimi"
 msgid "Leave empty to use the file name."
 msgstr "Jätä tyhjäksi, niin nimeksi tulee tiedoston nimi."
 
-#| msgid "short name"
 msgid "Short name"
 msgstr "Lyhenne"
 
-#| msgid "Used in web addresses. Letters, numbers, hyphens."
 msgid "Used in web addresses. Leave empty to make one from the name."
 msgstr ""
 "Käytetään verkko-osoitteissa. Jätä tyhjäksi, niin lyhenne tehdään nimestä."
 
-#| msgid "results are public"
 msgid "Results are public"
 msgstr "Tulokset ovat julkisia"
 
-#| msgid "short name"
 msgid "Give a short name."
 msgstr "Anna lyhenne."
 
-#| msgid "A user with this email address already exists."
 msgid "A competition with this short name already exists."
 msgstr "Tällä lyhenteellä on jo kisa."
 
@@ -192,7 +221,10 @@ msgstr "Tuodut tiedot eivät anna samoja tuloksia kuin varmuuskopio."
 msgid "Competition home"
 msgstr "Kisan etusivu"
 
-#| msgid "public results"
+#| msgid "results"
+msgid "Enter results"
+msgstr "Syötä tuloksia"
+
 msgid "results"
 msgstr "tulokset"
 
@@ -201,6 +233,10 @@ msgstr "vartiot"
 
 msgid "tasks"
 msgstr "tehtävät"
+
+#| msgid "results"
+msgid "enter results"
+msgstr "syötä tuloksia"
 
 msgid "Members"
 msgstr "Jäsenet"
@@ -289,7 +325,6 @@ msgstr "pääsykoodi"
 msgid "access codes"
 msgstr "pääsykoodit"
 
-#| msgid "competition"
 msgid "position"
 msgstr "järjestys"
 
@@ -305,7 +340,6 @@ msgstr "tasapistetehtävä 3"
 msgid "series"
 msgstr "sarja"
 
-#| msgid "Members"
 msgid "number"
 msgstr "numero"
 
@@ -321,7 +355,6 @@ msgstr "keskeyttänyt tehtävästä"
 msgid "Number of the first task the patrol did not do."
 msgstr "Ensimmäisen tehtävän numero, jota vartio ei tehnyt."
 
-#| msgid "Role in the competition."
 msgid "outside the competition from task"
 msgstr "kilpailun ulkopuolella tehtävästä"
 
@@ -504,6 +537,10 @@ msgstr "Tuomarien pääsykoodit"
 
 msgid "Competition settings"
 msgstr "Kisan asetukset"
+
+#| msgid "results"
+msgid "Entering results"
+msgstr "Tulosten syöttö"
 
 msgid "Results"
 msgstr "Tulokset"
@@ -768,6 +805,12 @@ msgstr "↑↓ valitse · Enter siirry · Esc sulje"
 msgid "Close help"
 msgstr "Sulje ohje"
 
+msgid "Changed by someone else"
+msgstr "Joku muu muutti arvoa"
+
+msgid "The first and second entries differ"
+msgstr "Ensimmäinen ja toinen syöttö eroavat"
+
 msgid "Equal total"
 msgstr "Tasapisteet"
 
@@ -861,6 +904,36 @@ msgstr ""
 msgid "Leave competition"
 msgstr "Poistu kisasta"
 
+msgid ""
+"Choose a task. Tip: Ctrl+K and a few letters of the task name take you "
+"straight there."
+msgstr ""
+"Valitse tehtävä. Vinkki: Ctrl+K ja muutama kirjain tehtävän nimestä vie "
+"suoraan perille."
+
+#| msgid "Tasks"
+msgid "Task"
+msgstr "Tehtävä"
+
+msgid "Entered"
+msgstr "Syötetty"
+
+msgid "Status"
+msgstr "Tila"
+
+#, python-format
+msgid "%(n)s entry differs"
+msgid_plural "%(n)s entries differ"
+msgstr[0] "%(n)s syöttö eroaa"
+msgstr[1] "%(n)s syöttöä eroaa"
+
+msgid "No tasks in this series yet."
+msgstr "Sarjassa ei ole vielä tehtäviä."
+
+#| msgid "No patrols in this series yet."
+msgid "This competition has no series yet."
+msgstr "Kisassa ei ole vielä sarjoja."
+
 msgid "New competition"
 msgstr "Uusi kisa"
 
@@ -925,7 +998,6 @@ msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
 msgid "Continue"
 msgstr "Jatka"
 
-#| msgid "Members"
 msgid "Number"
 msgstr "Numero"
 
@@ -934,10 +1006,6 @@ msgstr "Lippukunta"
 
 msgid "District"
 msgstr "Piiri"
-
-#| msgid "System status"
-msgid "Status"
-msgstr "Tila"
 
 #, python-format
 msgid "Dropped out from task %(n)s"
@@ -991,8 +1059,41 @@ msgstr "Kaava"
 msgid "Parameters"
 msgstr "Parametrit"
 
-msgid "No tasks in this series yet."
-msgstr "Sarjassa ei ole vielä tehtäviä."
+#| msgid "second entry"
+msgid "First entry"
+msgstr "Ensimmäinen syöttö"
+
+#| msgid "second entry"
+msgid "Second entry"
+msgstr "Toinen syöttö"
+
+msgid ""
+"Second entry: type the results again from the paper without looking at the "
+"first entry. Cells where the entries differ are highlighted."
+msgstr ""
+"Toinen syöttö: syötä tulokset uudelleen paperista katsomatta ensimmäistä "
+"syöttöä. Solut, joissa syötöt eroavat, korostetaan."
+
+msgid "This task has no inputs."
+msgstr "Tehtävällä ei ole syötteitä."
+
+#| msgid "points"
+msgid "Points"
+msgstr "Pisteet"
+
+msgid ""
+"Values are saved as you move to the next cell. Type numbers with a comma or "
+"a dot, times as h:mm:ss, and h = disqualified, e = not done."
+msgstr ""
+"Arvot tallentuvat, kun siirryt seuraavaan soluun. Kirjoita numerot pilkulla "
+"tai pisteellä, ajat muodossa h:mm:ss, sekä h = hylätty, e = ei tehnyt."
+
+#| msgid "not checked"
+msgid "Mark as not checked"
+msgstr "Merkitse tarkistamattomaksi"
+
+msgid "Mark as checked: show results"
+msgstr "Merkitse tarkistetuksi: näytä tulokset"
 
 msgid "Help topics"
 msgstr "Ohjeen aiheet"

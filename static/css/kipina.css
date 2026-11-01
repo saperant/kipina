@@ -252,3 +252,20 @@ code.formula { white-space: pre-wrap; word-break: break-all; font-size: 0.8rem; 
 table.results tbody th { position: sticky; left: 0; background: var(--pico-background-color); z-index: 1; }
 table.results tbody th small { font-weight: 400; }
 table.results td.total { border-right: 2px solid var(--pico-muted-border-color); }
+
+/* --- Result entry --- */
+.entry-tools { display: flex; flex-wrap: wrap; justify-content: space-between; border-bottom: 2px solid var(--pico-muted-border-color); margin-bottom: 1rem; }
+.entry-tools ul { margin: 0; flex-wrap: wrap; }
+.entry-grid { width: auto; }
+.entry-grid td > input { min-width: 6.5rem; }
+.entry-grid tbody th { white-space: nowrap; font-weight: 600; }
+.entry-grid .score { font-weight: 800; min-width: 4rem; }
+.entry-grid td.cell-invalid > input, .entry-grid td.cell-conflict > input { background: #fde2e1; color: #7f1d1d; }
+.entry-grid td.cell-mismatch > input { background: #fff3c4; color: #5c4400; }
+.entry-grid td.cell-saved > input { animation: kipina-saved 1.2s ease-out; }
+@keyframes kipina-saved { from { background: rgba(63, 143, 79, 0.35); } to { background: transparent; } }
+.entry-status { min-height: 1.5em; font-size: 0.9rem; color: var(--pico-muted-color); }
+.entry-status-error { color: #b91c1c; font-weight: 600; }
+.badge-ok { background: #d9f0dc; color: #1f5f2c; border-color: #1f5f2c; }
+.badge-warn { background: #fff3c4; color: #5c4400; border-color: #8a6a00; }
+table.entry-index progress { width: 6rem; margin: 0 0.5rem 0 0; vertical-align: middle; }

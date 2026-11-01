@@ -16,6 +16,7 @@ TOPICS = {
     "members": _("Members and roles"),
     "access-codes": _("Access codes for judges"),
     "settings": _("Competition settings"),
+    "entry": _("Entering results"),
     "results": _("Results"),
     "import": _("Importing from old Kipa"),
     "keyboard": _("Keyboard shortcuts"),
