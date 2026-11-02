@@ -42,7 +42,8 @@
       {% for row in grid %}
         <tr>
           <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
-          {% for cell in row.cells %}{% include "competitions/_entry_cell.html" %}{% endfor %}
+          {% if row.dropped %}{% for cell in row.cells %}<td class="cell-dropped"><input value="kesk" disabled aria-label="{{ row.patrol.number }} {{ row.patrol.name }}: {% translate 'dropped out' %}" title="{% translate 'The patrol dropped out before this task.' %}"></td>{% endfor %}
+          {% else %}{% for cell in row.cells %}{% include "competitions/_entry_cell.html" %}{% endfor %}{% endif %}
           <td id="score-{{ row.patrol.pk }}" class="num score">{{ row.score|cell }}</td>
         </tr>
       {% empty %}

@@ -25,7 +25,7 @@ from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
 from .models import InputValue, Patrol, Task
-from .progress import competition_progress
+from .progress import competition_progress, expected
 from .results import series_results
 
 MODES = ("value", "verification")
@@ -107,6 +107,7 @@ def task_entry(request, competition, access, task_pk):
                 _cell(patrol, d, rows_by_key.get((patrol.pk, d.pk)), mode) for _, d in columns
             ],
             "score": scores.get(patrol.pk),
+            "dropped": not expected(patrol, task),
         }
         for patrol in patrols
     ]
@@ -155,6 +156,9 @@ def _author(request, access):
 def _apply(request, access, patrol, definition, mode, typed, original):
     """Save one cell. Returns the cell dict to show."""
     row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+    if not expected(patrol, definition.subtask.task):
+        error = _("The patrol dropped out before this task.")
+        return _cell(patrol, definition, row, mode, typed=typed, error=error), "error"
     current = getattr(row, mode) if row else None
     if entry.decoded(original) != entry.decoded(current):
         return _cell(patrol, definition, row, mode, conflict=True), "conflict"

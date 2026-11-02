@@ -294,3 +294,22 @@ def test_create_task_scoped_code(client, user, two_tasks):
         {"label": "Rasti 2", "role": "judge", "tasks": [tasks[1].pk]},
     )
     assert list(AccessCode.objects.get(label="Rasti 2").tasks.all()) == [tasks[1]]
+
+
+@pytest.mark.django_db
+def test_dropped_out_patrol_cells_are_read_only(client, user, setup):
+    competition, task, patrol, definition = setup
+    patrol.dropped_out_from = task.number
+    patrol.save()
+    client.force_login(user)
+    page = client.get(
+        reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
+    )
+    row = next(r for r in page.context["grid"] if r["patrol"] == patrol)
+    assert row["dropped"]
+    assert 'value="kesk" disabled' in page.content.decode()
+    before = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+    response = post_cell(client, competition, task, patrol, definition, "5")
+    assert "cell-invalid" in response.content.decode()
+    after = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+    assert (before and before.value) == (after and after.value)

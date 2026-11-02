@@ -363,3 +363,4 @@ table.trial-matrix td.pass { background: #dcefd9; }
 /* Theme switch */
 .theme-switch { font-size: 1.1rem; line-height: 1; }
 .entry-grid td.num { text-align: right; padding: 0 0.6rem; }
+.entry-grid td.cell-dropped > input { color: var(--pico-muted-color); font-style: italic; background: var(--pico-card-sectioning-background-color); }

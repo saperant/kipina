@@ -63,7 +63,8 @@ class SeriesProgress:
         return sum(1 for t in self.tasks if t.task.verified)
 
 
-def _expected(patrol, task):
+def expected(patrol, task):
+    """Is the patrol expected to have values for the task (not dropped out by then)?"""
     return patrol.dropped_out_from is None or task.number < patrol.dropped_out_from
 
 
@@ -101,7 +102,7 @@ def competition_progress(competition, *, with_errors=False):
             progress = TaskProgress(task, mismatches=mismatches[task.pk], errors=errors[task.pk])
             for patrol in patrols:
                 done = entered[(patrol.pk, task.pk)]
-                if _expected(patrol, task):
+                if expected(patrol, task):
                     progress.required += inputs
                     progress.entered += min(done, inputs)
             items.append(progress)

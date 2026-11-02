@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:48+0200\n"
+"POT-Creation-Date: 2026-11-02 07:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -93,6 +93,9 @@ msgstr "Kirjoita aika muodossa h:mm:ss, tai h, e tai kesk."
 
 msgid "Enter a number, or h (disqualified), e (not done) or kesk."
 msgstr "Kirjoita numero, tai h (hylätty), e (ei tehnyt) tai kesk."
+
+msgid "The patrol dropped out before this task."
+msgstr "Vartio on keskeyttänyt ennen tätä tehtävää."
 
 #, python-format
 msgid "Saved: patrol %(patrol)s."
