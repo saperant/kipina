@@ -268,7 +268,7 @@ def test_task_scoped_code_enters_only_its_task(client, two_tasks):
     definition = tasks[1].subtasks.first().inputs.first()
     assert post_cell(client, competition, tasks[1], patrol, definition, "1").status_code == 403
     index = client.get(reverse("competitions:entry_index", kwargs={"slug": competition.slug}))
-    listed = [item["task"] for row in index.context["rows"] for item in row["tasks"]]
+    listed = [item.task for row in index.context["rows"] for item in row["tasks"]]
     assert listed == [tasks[0]]
 
 

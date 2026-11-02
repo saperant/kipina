@@ -1,0 +1,169 @@
+from pathlib import Path
+
+import pytest
+from django.core.management import call_command
+from django.urls import reverse
+
+from competitions.importer import import_backup
+from competitions.models import AccessCode, InputValue, Role
+from competitions.progress import competition_progress
+
+pytestmark = pytest.mark.django_db
+
+DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fixtures"
+
+
+@pytest.fixture
+def imported(user):
+    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+
+
+def url(name, competition, **kwargs):
+    return reverse(f"competitions:{name}", kwargs={"slug": competition.slug, **kwargs})
+
+
+def test_results_table_links_patrols_and_tasks(client, user, imported):
+    client.force_login(user)
+    series = imported.series.first()
+    content = client.get(url("series_results", imported, series_pk=series.pk)).content.decode()
+    patrol = series.patrols.first()
+    task = series.tasks.first()
+    assert url("patrol_detail", imported, patrol_pk=patrol.pk) in content
+    assert url("task_entry", imported, task_pk=task.pk) in content
+
+
+def test_viewers_get_no_entry_links(client, imported, make_user):
+    viewer = make_user("viewer")
+    imported.memberships.create(user=viewer, role=Role.VIEWER)
+    client.force_login(viewer)
+    series = imported.series.first()
+    content = client.get(url("series_results", imported, series_pk=series.pk)).content.decode()
+    assert url("task_entry", imported, task_pk=series.tasks.first().pk) not in content
+    assert url("patrol_detail", imported, patrol_pk=series.patrols.first().pk) in content
+
+
+def test_patrol_page_shows_points_and_inputs(client, user, imported):
+    client.force_login(user)
+    value = InputValue.objects.filter(patrol__series__competition=imported).first()
+    patrol = value.patrol
+    response = client.get(url("patrol_detail", imported, patrol_pk=patrol.pk))
+    assert response.status_code == 200
+    assert response.context["row"].patrol.id == patrol.pk
+    assert response.context["show_inputs"]
+    assert any(i["value"] for item in response.context["items"] for i in item["inputs"])
+
+
+def test_patrol_page_hides_inputs_from_viewers(client, imported, make_user):
+    viewer = make_user("viewer")
+    imported.memberships.create(user=viewer, role=Role.VIEWER)
+    client.force_login(viewer)
+    patrol = imported.series.first().patrols.first()
+    response = client.get(url("patrol_detail", imported, patrol_pk=patrol.pk))
+    assert response.status_code == 200
+    assert not response.context["show_inputs"]
+
+
+def test_patrol_of_other_competition_is_404(client, user, imported, competition, member):
+    client.force_login(user)
+    patrol = imported.series.first().patrols.first()
+    competition.results_public = True
+    competition.save()
+    assert client.get(url("patrol_detail", competition, patrol_pk=patrol.pk)).status_code == 404
+
+
+def test_screen_series_is_standalone_and_refreshes(client, user, imported):
+    client.force_login(user)
+    series = imported.series.first()
+    response = client.get(url("screen_series", imported, series_pk=series.pk))
+    content = response.content.decode()
+    assert response.status_code == 200
+    assert '<meta http-equiv="refresh" content="60">' in content
+    assert "site-header" not in content  # no menus
+    assert "/static/" not in content  # self-contained
+    assert series.patrols.first().name in content
+    content = client.get(
+        url("screen_series", imported, series_pk=series.pk) + "?refresh=0"
+    ).content.decode()
+    assert "http-equiv" not in content
+
+
+def test_screen_rotation_cycles_through_series(client, user, imported):
+    client.force_login(user)
+    all_series = list(imported.series.all())
+    response = client.get(url("screen_rotate", imported) + "?every=20&theme=dark")
+    assert response.status_code == 302
+    assert response.url == f"../{all_series[0].pk}/?theme=dark&rotate=20"
+    last = all_series[-1]
+    response = client.get(url("screen_series", imported, series_pk=last.pk) + "?rotate=20")
+    content = response.content.decode()
+    assert f"../{all_series[0].pk}/?rotate=20" in content  # wraps around
+    assert "url=../" in content  # works without JavaScript too
+
+
+def test_screens_need_view_permission(client, imported, make_user):
+    series = imported.series.first()
+    target = url("screen_series", imported, series_pk=series.pk)
+    assert client.get(target).status_code == 302
+    imported.results_public = True
+    imported.save()
+    assert client.get(target).status_code == 200
+    assert client.get(url("screen_index", imported)).status_code == 200
+
+
+def test_export_screens_writes_static_pages(imported, tmp_path):
+    call_command("export_screens", imported.slug, str(tmp_path), "--refresh", "30")
+    index = (tmp_path / "index.html").read_text()
+    for series in imported.series.all():
+        pages = list(tmp_path.glob("*/index.html"))
+        assert any(series.name in p.read_text() for p in pages)
+    first = pages[0].parent.name
+    assert f'href="{first}/"' in index
+    assert 'content="30"' in pages[0].read_text()
+
+
+def test_progress_counts_entries(imported):
+    progress = competition_progress(imported, with_errors=True)
+    assert progress
+    for series in progress:
+        for task in series.tasks:
+            assert 0 <= task.entered <= task.required
+            assert task.status in {"not-started", "partial", "entered", "checked", "error"}
+        assert 0 <= series.percent <= 100
+
+
+def test_progress_ignores_tasks_after_dropping_out(imported):
+    series = imported.series.first()
+    patrol = series.patrols.first()
+    task = series.tasks.order_by("number").last()
+    before = next(
+        t for s in competition_progress(imported) for t in s.tasks if t.task.pk == task.pk
+    )
+    patrol.dropped_out_from = task.number
+    patrol.save()
+    after = next(t for s in competition_progress(imported) for t in s.tasks if t.task.pk == task.pk)
+    inputs = sum(st.inputs.count() for st in task.subtasks.all())
+    assert after.required == before.required - inputs
+
+
+def test_progress_page(client, user, imported, make_user):
+    target = url("progress", imported)
+    client.force_login(user)
+    response = client.get(target)
+    assert response.status_code == 200
+    assert 'hx-trigger="every 30s"' in response.content.decode()
+    partial = client.get(target, headers={"HX-Request": "true"})
+    assert "<html" not in partial.content.decode()
+    viewer = make_user("viewer")
+    imported.memberships.create(user=viewer, role=Role.VIEWER)
+    client.force_login(viewer)
+    assert client.get(target).status_code == 403
+
+
+def test_progress_links_only_enterable_tasks(client, imported):
+    tasks = list(imported.series.first().tasks.all())
+    code_obj, code = AccessCode.create(competition=imported, label="Rasti")
+    code_obj.tasks.set([tasks[0]])
+    client.post(reverse("competitions:redeem_code"), {"code": code})
+    content = client.get(url("progress", imported)).content.decode()
+    assert url("task_entry", imported, task_pk=tasks[0].pk) in content
+    assert url("task_entry", imported, task_pk=tasks[1].pk) not in content

@@ -11,6 +11,13 @@
 </table>
 <h3>Outside the competition and dropped out</h3>
 <p>Patrols competing outside the competition and patrols that dropped out are listed in their own part at the end; their placements continue after the others.</p>
+<h3>Links in the table</h3>
+<p>Click a patrol's name to see its points task by task (judges and organisers also see the entered values). Click a task's heading to enter results for it, if you are allowed to.</p>
+<h3>Projector screens and spectators</h3>
+<p>The <strong>Projector screen</strong> link above the table opens the series without menus, in large type, for a projector or TV. It reloads itself every minute (add <code>?refresh=30</code> to the address to change this, <code>?refresh=0</code> to turn it off).</p>
+<p>To show all series in turn, open <code>/c/&lt;competition&gt;/screen/rotate/</code> (15 seconds per series; <code>?every=30</code> changes it). Long lists scroll slowly and get more time. <code>?theme=dark</code> or <code>?theme=light</code> forces the colours.</p>
+<p>The screens need permission to see results: make the results public, or log in the display computer with a viewer access code.</p>
+<p>For spectators, the server's administrator can copy the screens to a public web server as plain HTML files, for example every minute: <code>manage.py export_screens &lt;competition&gt; out/ --every 60 --after "rsync -a out/ www:/var/www/kisa/"</code>. Print a QR code pointing to that address.</p>
 <h3>Printing</h3>
 <p>Print with the browser (<kbd>Ctrl</kbd>+<kbd>P</kbd>). Menus and buttons are left out of the printout.</p>
 <h3>Patrols and tasks</h3>

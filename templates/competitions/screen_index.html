@@ -1,0 +1,23 @@
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ competition.name }}</title>
+  {% include "competitions/_screen_style.html" %}
+</head>
+<body>
+<header class="screen">
+  <h1>{{ competition.name }}</h1>
+  <p>{{ competition.date_text }}{% if competition.date_text and competition.place %} · {% endif %}{{ competition.place }}</p>
+</header>
+<main>
+  <h2>{% translate "Results by series" %}</h2>
+  <ul class="series">
+    {% for series, href in links %}<li><a href="{{ href }}">{{ series.name }}</a></li>{% empty %}<li>{% translate "This competition has no series yet." %}</li>{% endfor %}
+  </ul>
+  {% if live %}<p><a href="rotate/">{% translate "Show all series in turn" %}</a></p>{% endif %}
+</main>
+</body>
+</html>

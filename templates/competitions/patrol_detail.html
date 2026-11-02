@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load i18n guide results %}
+{% block title %}{{ patrol.number }} {{ patrol.name }} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "results" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1><span class="patrol-number">{{ patrol.number }}</span> {{ patrol.name }}</h1>
+  <p>{{ series.name }}{% if patrol.group %} · {{ patrol.group }}{% endif %}{% if patrol.district %} · {{ patrol.district }}{% endif %}</p>
+</hgroup>
+{% include "competitions/_series_nav.html" %}
+{% if row %}
+<p class="patrol-summary">
+  {% translate "Place" %}: <strong>{% if row.tie %}!{% endif %}{{ row.placement }}</strong>
+  · {% translate "Total" %}: <strong>{{ row.total|cell }}</strong>
+  {% if row.group == "ulkona" %}· <span class="badge">{% translate "Outside the competition or dropped out" %}</span>{% endif %}
+</p>
+{% endif %}
+{% if "edit_setup" in access.permissions %}
+<p><a href="{% url 'competitions:patrol_edit' slug=competition.slug patrol_pk=patrol.pk %}" role="button" class="secondary outline">{% translate "Edit patrol" %}</a></p>
+{% endif %}
+<div class="table-scroll">
+<table class="results">
+  <thead>
+    <tr>
+      <th scope="col">{% translate "Task" %}</th>
+      <th scope="col" class="num">{% translate "Points" %}</th>
+      <th scope="col" class="num">{% translate "Max" %}</th>
+      {% if show_inputs %}<th scope="col">{% translate "Entered values" %}</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <th scope="row">{% if item.can_enter %}<a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=item.task.pk %}">{{ item.task.number }}. {{ item.task.name }}</a>{% else %}{{ item.task.number }}. {{ item.task.name }}{% endif %}</th>
+      <td class="num">{{ item.points|cell }}</td>
+      <td class="num muted">{{ item.task.max_points|default:"" }}</td>
+      {% if show_inputs %}
+      <td class="input-values">{% for i in item.inputs %}<span class="input-value{% if i.mismatch %} mismatch{% endif %}">{{ i.definition.label|default:i.definition.name }}: {{ i.value|default:"–" }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</td>
+      {% endif %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="4" class="muted">{% translate "No tasks in this series yet." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -31,6 +31,13 @@ def competition_targets(request, competition, access):
                 "url": reverse("competitions:entry_index", kwargs={"slug": slug}),
             }
         )
+        targets.append(
+            {
+                "label": _("Progress of result entry"),
+                "group": group,
+                "url": reverse("competitions:progress", kwargs={"slug": slug}),
+            }
+        )
     for series in competition.series.prefetch_related("tasks"):
         for page, label in (
             ("series_results", _("results")),

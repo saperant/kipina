@@ -25,6 +25,7 @@ from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
 from .models import InputValue, Patrol, Task
+from .progress import competition_progress
 from .results import series_results
 
 MODES = ("value", "verification")
@@ -73,29 +74,11 @@ def _score_cells(competition, task):
 
 @competition_view(Perm.ENTER_RESULTS)
 def entry_index(request, competition, access):
-    series_list = list(competition.series.prefetch_related("tasks__subtasks__inputs", "patrols"))
-    values = defaultdict(lambda: [0, 0])  # task id -> [entered, mismatches]
-    for task_id, value, verification in InputValue.objects.filter(
-        patrol__series__competition=competition
-    ).values_list("definition__subtask__task_id", "value", "verification"):
-        if value not in (None, ""):
-            values[task_id][0] += 1
-        if entry.differs(value, verification):
-            values[task_id][1] += 1
     rows = []
-    for series in series_list:
-        patrols = len(series.patrols.all())
-        tasks = []
-        for task in series.tasks.all():
-            if not access.can_enter_task(task):
-                continue
-            cells = patrols * sum(len(st.inputs.all()) for st in task.subtasks.all())
-            entered, mismatches = values[task.pk]
-            tasks.append(
-                {"task": task, "entered": entered, "cells": cells, "mismatches": mismatches}
-            )
+    for series_progress in competition_progress(competition):
+        tasks = [t for t in series_progress.tasks if access.can_enter_task(t.task)]
         if tasks or access.member_role:
-            rows.append({"series": series, "tasks": tasks})
+            rows.append({"series": series_progress.series, "tasks": tasks})
     return render(
         request,
         "competitions/entry_index.html",

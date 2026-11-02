@@ -1,0 +1,7 @@
+{% load results %}<tr>
+  <td class="place">{% if row.tie %}<span class="tie" title="{{ _('Equal total') }}">!</span>{% endif %}{{ row.placement }}</td>
+  <td class="number">{{ row.patrol.number }}</td>
+  <td class="patrol">{{ row.patrol.name }}{% if row.patrol.group %}<small>{{ row.patrol.group }}</small>{% endif %}</td>
+  <td class="total">{{ row.total|cell }}</td>
+  {% for value in row.cells %}<td>{{ value|cell }}</td>{% endfor %}
+</tr>

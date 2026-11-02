@@ -5,16 +5,19 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
+from . import entry
 from .access import Perm
 from .decorators import competition_view
 from .forms import ImportForm
 from .importer import ImportError_, import_backup
+from .models import InputValue, Patrol
 from .results import series_results
 
 
 def _series_context(competition, access, series_pk, page):
     all_series = list(competition.series.all())
     series = get_object_or_404(competition.series, pk=series_pk)
+    series.competition = competition
     index = all_series.index(series)
     return {
         "competition": competition,
@@ -35,6 +38,7 @@ def series_results_view(request, competition, access, series_pk):
     context.update(
         result=result,
         tasks=tasks,
+        enterable={t.pk for t in tasks if access.can_enter_task(t)},
         inside=[row for row in result.rows if row.group == "mukana"],
         outside=[row for row in result.rows if row.group == "ulkona"],
     )
@@ -46,6 +50,48 @@ def series_patrols(request, competition, access, series_pk):
     context = _series_context(competition, access, series_pk, "patrols")
     context["patrols"] = context["series"].patrols.all()
     return render(request, "competitions/series_patrols.html", context)
+
+
+@competition_view(Perm.VIEW_RESULTS)
+def patrol_detail(request, competition, access, patrol_pk):
+    """One patrol: its placement, points per task and (for judges) entered values."""
+    patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
+    context = _series_context(competition, access, patrol.series_id, "patrols")
+    series = context["series"]
+    tasks = list(series.tasks.prefetch_related("subtasks__inputs"))
+    row = next((r for r in series_results(series).rows if r.patrol.id == patrol.pk), None)
+    show_inputs = access.can(Perm.ENTER_RESULTS)
+    values = {}
+    if show_inputs:
+        values = {
+            v.definition_id: v
+            for v in InputValue.objects.filter(patrol=patrol, definition__subtask__task__in=tasks)
+        }
+    items = []
+    for index, task in enumerate(tasks):
+        inputs = []
+        if show_inputs:
+            for subtask in task.subtasks.all():
+                for definition in subtask.inputs.all():
+                    stored = values.get(definition.pk)
+                    inputs.append(
+                        {
+                            "definition": definition,
+                            "value": entry.display(definition.kind, stored and stored.value),
+                            "mismatch": bool(stored)
+                            and entry.differs(stored.value, stored.verification),
+                        }
+                    )
+        items.append(
+            {
+                "task": task,
+                "points": row.cells[index] if row else None,
+                "inputs": inputs,
+                "can_enter": access.can_enter_task(task),
+            }
+        )
+    context.update(patrol=patrol, row=row, items=items, show_inputs=show_inputs)
+    return render(request, "competitions/patrol_detail.html", context)
 
 
 @competition_view(Perm.VIEW_RESULTS)

@@ -1,6 +1,6 @@
 {% load results %}<tr>
   <td>{% if row.tie %}<span class="tie" title="{{ _('Equal total') }}">!</span>{% endif %}{{ row.placement }}</td>
-  <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}{% if row.patrol.group %}<br><small class="muted">{{ row.patrol.group }}</small>{% endif %}</th>
+  <th scope="row"><a href="{% url 'competitions:patrol_detail' slug=competition.slug patrol_pk=row.patrol.id %}"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</a>{% if row.patrol.group %}<br><small class="muted">{{ row.patrol.group }}</small>{% endif %}</th>
   <td class="num total">{{ row.total|cell }}</td>
   {% for value in row.cells %}<td class="num">{{ value|cell }}</td>{% endfor %}
 </tr>

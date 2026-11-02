@@ -18,6 +18,7 @@ TOPICS = {
     "settings": _("Competition settings"),
     "entry": _("Entering results"),
     "results": _("Results"),
+    "progress": _("Progress of result entry"),
     "setup": _("Series and patrols"),
     "import": _("Importing from old Kipa"),
     "keyboard": _("Keyboard shortcuts"),

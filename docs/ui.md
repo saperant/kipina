@@ -101,6 +101,30 @@ Pages can also define previous/next links for
 
 Browser tests for all of this are in `e2e/test_keyboard.py`.
 
+## Results, patrols, screens and progress
+
+* The series results table links each patrol to its page
+  (`/c/<slug>/patrols/<id>/`: points per task, and the entered values for
+  those who may enter results) and each task heading to its entry grid when
+  the visitor may enter that task.
+* **Projector screens** (`competitions/screen_views.py`) are standalone pages
+  without menus, inline CSS and only relative links:
+  `/c/<slug>/screen/` (series list), `screen/<series>/` (reloads itself every
+  `?refresh=` seconds, default 60, 0 = off) and `screen/rotate/` (all series
+  in turn, `?every=` seconds, default 15 as in old Kipa; long lists scroll
+  slowly and get one interval per screenful; a `<noscript>` meta refresh
+  keeps rotation working without JavaScript). `?theme=light|dark` forces
+  colours.
+* `manage.py export_screens <slug> <dir> [--every N] [--after CMD]` writes
+  the same pages as static files (`index.html`, `<series-slug>/index.html`,
+  written atomically) for a public web server; `--after` runs e.g. rsync
+  after each export. This replaces mirroring old Kipa with wget.
+* **Progress** (`/c/<slug>/progress/`, `enter_results`): task number × series
+  matrix coloured by status (not started, partial, entered, checked, formula
+  error), counts from `competitions/progress.py` (dropped-out patrols are not
+  expected to have values from the task they dropped out at), refreshed by
+  htmx every 30 s. The entry index uses the same counts.
+
 ## Translations
 
 * UI strings are written in English in code and templates (`{% translate %}`,

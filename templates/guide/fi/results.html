@@ -11,6 +11,13 @@
 </table>
 <h3>Ulkopuoliset ja keskeyttäneet</h3>
 <p>Kilpailun ulkopuolella kilpailevat ja keskeyttäneet vartiot näytetään omassa osassaan taulukon lopussa, ja heidän sijoituksensa jatkuvat varsinaisten vartioiden jälkeen.</p>
+<h3>Linkit taulukossa</h3>
+<p>Vartion nimestä näet sen pisteet tehtävittäin (tuomarit ja järjestäjät näkevät myös syötetyt arvot). Tehtävän otsikosta pääset syöttämään sen tuloksia, jos sinulla on siihen oikeus.</p>
+<h3>Heijastinnäkymät ja yleisö</h3>
+<p>Taulukon yläpuolella oleva linkki <strong>Heijastinnäkymä</strong> avaa sarjan tulokset ilman valikoita isolla tekstillä heijastimelle tai televisioon. Sivu päivittyy itsestään minuutin välein (osoitteen perään <code>?refresh=30</code> muuttaa väliä, <code>?refresh=0</code> poistaa päivityksen).</p>
+<p>Kaikki sarjat vuorotellen näet osoitteesta <code>/c/&lt;kilpailu&gt;/screen/rotate/</code> (15 sekuntia sarjaa kohti; <code>?every=30</code> muuttaa aikaa). Pitkät listat vierivät hitaasti ja saavat enemmän aikaa. <code>?theme=dark</code> tai <code>?theme=light</code> pakottaa värit.</p>
+<p>Näkymät vaativat oikeuden nähdä tulokset: julkaise tulokset tai kirjaa näyttökone sisään katselijan pääsykoodilla.</p>
+<p>Yleisöä varten palvelimen ylläpitäjä voi kopioida näkymät julkiselle www-palvelimelle tavallisina HTML-tiedostoina, esimerkiksi minuutin välein: <code>manage.py export_screens &lt;kilpailu&gt; out/ --every 60 --after "rsync -a out/ www:/var/www/kisa/"</code>. Tulosta QR-koodi, joka osoittaa tähän osoitteeseen.</p>
 <h3>Tulostaminen</h3>
 <p>Tulosta sivu selaimen tulostustoiminnolla (<kbd>Ctrl</kbd>+<kbd>P</kbd>). Valikot ja painikkeet jätetään pois tulosteesta.</p>
 <h3>Vartiot ja tehtävät</h3>

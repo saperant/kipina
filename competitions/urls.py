@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import entry_views, series_views, setup_views, views
+from . import entry_views, screen_views, series_views, setup_views, views
 
 app_name = "competitions"
 
@@ -44,6 +44,9 @@ urlpatterns = [
         name="patrol_create",
     ),
     path(
+        "c/<slug:slug>/patrols/<int:patrol_pk>/", series_views.patrol_detail, name="patrol_detail"
+    ),
+    path(
         "c/<slug:slug>/patrols/<int:patrol_pk>/edit/", setup_views.patrol_edit, name="patrol_edit"
     ),
     path(
@@ -52,6 +55,10 @@ urlpatterns = [
         name="patrol_delete",
     ),
     path("c/<slug:slug>/enter/", entry_views.entry_index, name="entry_index"),
+    path("c/<slug:slug>/progress/", screen_views.progress, name="progress"),
+    path("c/<slug:slug>/screen/", screen_views.screen_index, name="screen_index"),
+    path("c/<slug:slug>/screen/rotate/", screen_views.screen_rotate, name="screen_rotate"),
+    path("c/<slug:slug>/screen/<int:series_pk>/", screen_views.screen_series, name="screen_series"),
     path("c/<slug:slug>/enter/<int:task_pk>/", entry_views.task_entry, name="task_entry"),
     path(
         "c/<slug:slug>/enter/<int:task_pk>/cell/<int:patrol_pk>/<int:definition_pk>/",

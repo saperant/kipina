@@ -4,6 +4,7 @@
 {% block help %}{% help_button "entry" %}{% endblock %}
 {% block content %}
 <h1>{% translate "Enter results" %}</h1>
+<p><a href="{% url 'competitions:progress' slug=competition.slug %}">{% translate "Progress of all tasks" %}</a></p>
 <p class="muted">{% translate "Choose a task. Tip: Ctrl+K and a few letters of the task name take you straight there." %}</p>
 {% for row in rows %}
   <section>
@@ -14,7 +15,7 @@
       {% for item in row.tasks %}
         <tr>
           <td><a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=item.task.pk %}">{{ item.task.number }}. {{ item.task.name }}</a></td>
-          <td class="num"><progress value="{{ item.entered }}" max="{{ item.cells|default:1 }}"></progress> {{ item.entered }} / {{ item.cells }}</td>
+          <td class="num"><progress value="{{ item.entered }}" max="{{ item.required|default:1 }}"></progress> {{ item.entered }} / {{ item.required }}</td>
           <td>
             {% if item.task.verified %}<span class="badge badge-ok">{% translate "checked" %}</span>{% endif %}
             {% if item.mismatches %}<span class="badge badge-warn">{% blocktranslate count n=item.mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}</span>{% endif %}

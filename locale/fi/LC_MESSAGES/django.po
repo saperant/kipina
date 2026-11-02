@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 01:56+0200\n"
+"POT-Creation-Date: 2026-11-02 07:17+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -103,8 +103,8 @@ msgid ""
 "Patrol %(patrol)s: someone else changed this value meanwhile. The current "
 "value is shown; enter yours again if needed."
 msgstr ""
-"Vartio %(patrol)s: joku muu muutti arvoa sillä välin. Solussa näkyy nykyinen"
-" arvo; syötä omasi uudelleen tarvittaessa."
+"Vartio %(patrol)s: joku muu muutti arvoa sillä välin. Solussa näkyy nykyinen "
+"arvo; syötä omasi uudelleen tarvittaessa."
 
 msgid "changed by someone else"
 msgstr "joku muu muutti arvoa"
@@ -179,8 +179,6 @@ msgstr ""
 "Tasapisteissä järjestys ratkaistaan näiden tehtävien pisteillä tässä "
 "järjestyksessä."
 
-#| msgid ""
-#| "Series %(series)s has %(count)s patrols with number %(number)s."
 msgid "This series already has a patrol with this number."
 msgstr "Sarjassa on jo vartio tällä numerolla."
 
@@ -209,8 +207,7 @@ msgid "%(count)s inputs have more than one stored value."
 msgstr "%(count)s syötteellä on useampi tallennettu arvo."
 
 #, python-format
-msgid ""
-"%(count)s input values belong to a missing patrol or to another series."
+msgid "%(count)s input values belong to a missing patrol or to another series."
 msgstr "%(count)s syötettä kuuluu puuttuvalle vartiolle tai toiseen sarjaan."
 
 #, python-format
@@ -233,6 +230,9 @@ msgstr "Kisan etusivu"
 
 msgid "Enter results"
 msgstr "Syötä tuloksia"
+
+msgid "Progress of result entry"
+msgstr "Laskennan tilanne"
 
 msgid "results"
 msgstr "tulokset"
@@ -459,15 +459,12 @@ msgstr ""
 "%(inputs)s tulosta. Tulokset tarkistettiin samoiksi kuin varmuuskopiossa."
 
 #, python-format
-#| msgid "Backup %(name)s created."
 msgid "Series %(name)s created."
 msgstr "Sarja %(name)s luotu."
 
-#| msgid "series"
 msgid "New series"
 msgstr "Uusi sarja"
 
-#| msgid "Settings saved."
 msgid "Series saved."
 msgstr "Sarja tallennettu."
 
@@ -476,7 +473,6 @@ msgid "Series %(name)s"
 msgstr "Sarja %(name)s"
 
 #, python-format
-#| msgid "Backup %(name)s deleted."
 msgid "Series %(name)s deleted."
 msgstr "Sarja %(name)s poistettu."
 
@@ -489,27 +485,22 @@ msgstr ""
 "tehtävää ja kaikki niiden tulokset."
 
 #, python-format
-#| msgid "Saved: patrol %(patrol)s."
 msgid "Patrol %(patrol)s added."
 msgstr "Vartio %(patrol)s lisätty."
 
 #, python-format
-#| msgid "No patrols in this series yet."
 msgid "New patrol in %(series)s"
 msgstr "Uusi vartio sarjaan %(series)s"
 
 #, python-format
-#| msgid "Saved: patrol %(patrol)s."
 msgid "Patrol %(patrol)s saved."
 msgstr "Vartio %(patrol)s tallennettu."
 
 #, python-format
-#| msgid "Saved: patrol %(patrol)s."
 msgid "Patrol %(patrol)s"
 msgstr "Vartio %(patrol)s"
 
 #, python-format
-#| msgid "Saved: patrol %(patrol)s."
 msgid "Patrol %(patrol)s deleted."
 msgstr "Vartio %(patrol)s poistettu."
 
@@ -617,7 +608,6 @@ msgstr "Tulosten syöttö"
 msgid "Results"
 msgstr "Tulokset"
 
-#| msgid "Members and roles"
 msgid "Series and patrols"
 msgstr "Sarjat ja vartiot"
 
@@ -722,8 +712,8 @@ msgid "Invitation not valid"
 msgstr "Kutsu ei ole voimassa"
 
 msgid ""
-"This invitation link has already been used, has expired or has been revoked."
-" Ask the person who invited you for a new one."
+"This invitation link has already been used, has expired or has been revoked. "
+"Ask the person who invited you for a new one."
 msgstr ""
 "Kutsulinkki on jo käytetty, vanhentunut tai peruttu. Pyydä kutsujalta uusi."
 
@@ -887,6 +877,31 @@ msgstr "Joku muu muutti arvoa"
 msgid "The first and second entries differ"
 msgstr "Ensimmäinen ja toinen syöttö eroavat"
 
+msgid "Task"
+msgstr "Tehtävä"
+
+#, python-format
+msgid "%(n)s entry differs"
+msgid_plural "%(n)s entries differ"
+msgstr[0] "%(n)s syöttö eroaa"
+msgstr[1] "%(n)s syöttöä eroaa"
+
+msgid "Total"
+msgstr "Yht."
+
+#, python-format
+msgid "%(checked)s / %(total)s tasks checked"
+msgstr "%(checked)s / %(total)s tehtävää tarkistettu"
+
+msgid "Updates automatically every 30 seconds."
+msgstr "Päivittyy itsestään 30 sekunnin välein."
+
+msgid "Updated"
+msgstr "Päivitetty"
+
+msgid "This competition has no series yet."
+msgstr "Kisassa ei ole vielä sarjoja."
+
 msgid "Equal total"
 msgstr "Tasapisteet"
 
@@ -948,8 +963,8 @@ msgid ""
 "This permanently deletes <strong>%(name)s</strong> and all its data. Make a "
 "backup first."
 msgstr ""
-"Tämä poistaa kisan <strong>%(name)s</strong> ja kaikki sen tiedot pysyvästi."
-" Ota ensin varmuuskopio."
+"Tämä poistaa kisan <strong>%(name)s</strong> ja kaikki sen tiedot pysyvästi. "
+"Ota ensin varmuuskopio."
 
 #, python-format
 msgid "Type <code>%(slug)s</code> to confirm"
@@ -977,11 +992,20 @@ msgid ""
 "This competition has no series yet. Series, patrols and tasks can be "
 "imported from old Kipa; editing them in Kipinä comes later."
 msgstr ""
-"Kisassa ei ole vielä sarjoja. Sarjat, vartiot ja tehtävät voi tuoda vanhasta"
-" Kipasta; niiden muokkaus Kipinässä tulee myöhemmin."
+"Kisassa ei ole vielä sarjoja. Sarjat, vartiot ja tehtävät voi tuoda vanhasta "
+"Kipasta; niiden muokkaus Kipinässä tulee myöhemmin."
+
+msgid "Progress"
+msgstr "Laskennan tilanne"
+
+msgid "Projector screens"
+msgstr "Heijastinnäkymät"
 
 msgid "Leave competition"
 msgstr "Poistu kisasta"
+
+msgid "Progress of all tasks"
+msgstr "Kaikkien tehtävien tilanne"
 
 msgid ""
 "Choose a task. Tip: Ctrl+K and a few letters of the task name take you "
@@ -990,26 +1014,14 @@ msgstr ""
 "Valitse tehtävä. Vinkki: Ctrl+K ja muutama kirjain tehtävän nimestä vie "
 "suoraan perille."
 
-msgid "Task"
-msgstr "Tehtävä"
-
 msgid "Entered"
 msgstr "Syötetty"
 
 msgid "Status"
 msgstr "Tila"
 
-#, python-format
-msgid "%(n)s entry differs"
-msgid_plural "%(n)s entries differ"
-msgstr[0] "%(n)s syöttö eroaa"
-msgstr[1] "%(n)s syöttöä eroaa"
-
 msgid "No tasks in this series yet."
 msgstr "Sarjassa ei ole vielä tehtäviä."
-
-msgid "This competition has no series yet."
-msgstr "Kisassa ei ole vielä sarjoja."
 
 msgid "New competition"
 msgstr "Uusi kisa"
@@ -1021,8 +1033,8 @@ msgid "Import from old Kipa"
 msgstr "Tuo vanhasta Kipasta"
 
 msgid ""
-"Bring a competition saved from old Kipa into Kipinä. After importing, Kipinä"
-" calculates the results from the imported data and checks that they are "
+"Bring a competition saved from old Kipa into Kipinä. After importing, Kipinä "
+"calculates the results from the imported data and checks that they are "
 "exactly the same as in the backup."
 msgstr ""
 "Tuo vanhasta Kipasta tallennettu kisa Kipinään. Tuonnin jälkeen Kipinä "
@@ -1069,17 +1081,64 @@ msgstr ""
 msgid "Add"
 msgstr "Lisää"
 
+msgid "Place"
+msgstr "Sija"
+
+msgid "Outside the competition or dropped out"
+msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
+
+msgid "Edit patrol"
+msgstr "Muokkaa vartiota"
+
+msgid "Points"
+msgstr "Pisteet"
+
+msgid "Max"
+msgstr "Maksimi"
+
+msgid "Entered values"
+msgstr "Syötetyt arvot"
+
+msgid "not started"
+msgstr "aloittamatta"
+
+msgid "partly entered"
+msgstr "osittain syötetty"
+
+msgid "entered"
+msgstr "syötetty"
+
 msgid "Enter the code you got from the competition's results office."
 msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
 
 msgid "Continue"
 msgstr "Jatka"
 
-#| msgid "patrol"
+msgid "Results by series"
+msgstr "Tulokset sarjoittain"
+
+msgid "Show all series in turn"
+msgstr "Näytä kaikki sarjat vuorotellen"
+
+msgid "No."
+msgstr "Nro"
+
+msgid "Patrol"
+msgstr "Vartio"
+
+msgid "No patrols in this series yet."
+msgstr "Sarjassa ei ole vielä vartioita."
+
+msgid ""
+"S = not entered or not checked · H = disqualified · E = not done · K = "
+"dropped out · ! = equal total"
+msgstr ""
+"S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
+"keskeyttänyt · ! = tasapisteet"
+
 msgid "Add patrol"
 msgstr "Lisää vartio"
 
-#| msgid "series"
 msgid "Edit series"
 msgstr "Muokkaa sarjaa"
 
@@ -1100,27 +1159,8 @@ msgstr "Keskeyttänyt tehtävästä %(n)s"
 msgid "Outside the competition from task %(n)s"
 msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
 
-msgid "No patrols in this series yet."
-msgstr "Sarjassa ei ole vielä vartioita."
-
-msgid "Place"
-msgstr "Sija"
-
-msgid "Patrol"
-msgstr "Vartio"
-
-msgid "Total"
-msgstr "Yht."
-
-msgid "Outside the competition or dropped out"
-msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
-
-msgid ""
-"S = not entered or not checked · H = disqualified · E = not done · K = "
-"dropped out · ! = equal total"
-msgstr ""
-"S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
-"keskeyttänyt · ! = tasapisteet"
+msgid "Projector screen"
+msgstr "Heijastinnäkymä"
 
 #, python-format
 msgid "max %(p)s p"
@@ -1160,7 +1200,6 @@ msgstr "Peruuta"
 msgid "Save and add another"
 msgstr "Tallenna ja lisää seuraava"
 
-#| msgid "Delete"
 msgid "Delete…"
 msgstr "Poista…"
 
@@ -1179,9 +1218,6 @@ msgstr ""
 
 msgid "This task has no inputs."
 msgstr "Tehtävällä ei ole syötteitä."
-
-msgid "Points"
-msgstr "Pisteet"
 
 msgid ""
 "Values are saved as you move to the next cell. Type numbers with a comma or "
@@ -1204,8 +1240,7 @@ msgstr "Kaikki ohjeen aiheet"
 
 #, python-format
 msgid ""
-"An invitation was sent to %(email)s. You can also pass on this link "
-"yourself:"
+"An invitation was sent to %(email)s. You can also pass on this link yourself:"
 msgstr ""
 "Kutsu lähetettiin osoitteeseen %(email)s. Voit myös antaa tämän linkin itse:"
 
@@ -1261,8 +1296,8 @@ msgstr "Tyhjennä välimuisti"
 
 msgid "Forget all cached results. Safe; they are recomputed when needed."
 msgstr ""
-"Unohda välimuistissa olevat tulokset. Turvallista: ne lasketaan tarvittaessa"
-" uudelleen."
+"Unohda välimuistissa olevat tulokset. Turvallista: ne lasketaan tarvittaessa "
+"uudelleen."
 
 msgid "Optimise database"
 msgstr "Optimoi tietokanta"

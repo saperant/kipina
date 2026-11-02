@@ -1,0 +1,38 @@
+{% load i18n %}<div id="progress" hx-get="{% url 'competitions:progress' slug=competition.slug %}" hx-trigger="every 30s" hx-swap="outerHTML">
+{% if series_progress %}
+<div class="table-scroll wide">
+<table class="progress">
+  <thead>
+    <tr>
+      <th scope="col">{% translate "Task" %}</th>
+      {% for s in series_progress %}<th scope="col"><a href="{% url 'competitions:series_results' slug=competition.slug series_pk=s.series.pk %}">{{ s.series.name }}</a></th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <th scope="row">{{ row.number }}</th>
+      {% for tasks in row.cells %}
+      <td>{% for t in tasks %}
+        {% if t.task.pk in enterable %}<a class="task-status status-{{ t.status }}" href="{% url 'competitions:task_entry' slug=competition.slug task_pk=t.task.pk %}">{% else %}<span class="task-status status-{{ t.status }}">{% endif %}
+          {{ t.task.name }}
+          <small>{{ t.entered }} / {{ t.required }}{% if t.task.verified %} · {% translate "checked" %}{% endif %}{% if t.mismatches %} · {% blocktranslate count n=t.mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}{% endif %}{% if t.errors %} · {% translate "formula error" %}{% endif %}</small>
+        {% if t.task.pk in enterable %}</a>{% else %}</span>{% endif %}
+      {% endfor %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row">{% translate "Total" %}</th>
+      {% for s in series_progress %}<td><progress value="{{ s.entered }}" max="{{ s.required|default:1 }}"></progress> {{ s.percent }} %<br><small>{% blocktranslate with checked=s.checked total=s.tasks|length %}{{ checked }} / {{ total }} tasks checked{% endblocktranslate %}</small></td>{% endfor %}
+    </tr>
+  </tfoot>
+</table>
+</div>
+<p class="muted"><small>{% translate "Updates automatically every 30 seconds." %} {% translate "Updated" %} {{ updated|time:"H:i:s" }}</small></p>
+{% else %}
+<p class="muted">{% translate "This competition has no series yet." %}</p>
+{% endif %}
+</div>

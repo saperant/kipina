@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Progress" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "progress" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Progress of result entry" %}</h1>
+<p class="progress-legend">
+  <span class="status-not-started">{% translate "not started" %}</span>
+  <span class="status-partial">{% translate "partly entered" %}</span>
+  <span class="status-entered">{% translate "entered" %}</span>
+  <span class="status-checked">{% translate "checked" %}</span>
+  <span class="status-error">{% translate "formula error" %}</span>
+</p>
+{% include "competitions/_progress_table.html" %}
+{% endblock %}
