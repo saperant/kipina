@@ -190,3 +190,38 @@ def test_screens_follow_the_chosen_theme(client, user, imported):
     ).content.decode()
     assert 'data-theme="dark"' in content
     assert "kipina-theme" not in content  # an explicit theme wins
+
+
+def test_series_csv(client, user, imported):
+    import csv
+    import io
+
+    client.force_login(user)
+    series = imported.series.first()
+    response = client.get(url("series_csv", imported, series_pk=series.pk))
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/csv")
+    assert "attachment" in response["Content-Disposition"]
+    text = response.content.decode("utf-8")
+    assert text.startswith("﻿")
+    rows = list(csv.reader(io.StringIO(text[1:]), delimiter=";"))
+    assert rows[0] == [imported.name, "", series.name]
+    first = series_first_row(series)
+    data = next(r for r in rows if len(r) > 3 and r[2] == str(first.patrol.number))
+    assert data[4] == str(first.total).replace(".", ",")
+
+
+def series_first_row(series):
+    from competitions.results import series_results
+
+    return series_results(series).rows[0]
+
+
+def test_instructions_links_on_screens(client, user, imported):
+    series = imported.series.first()
+    task = series.tasks.first()
+    task.instructions_url = "https://example.org/rasti1"
+    task.save()
+    client.force_login(user)
+    content = client.get(url("screen_series", imported, series_pk=series.pk)).content.decode()
+    assert 'href="https://example.org/rasti1"' in content

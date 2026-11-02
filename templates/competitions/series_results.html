@@ -8,7 +8,7 @@
   <p>{{ competition.name }}{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %}</p>
 </hgroup>
 {% include "competitions/_series_nav.html" %}
-<p class="screen-links"><small><a href="{% url 'competitions:screen_series' slug=competition.slug series_pk=series.pk %}">{% translate "Projector screen" %}</a></small></p>
+<p class="screen-links"><small><a href="{% url 'competitions:screen_series' slug=competition.slug series_pk=series.pk %}">{% translate "Projector screen" %}</a> · <a href="{% url 'competitions:series_csv' slug=competition.slug series_pk=series.pk %}" download>{% translate "CSV for spreadsheets" %}</a></small></p>
 
 {% if not result.rows %}
   <p class="muted">{% translate "No patrols in this series yet." %}</p>

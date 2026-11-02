@@ -122,6 +122,11 @@ urlpatterns = [
         name="series_results",
     ),
     path(
+        "c/<slug:slug>/series/<int:series_pk>/results.csv",
+        series_views.series_csv,
+        name="series_csv",
+    ),
+    path(
         "c/<slug:slug>/series/<int:series_pk>/patrols/",
         series_views.series_patrols,
         name="series_patrols",

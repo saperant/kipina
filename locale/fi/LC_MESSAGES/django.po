@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:52+0200\n"
+"POT-Creation-Date: 2026-11-02 07:53+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -462,6 +462,42 @@ msgstr "testivartiot"
 msgid "expected points"
 msgstr "odotetut pisteet"
 
+msgid "error"
+msgstr "virhe"
+
+msgid "Place"
+msgstr "Sija"
+
+msgid "No."
+msgstr "Nro"
+
+msgid "Patrol"
+msgstr "Vartio"
+
+msgid "Total"
+msgstr "Yht."
+
+msgid "Max points"
+msgstr "Max-pisteet"
+
+msgid "Outside the competition or dropped out"
+msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
+
+msgid "S = not entered or not checked"
+msgstr "S = syöttämättä tai tarkistamatta"
+
+msgid "H = disqualified"
+msgstr "H = vartion suoritus hylätty"
+
+msgid "K = dropped out"
+msgstr "K = vartio keskeyttänyt"
+
+msgid "E = not done"
+msgstr "E = vartio ei ole tehnyt tehtävää"
+
+msgid "! = placement decided by the tie-break tasks"
+msgstr "! = sijaluku ratkaistu tasapisteissä määräävien tehtävien perusteella"
+
 #, python-format
 msgid ""
 "Imported %(series)s series, %(patrols)s patrols, %(tasks)s tasks and "
@@ -732,9 +768,6 @@ msgstr "keskeyttänyt"
 
 msgid "formula error"
 msgstr "virhe kaavassa"
-
-msgid "error"
-msgstr "virhe"
 
 msgid "More than the task's max points; not counted in the total."
 msgstr "Ylittää tehtävän maksimipisteet; ei lasketa yhteispisteisiin."
@@ -1122,9 +1155,6 @@ msgid_plural "%(n)s entries differ"
 msgstr[0] "%(n)s syöttö eroaa"
 msgstr[1] "%(n)s syöttöä eroaa"
 
-msgid "Total"
-msgstr "Yht."
-
 #, python-format
 msgid "%(checked)s / %(total)s tasks checked"
 msgstr "%(checked)s / %(total)s tehtävää tarkistettu"
@@ -1140,18 +1170,6 @@ msgstr "Kisassa ei ole vielä sarjoja."
 
 msgid "Equal total"
 msgstr "Tasapisteet"
-
-msgid "Place"
-msgstr "Sija"
-
-msgid "No."
-msgstr "Nro"
-
-msgid "Patrol"
-msgstr "Vartio"
-
-msgid "Outside the competition or dropped out"
-msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
 
 msgid "No patrols in this series yet."
 msgstr "Sarjassa ei ole vielä vartioita."
@@ -1420,7 +1438,11 @@ msgid ""
 "The jury's decisions replace a task's calculated points (shown in grey). Any "
 "text is shown as the result as such; numbers count in the total. Empty a "
 "cell to remove a decision. Saved when you move to the next cell."
-msgstr "Tuomarineuvoston päätökset korvaavat tehtävästä lasketut pisteet (näkyvät harmaana). Teksti näytetään tuloksena sellaisenaan; luvut lasketaan yhteispisteisiin. Tyhjennä solu poistaaksesi päätöksen. Tallentuu, kun siirryt seuraavaan soluun."
+msgstr ""
+"Tuomarineuvoston päätökset korvaavat tehtävästä lasketut pisteet (näkyvät "
+"harmaana). Teksti näytetään tuloksena sellaisenaan; luvut lasketaan "
+"yhteispisteisiin. Tyhjennä solu poistaaksesi päätöksen. Tallentuu, kun "
+"siirryt seuraavaan soluun."
 
 #, python-format
 msgid "%(n)s decision in this series."
@@ -1456,6 +1478,9 @@ msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
 
 msgid "Projector screen"
 msgstr "Heijastinnäkymä"
+
+msgid "CSV for spreadsheets"
+msgstr "CSV taulukkolaskentaan"
 
 msgid "Add task"
 msgstr "Lisää tehtävä"
