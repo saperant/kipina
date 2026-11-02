@@ -373,3 +373,40 @@ ol.trace-steps { list-style: none; padding: 0; font-size: 0.85rem; }
 ol.trace-steps li { margin: 0.15rem 0 0.15rem calc(var(--depth, 0) * 1.25rem); padding: 0.2rem 0.5rem; border-left: 3px solid var(--pico-muted-border-color); word-break: break-word; }
 ol.trace-steps li.trace-error { border-left-color: #c2412d; background: #f8d9d4; color: #7a1f12; }
 ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
+
+/* Formula highlighting (static/js/formula.js): bracket pairs by depth. */
+:root {
+  --f-d0: light-dark(#1c64c4, #79b0ff);
+  --f-d1: light-dark(#a3168a, #f28bd3);
+  --f-d2: light-dark(#23803a, #74d38e);
+  --f-d3: light-dark(#c2410c, #ffa066);
+  --f-d4: light-dark(#6d3fd6, #b9a1ff);
+  --f-d5: light-dark(#0e7490, #5fd4e8);
+  --f-bad: light-dark(#c92a2a, #ff8787);
+  --f-match: light-dark(#f3d9c6, #4a3a2c);
+}
+.formula .f-d0, .formula-hl .f-d0 { color: var(--f-d0); }
+.formula .f-d1, .formula-hl .f-d1 { color: var(--f-d1); }
+.formula .f-d2, .formula-hl .f-d2 { color: var(--f-d2); }
+.formula .f-d3, .formula-hl .f-d3 { color: var(--f-d3); }
+.formula .f-d4, .formula-hl .f-d4 { color: var(--f-d4); }
+.formula .f-d5, .formula-hl .f-d5 { color: var(--f-d5); }
+.f-b { font-weight: 700; }
+.f-var { font-weight: 700; }
+.f-param { font-style: italic; }
+.f-bad { color: var(--f-bad); font-weight: 700; text-decoration: underline wavy var(--f-bad); }
+.f-match { background: var(--f-match); border-radius: 2px; outline: 1px solid currentColor; }
+.formula-edit { position: relative; }
+.formula-edit > .formula-hl {
+  position: absolute; top: 0; left: 0; margin: 0; overflow: hidden; pointer-events: none;
+  border-style: solid; border-color: transparent; box-sizing: border-box;
+  background: var(--pico-form-element-background-color); color: var(--pico-color);
+  white-space: pre-wrap; word-break: break-all;
+}
+.formula-edit.formula-single > .formula-hl { white-space: pre; word-break: normal; }
+.formula-edit > .formula-field {
+  position: relative; background: transparent; color: transparent;
+  caret-color: var(--pico-color); word-break: break-all;
+}
+.formula-edit > .formula-field:focus { background: transparent; }
+.formula-edit > .formula-field::placeholder { color: var(--pico-muted-color); }

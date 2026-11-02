@@ -38,3 +38,61 @@ def test_type_choice_shows_its_fields(page, live_server, series):
     page.check("input[name='s0-best_mode'][value='fixed']")
     assert page.locator("input[name='s0-best_value']").get_attribute("placeholder") == "h:mm:ss"
     assert page.locator("input[name='s0-best_value']").is_visible()
+
+
+def test_formula_brackets_are_coloured_by_depth(page, live_server, series):
+    page.goto(
+        live_server.url
+        + reverse(
+            "competitions:task_create",
+            kwargs={"slug": series.competition.slug, "series_pk": series.pk},
+        )
+    )
+    page.select_option("select[name='s0-kind']", "pk")
+    field = page.locator("textarea[name='s0-formula']")
+    field.fill("max([a, min(b, .c)]) + (d")
+    mirror = page.locator(".formula-edit:has(textarea[name='s0-formula']) .formula-hl")
+    depth = mirror.locator(".f-b").evaluate_all("els => els.map(e => e.textContent + e.className)")
+    assert depth[:6] == [
+        "(f-b f-d0",
+        "[f-b f-d1",
+        "(f-b f-d2",
+        ")f-b f-d2",
+        "]f-b f-d1",
+        ")f-b f-d0",
+    ]
+    assert mirror.locator(".f-fn.f-d2").text_content() == "min"
+    assert mirror.locator(".f-bad").text_content() == "("  # never closed
+    assert mirror.locator("b.f-var").all_text_contents() == ["a", "b", ".c", "d"]
+
+    field.press("Home")
+    for _ in range(len("max([a, min(b, .c)")):
+        field.press("ArrowRight")
+    assert mirror.locator(".f-match").all_text_contents() == ["(", ")"]
+
+
+def test_parameter_names_are_not_variables(page, live_server, series):
+    page.goto(
+        live_server.url
+        + reverse(
+            "competitions:task_create",
+            kwargs={"slug": series.competition.slug, "series_pk": series.pk},
+        )
+    )
+    page.select_option("select[name='s0-kind']", "custom")
+    page.locator("textarea[name='s0-parameters']").fill("raja = 10")
+    page.locator("textarea[name='s0-formula']").fill("min(a, raja)")
+    mirror = page.locator(".formula-edit:has(textarea[name='s0-formula']) .formula-hl")
+    assert mirror.locator(".f-param").all_text_contents() == ["raja"]
+    assert mirror.locator(".f-var").all_text_contents() == ["a"]
+
+
+def test_read_only_formulas_are_highlighted(page, live_server, series):
+    page.goto(f"{live_server.url}/help/")
+    page.set_content(
+        '<code class="formula" data-parameters="raja">min(a, raja)</code>'
+        f'<script src="{live_server.url}/static/js/formula.js"></script>'
+    )
+    code = page.locator("code.formula")
+    assert code.locator(".f-param").all_text_contents() == ["raja"]
+    assert code.locator(".f-fn").all_text_contents() == ["min"]

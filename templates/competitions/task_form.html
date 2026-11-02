@@ -4,6 +4,7 @@
 {% block help %}{% help_button "tasks" %}{% endblock %}
 {% block content %}
 <script src="{% static 'js/task_editor.js' %}" defer></script>
+<script src="{% static 'js/formula.js' %}" defer></script>
 <hgroup>
   <h1>{% if task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
   <p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>

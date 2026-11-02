@@ -42,6 +42,11 @@ class TaskForm(forms.ModelForm):
             ),
             "instructions_url": gettext_lazy("A link to the task instructions (optional)."),
         }
+        widgets = {
+            "formula": forms.TextInput(
+                attrs={"class": "formula", "spellcheck": "false", "autocomplete": "off"}
+            ),
+        }
 
     def __init__(self, *args, series, **kwargs):
         super().__init__(*args, **kwargs)

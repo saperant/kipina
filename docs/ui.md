@@ -141,6 +141,22 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   expected to have values from the task they dropped out at), refreshed by
   htmx every 30 s. The entry index uses the same counts.
 
+## Formula highlighting — `static/js/formula.js`
+
+* Spreadsheet-style: bracket pairs (`()` and `[]`) and the function name
+  before `(` are coloured by nesting depth (6 colours, `--f-d0…5`, defined
+  with `light-dark()` so both themes work); the pair at the caret gets
+  `.f-match`; unmatched brackets `.f-bad` (red, wavy). Names that are not
+  functions are variables (bold) unless they are parameter names (italic),
+  taken from the sub-task's parameters textarea or `data-parameters`.
+* Editable `textarea.formula` / `input.formula`: a highlighted `<pre>`
+  mirror sits behind the field, whose text is transparent (caret visible).
+  The field keeps all editing, undo, a11y and posting; the mirror copies
+  its font, padding and border metrics and follows its scroll and size.
+  The parameters textarea is matched line by line.
+* Read-only `pre.formula` / `code.formula` (complete formula, calculation
+  steps) are highlighted in place. Without JavaScript formulas are plain.
+
 ## Translations
 
 * UI strings are written in English in code and templates (`{% translate %}`,

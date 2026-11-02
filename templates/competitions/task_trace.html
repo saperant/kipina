@@ -1,8 +1,9 @@
-{% extends "base.html" %}{% load i18n guide results %}
+{% extends "base.html" %}{% load i18n guide results static %}
 {% block title %}{% translate "Calculation steps" %} – {{ task }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "tasks" %}{% endblock %}
 {% block content %}
+<script src="{% static 'js/formula.js' %}" defer></script>
 <hgroup>
   <h1>{% translate "Calculation steps" %}</h1>
   <p><a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{{ task }}</a> · {{ series.name }}</p>
@@ -21,12 +22,12 @@
   {% if trace.value != trace.cell %}<small class="muted">({% translate "formula gives" %} {{ trace.value|cell }}{% translate "; the result is then rounded and markers and jury decisions applied" %})</small>{% endif %}</p>
 
 <h2>{% translate "Formulas" %}</h2>
-<p>{% translate "Task formula" %}: <code>{{ trace.task_formula }}</code></p>
+<p>{% translate "Task formula" %}: <code class="formula">{{ trace.task_formula }}</code></p>
 {% for st in trace.subtasks %}
 <details class="trace-subtask"{% if forloop.first %} open{% endif %}>
   <summary>{% blocktranslate with name=st.name %}Sub-task {{ name }}{% endblocktranslate %} <small class="muted">({{ st.kind }})</small></summary>
-  <p><small>{% translate "Template" %}</small><br><code class="formula">{{ st.template }}</code></p>
-  {% if st.parameters %}<p><small>{% translate "Parameters" %}</small></p><ul class="trace-params">{% for name, value in st.parameters %}<li><code>{{ name }} = {{ value }}</code></li>{% endfor %}</ul>{% endif %}
+  <p><small>{% translate "Template" %}</small><br><code class="formula" data-parameters="{% for name, value in st.parameters %}{{ name }} {% endfor %}">{{ st.template }}</code></p>
+  {% if st.parameters %}<p><small>{% translate "Parameters" %}</small></p><ul class="trace-params">{% for name, value in st.parameters %}<li><code class="formula" data-parameter-list>{{ name }} = {{ value }}</code></li>{% endfor %}</ul>{% endif %}
   <p><small>{% translate "With the parameters substituted" %}</small><br><code class="formula">{{ st.formula }}</code></p>
 </details>
 {% endfor %}
