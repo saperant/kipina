@@ -69,11 +69,34 @@ def as_set(expression):
 
 
 MAX_SUBSTITUTION_ROUNDS = 50
+# Parameters that refer to each other twice (p0 = p1+p1, p1 = p2+p2, …) double
+# the formula at every step: without a limit, a few dozen of them fill the
+# server's memory. Real formulas stay far below this.
+MAX_FORMULA_LENGTH = 20_000
+
+
+class _TooLong(Exception):
+    pass
+
+
+def _sub(name, value, text):
+    text = re.sub(name + r"(?!\w+)", value, text)
+    if len(text) > MAX_FORMULA_LENGTH:
+        raise _TooLong
+    return text
 
 
 def substitute_parameters(formula, parameters):
-    """Substitute parameters, ``muk`` and ``suor`` until nothing changes (legacy)."""
-    params = dict(parameters)
+    """Substitute parameters, ``muk`` and ``suor`` until nothing changes (legacy).
+
+    A formula that grows too long gives a syntax error (an error cell)."""
+    try:
+        return _substitute(formula, dict(parameters))
+    except _TooLong:
+        return "parametrit_tuottavat_liian_pitkan_kaavan("
+
+
+def _substitute(formula, params):
     changed = True
     rounds = 0
     while changed:
@@ -84,13 +107,13 @@ def substitute_parameters(formula, parameters):
 
         old = formula
         for name, value in params.items():
-            formula = re.sub(name + r"(?!\w+)", value, formula)
-        formula = re.sub("muk" + r"(?!\w+)", "..mukana", formula)
+            formula = _sub(name, value, formula)
+        formula = _sub("muk", "..mukana", formula)
         if "vartion_kaava" in params:
             performance = params["vartion_kaava"]
             for name, value in params.items():
-                performance = re.sub(name + r"(?!\w+)", value, performance)
-            formula = re.sub("suor" + r"(?!\w+)", as_set(performance), formula)
+                performance = _sub(name, value, performance)
+            formula = _sub("suor", as_set(performance), formula)
         changed = formula != old
     return formula
 

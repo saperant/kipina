@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 11:54+0200\n"
+"POT-Creation-Date: 2026-11-02 13:21+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1285,6 +1285,18 @@ msgstr "Kutsu"
 msgid "Pending invitations"
 msgstr "Odottavat kutsut"
 
+msgid "Too many attempts"
+msgstr "Liian monta yritystä"
+
+msgid ""
+"There have been too many failed attempts. Wait 15 minutes and try again."
+msgstr "Epäonnistuneita yrityksiä on ollut liian monta. Odota 15 minuuttia ja yritä uudelleen."
+
+msgid ""
+"If you have forgotten your password, ask the competition's results office or "
+"the administrator for a new one."
+msgstr "Jos olet unohtanut salasanasi, pyydä uusi kisan tulospalvelusta tai ylläpitäjältä."
+
 msgid "Django site admin"
 msgstr "Kipinän ylläpito"
 
@@ -1478,7 +1490,9 @@ msgstr "Muuta järjestystä reittisuunnittelussa"
 msgid ""
 "This task is hidden: it is not in the results or result entry. Its results "
 "and its number in the order are kept."
-msgstr "Tämä tehtävä on piilotettu: se ei näy tuloksissa eikä tulosten syötössä. Sen tulokset ja järjestysnumero säilyvät."
+msgstr ""
+"Tämä tehtävä on piilotettu: se ei näy tuloksissa eikä tulosten syötössä. Sen "
+"tulokset ja järjestysnumero säilyvät."
 
 #, python-format
 msgid ""

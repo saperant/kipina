@@ -2,13 +2,18 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
+from .throttle import throttled
 
 app_name = "accounts"
 
 kw = views.urls_kwargs
 
 urlpatterns = [
-    path("login/", auth_views.LoginView.as_view(**kw["login"]), name="login"),
+    path(
+        "login/",
+        throttled("login", "username")(auth_views.LoginView.as_view(**kw["login"])),
+        name="login",
+    ),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("signup/", views.signup, name="signup"),
     path("invitation/<str:token>/", views.invitation, name="invitation"),

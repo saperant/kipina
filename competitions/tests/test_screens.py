@@ -5,7 +5,7 @@ from django.core.management import call_command
 from django.urls import reverse
 
 from competitions.importer import import_backup
-from competitions.models import AccessCode, InputValue, Role, SubTask
+from competitions.models import AccessCode, InputValue, Role, SubTask, Task
 from competitions.progress import competition_progress
 
 pytestmark = pytest.mark.django_db
@@ -253,3 +253,15 @@ def test_series_tasks_page_highlights_formulas(client, user, imported):
     subtask = SubTask.objects.filter(task__series=series, parameters__isnull=False).first()
     names = " ".join(p.name for p in subtask.parameters.all())
     assert f'data-parameters="{names} "' in content
+
+
+def test_only_web_links_are_shown_as_task_links(client, user, imported):
+    """A javascript: link (e.g. from an old database) is never a link."""
+    series = imported.series.first()
+    first, second = series.tasks.all()[:2]
+    Task.objects.filter(pk=first.pk).update(instructions_url="javascript:alert(1)")
+    Task.objects.filter(pk=second.pk).update(instructions_url="https://example.org/rasti.pdf")
+    client.force_login(user)
+    content = client.get(url("screen_series", imported, series_pk=series.pk)).content.decode()
+    assert "javascript:" not in content
+    assert 'href="https://example.org/rasti.pdf"' in content

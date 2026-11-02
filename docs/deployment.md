@@ -85,8 +85,18 @@ With `KIPINA_BEHIND_PROXY=true`, `KIPINA_HTTPS=true` and
 * SMTP configured, then *Maintenance → Send test email*.
 * `python manage.py check --deploy` shows no serious warnings.
 * Scheduled `manage.py cleanup` (daily) and database backups.
-* Rate limiting of `/accounts/login/` and `/code/` in the proxy is
-  recommended until Kipinä does it itself.
+* `KIPINA_CACHE_URL=db://` (or Redis), so that the limits on failed logins
+  are shared by all workers (see below).
+
+### Limits on password and code guessing (`accounts/throttle.py`)
+
+Failed attempts are counted per account name (10 in 15 minutes) and per
+client address (50 in 15 minutes) for the login page, the admin login and
+access codes (`/code/`). Over the limit, attempts are refused with HTTP 429
+for the rest of the 15 minutes, without checking the password. Behind the
+proxy, the client address is the last `X-Forwarded-For` entry (the one
+Caddy or nginx adds). The counts live in the cache: with the default
+`locmem://` every worker counts on its own.
 
 ## Maintenance commands
 

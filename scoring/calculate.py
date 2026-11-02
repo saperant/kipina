@@ -123,7 +123,10 @@ def calculate_series(competition, series):
         for formula in compiled:
             value = evaluation.evaluate(formula, str(patrol.number))
             if type(value) is Decimal:
-                value = value.quantize(TENTH, rounding=ROUND_HALF_UP)
+                try:
+                    value = value.quantize(TENTH, rounding=ROUND_HALF_UP)
+                except InvalidOperation:  # too large to round: a formula error
+                    value = None
             row.append(value)
         table.append(row)
 

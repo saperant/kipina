@@ -141,6 +141,20 @@ See [deployment.md](deployment.md).
 * Organisations (multi-tenancy) above competitions, if a hosted instance
   serves many scout groups or districts.
 
+## Security notes
+
+* Every competition view checks permissions through `competitions.access`
+  and looks objects up within the competition (no id guessing).
+* Uploaded XML is parsed with defusedxml; formulas are parsed, never
+  `eval`ed, and have size limits (scoring.md).
+* Task instruction links are shown only if they are http(s)
+  (`entry.web_link`): checked in the editor, on import (old Kipa didn't) and
+  when shown, so a `javascript:` link from a backup can never run.
+* Failed logins (site and admin) and access code attempts are limited per
+  account name and client address (`accounts/throttle.py`,
+  deployment.md).
+* Invitation tokens and access codes are stored only as hashes.
+
 ## Backups (`competitions/backup.py`)
 
 Competition backups use old Kipa's XML format (Django serializer, `tupa.*`

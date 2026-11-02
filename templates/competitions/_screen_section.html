@@ -15,7 +15,7 @@
       <th scope="col">{% translate "No." %}</th>
       <th scope="col" class="patrol">{% translate "Patrol" %}</th>
       <th scope="col">{% translate "Total" %}</th>
-      {% for task in tasks %}<th scope="col" title="{{ task.number }}. {{ task.name }}">{% if task.instructions_url %}<a href="{{ task.instructions_url }}">{{ task.label }}</a>{% else %}{{ task.label }}{% endif %}{% if task.max_points %}<small>/ {{ task.max_points }}</small>{% endif %}</th>{% endfor %}
+      {% for task in tasks %}<th scope="col" title="{{ task.number }}. {{ task.name }}">{% if task.instructions_url|web_link %}<a href="{{ task.instructions_url|web_link }}" rel="noopener noreferrer">{{ task.label }}</a>{% else %}{{ task.label }}{% endif %}{% if task.max_points %}<small>/ {{ task.max_points }}</small>{% endif %}</th>{% endfor %}
     </tr>
   </thead>
   <tbody>

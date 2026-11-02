@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db.models import Q
 from django.urls import reverse
 
 from competitions import checkpoints, trials
@@ -177,3 +178,34 @@ def test_checkpoints_and_hidden_tasks_are_in_the_backup(user, kisa_a):
     report = replace_from_backup(kisa_a, data)
     assert report.competition == kisa_a
     assert _plan(kisa_a) == before
+
+
+def test_import_drops_links_that_are_not_web_links(user, kisa_a):
+    """Old Kipa didn't check rastikasky in its backups: a javascript: link
+    would run in the visitor's browser when shown as a column heading."""
+    tasks = list(Task.objects.filter(series__competition=kisa_a).order_by("pk")[:3])
+    Task.objects.filter(pk=tasks[0].pk).update(instructions_url="javascript:alert(document.cookie)")
+    Task.objects.filter(pk=tasks[1].pk).update(instructions_url=" JavaScript:alert(1)")
+    Task.objects.filter(pk=tasks[2].pk).update(instructions_url="HTTPS://example.org/a")
+    checkpoints.from_existing_tasks(kisa_a)
+    template = Task.all_objects.filter(series=None, name=tasks[0].name).first()
+    Task.all_objects.filter(pk=template.pk).update(instructions_url="data:text/html,x")
+    copy = import_backup(exported(kisa_a), name="Copy", slug="copy", owner=user).competition
+    links = set(
+        Task.all_objects.filter(
+            Q(series__competition=copy) | Q(checkpoint__competition=copy)
+        ).values_list("instructions_url", flat=True)
+    )
+    assert links <= {"", "HTTPS://example.org/a"}
+    assert "HTTPS://example.org/a" in links
+
+
+def test_task_form_refuses_script_links(client, user, kisa_a):
+    task = Task.objects.filter(series__competition=kisa_a).first()
+    client.force_login(user)
+    url = reverse("competitions:task_edit", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
+    from .test_tasks import form_data
+
+    data = form_data(client.get(url)) | {"instructions_url": "JAVASCRIPT:alert(1)"}
+    response = client.post(url, data | {"action": "save"})
+    assert "instructions_url" in response.context["form"].errors

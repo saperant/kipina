@@ -53,6 +53,12 @@ path or a function), but replaces the dangerous and slow parts:
 
 * `eval` → a parser for the small expression grammar that the rewrites can
   produce. Anything else is a syntax error (`None`), never executed.
+* limits that legacy didn't have: a formula that grows past
+  `MAX_FORMULA_LENGTH` (20 000 characters) during parameter substitution
+  (parameters referring to each other twice double it at every step),
+  brackets nested too deeply for the parser, and results too large to round
+  are formula errors (`None`), not a crash or a full memory
+  (`scoring/tests/test_limits.py`).
 * per-patrol string building → one compiled formula per task with a patrol
   placeholder.
 * recomputing aggregates for every patrol → memoised per series.

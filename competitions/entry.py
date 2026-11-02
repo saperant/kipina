@@ -52,6 +52,19 @@ def parse(kind, text):
     return format(value.normalize() if value == value.to_integral() else value, "f")
 
 
+_WEB_LINK = re.compile(r"^https?://", re.IGNORECASE)
+
+
+def web_link(url):
+    """``url`` if it is an http(s) link, else "".
+
+    Links shown to visitors must never be ``javascript:`` or ``data:`` URLs:
+    the task editor allows only http(s), and imported backups are checked
+    with this, as is every link when it is shown."""
+    url = (url or "").strip()
+    return url if _WEB_LINK.match(url) else ""
+
+
 def decoded(stored):
     """A stored value for comparison: Decimal for numbers, else the text."""
     if stored is None or stored == "":

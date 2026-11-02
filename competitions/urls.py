@@ -1,5 +1,7 @@
 from django.urls import path
 
+from accounts.throttle import throttled
+
 from . import (
     backup_views,
     checkpoint_views,
@@ -21,9 +23,9 @@ urlpatterns = [
     path("new/", views.competition_create, name="create"),
     path("import/", series_views.import_view, name="import"),
     path("jump/", views.jump, name="jump"),
-    path("code/", views.redeem_code, name="redeem_code"),
+    path("code/", throttled("code")(views.redeem_code), name="redeem_code"),
     path("code/forget/", views.forget_codes, name="forget_codes"),
-    path("code/<str:code>/", views.redeem_code, name="redeem_code_link"),
+    path("code/<str:code>/", throttled("code")(views.redeem_code), name="redeem_code_link"),
     path("c/<slug:slug>/", views.competition_detail, name="detail"),
     path("c/<slug:slug>/settings/", views.competition_settings, name="settings"),
     path("c/<slug:slug>/delete/", views.competition_delete, name="delete"),

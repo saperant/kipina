@@ -10,6 +10,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
+from accounts.throttle import throttled
+
 from . import backup
 from .cleanup import cleanup
 from .status import system_status
@@ -19,6 +21,11 @@ class KipinaAdminSite(admin.AdminSite):
     site_header = gettext_lazy("Kipinä administration")
     site_title = gettext_lazy("Kipinä administration")
     index_title = gettext_lazy("Administration")
+
+    def login(self, request, extra_context=None):
+        # the same limits as the site's own login (shared counts)
+        view = throttled("login", "username")(super().login)
+        return view(request, extra_context)
 
     def get_urls(self):
         def superuser_view(view):

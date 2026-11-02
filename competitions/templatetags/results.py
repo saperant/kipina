@@ -17,6 +17,14 @@ MARKERS = {
 
 
 @register.filter
+def web_link(url):
+    """Only http(s) links (see entry.web_link); anything else becomes ""."""
+    from competitions.entry import web_link as check
+
+    return check(url)
+
+
+@register.filter
 def cell(value):
     """Show a result cell: localised number, marker with explanation, or error."""
     if isinstance(value, Decimal):

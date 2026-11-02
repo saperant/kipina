@@ -107,7 +107,7 @@ class TaskForm(forms.ModelForm):
 
     def clean_instructions_url(self):
         url = self.cleaned_data["instructions_url"].strip()
-        if url and not url.startswith(("http://", "https://")):
+        if url and not entry.web_link(url):
             raise forms.ValidationError(_("The link must start with http:// or https://."))
         return url
 

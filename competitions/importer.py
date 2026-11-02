@@ -20,7 +20,7 @@ from django.utils.translation import gettext as _
 
 from scoring import golden, legacy_xml
 
-from . import checkpoints
+from . import checkpoints, entry
 from .cache import bump_data_version
 from .models import (
     AccessCode,
@@ -249,7 +249,7 @@ def _load(model, competition, warnings):
                 formula=t.formula or "",
                 max_points=t.max_points or "",
                 verified=t.verified,
-                instructions_url=t.instructions_url or "",
+                instructions_url=entry.web_link(t.instructions_url)[:500],
                 legacy_id=t.id,
             )
             for t, s in tasks
@@ -401,7 +401,7 @@ def _load_checkpoints(model, competition, ids):
             short_name=str(definition.get("short_name", ""))[:50],
             formula=str(definition.get("formula", "ss"))[:255],
             max_points=str(definition.get("max_points", ""))[:32],
-            instructions_url=str(definition.get("instructions_url", ""))[:500],
+            instructions_url=entry.web_link(str(definition.get("instructions_url", "")))[:500],
         )
         parts = []
         for st in definition.get("subtasks", []):

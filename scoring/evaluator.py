@@ -96,10 +96,12 @@ def compile_formula(expression: str) -> Compiled:
     """
     try:
         tree = _mark_patrol(parser.parse(parser.legacy_rewrite(expression)))
+        compiled = Compiled(expression, tree)
+        _dependency(tree, compiled.patrol_dependent)
     except parser.FormulaSyntaxError as exc:
         return Compiled(expression, None, str(exc))
-    compiled = Compiled(expression, tree)
-    _dependency(tree, compiled.patrol_dependent)
+    except RecursionError:  # brackets nested hundreds deep
+        return Compiled(expression, None, "nested too deeply")
     return compiled
 
 
