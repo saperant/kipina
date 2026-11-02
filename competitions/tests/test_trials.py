@@ -199,3 +199,25 @@ def test_unsafe_next_is_ignored(client, user, kisa_a):
         url("trial_add", kisa_a, series_pk=series.pk), {"next": "https://evil.example/"}
     )
     assert response.url == url("series_trials", kisa_a, series_pk=series.pk)
+
+
+def test_calculation_steps_page(client, user, kisa_a, median_task, make_user):
+    target = url("task_trace", kisa_a, task_pk=median_task.pk)
+    client.force_login(user)
+    response = client.get(target)
+    assert response.status_code == 200
+    first = median_task.series.patrols.first()
+    assert response.context["selected"] == f"p-{first.pk}"
+    assert response.context["trace"].steps
+    patrol = trials.add_patrol(median_task.series, "Yliaika")
+    save(client, kisa_a, median_task, patrol, "0:10:00")
+    response = client.get(target + f"?patrol=t-{patrol.pk}")
+    assert response.context["patrol"].name == "Yliaika"
+    assert (
+        response.context["trace"].cell
+        == trials.calculate(median_task.series)[(patrol.pk, median_task.pk)]
+    )
+    judge = make_user("judge")
+    kisa_a.memberships.create(user=judge, role=Role.JUDGE)
+    client.force_login(judge)
+    assert client.get(target).status_code == 403

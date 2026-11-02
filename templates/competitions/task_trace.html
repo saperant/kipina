@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load i18n guide results %}
+{% block title %}{% translate "Calculation steps" %} – {{ task }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "tasks" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{% translate "Calculation steps" %}</h1>
+  <p><a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{{ task }}</a> · {{ series.name }}</p>
+</hgroup>
+<form method="get" class="inline trace-form">
+  <label for="trace-patrol">{% translate "Patrol" %}</label>
+  <select id="trace-patrol" name="patrol" onchange="this.form.submit()">
+    {% for label, items in options %}{% if items %}<optgroup label="{{ label }}">{% for value, text in items %}<option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ text }}</option>{% endfor %}</optgroup>{% endif %}{% endfor %}
+  </select>
+  <noscript><button type="submit">{% translate "Show" %}</button></noscript>
+</form>
+{% if not trace %}
+  <p class="muted">{% translate "The series has no patrols or test patrols yet." %}</p>
+{% else %}
+<p class="trace-result">{% translate "Result" %}: <strong>{{ trace.cell|cell }}</strong>
+  {% if trace.value != trace.cell %}<small class="muted">({% translate "formula gives" %} {{ trace.value|cell }}{% translate "; the result is then rounded and markers and jury decisions applied" %})</small>{% endif %}</p>
+
+<h2>{% translate "Formulas" %}</h2>
+<p>{% translate "Task formula" %}: <code>{{ trace.task_formula }}</code></p>
+{% for st in trace.subtasks %}
+<details class="trace-subtask"{% if forloop.first %} open{% endif %}>
+  <summary>{% blocktranslate with name=st.name %}Sub-task {{ name }}{% endblocktranslate %} <small class="muted">({{ st.kind }})</small></summary>
+  <p><small>{% translate "Template" %}</small><br><code class="formula">{{ st.template }}</code></p>
+  {% if st.parameters %}<p><small>{% translate "Parameters" %}</small></p><ul class="trace-params">{% for name, value in st.parameters %}<li><code>{{ name }} = {{ value }}</code></li>{% endfor %}</ul>{% endif %}
+  <p><small>{% translate "With the parameters substituted" %}</small><br><code class="formula">{{ st.formula }}</code></p>
+</details>
+{% endfor %}
+<details><summary>{% translate "Complete formula" %}</summary><pre class="formula">{{ trace.formula }}</pre></details>
+{% if trace.syntax_error %}<p class="message message-error">{% translate "The formula has an error" %}: {{ trace.syntax_error }}</p>{% endif %}
+
+<h2>{% translate "Function calls" %}</h2>
+<p class="muted"><small>{% translate "In the order they were calculated; indented calls are the arguments of the call above them. Lists show values per patrol number." %}</small></p>
+{% if trace.steps %}
+<ol class="trace-steps">
+{% for step in trace.steps %}
+  <li style="--depth: {{ step.depth }}"{% if step.error %} class="trace-error"{% endif %}>
+    <code><strong>{{ step.function }}</strong>({{ step.args|join:", " }})</code>
+    → {% if step.error %}<strong>{{ step.error }}</strong>{% else %}<strong><code>{{ step.result }}</code></strong>{% endif %}
+  </li>
+{% endfor %}
+</ol>
+{% else %}
+<p class="muted">{% translate "No function calls." %}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

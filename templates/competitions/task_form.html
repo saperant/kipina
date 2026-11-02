@@ -89,7 +89,8 @@
     <button type="submit" name="action" value="save">{% translate "Save" %}</button>
     <button type="submit" name="action" value="save-new" class="secondary">{% translate "Save and add another" %}</button>
     <button type="submit" name="action" value="preview" class="secondary outline">{% translate "Preview points" %}</button>
-    {% if task %}<a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}
+    {% if task %}<a href="{% url 'competitions:task_trace' slug=competition.slug task_pk=task.pk %}">{% translate "Calculation steps" %}</a>
+    <a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}
   </div>
 </form>
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:53+0200\n"
+"POT-Creation-Date: 2026-11-02 07:56+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -772,6 +772,12 @@ msgstr "virhe kaavassa"
 msgid "More than the task's max points; not counted in the total."
 msgstr "Ylittää tehtävän maksimipisteet; ei lasketa yhteispisteisiin."
 
+msgid "Patrols"
+msgstr "Vartiot"
+
+msgid "Test patrols"
+msgstr "Testivartiot"
+
 msgid "Enter a number, or S, H, E or K."
 msgstr "Anna luku tai S, H, E tai K."
 
@@ -1184,14 +1190,8 @@ msgstr ""
 msgid "Series"
 msgstr "Sarjat"
 
-msgid "Patrols"
-msgstr "Vartiot"
-
 msgid "Tasks"
 msgstr "Tehtävät"
-
-msgid "Test patrols"
-msgstr "Testivartiot"
 
 msgid "Jury"
 msgstr "Tuomarineuvosto"
@@ -1649,6 +1649,9 @@ msgstr[1] "Poista %(n)s poistettujen syötteiden arvoa"
 msgid "Preview points"
 msgstr "Esikatsele pisteet"
 
+msgid "Calculation steps"
+msgstr "Laskennan vaiheet"
+
 msgid "Preview"
 msgstr "Esikatselu"
 
@@ -1667,6 +1670,44 @@ msgstr "Näillä asetuksilla"
 
 msgid "Complete formula"
 msgstr "Koko kaava"
+
+msgid "Show"
+msgstr "Näytä"
+
+msgid "The series has no patrols or test patrols yet."
+msgstr "Sarjassa ei ole vielä vartioita eikä testivartioita."
+
+msgid "Result"
+msgstr "Tulos"
+
+msgid "formula gives"
+msgstr "kaava antaa"
+
+msgid "; the result is then rounded and markers and jury decisions applied"
+msgstr "; tulos pyöristetään ja merkinnät sekä tuomarineuvoston päätökset otetaan huomioon"
+
+msgid "Formulas"
+msgstr "Kaavat"
+
+msgid "Template"
+msgstr "Pohja"
+
+msgid "With the parameters substituted"
+msgstr "Parametrit sijoitettuina"
+
+msgid "The formula has an error"
+msgstr "Kaavassa on virhe"
+
+msgid "Function calls"
+msgstr "Funktiokutsut"
+
+msgid ""
+"In the order they were calculated; indented calls are the arguments of the "
+"call above them. Lists show values per patrol number."
+msgstr "Laskentajärjestyksessä; sisennetyt kutsut ovat yllä olevan kutsun argumentteja. Listat näyttävät arvot vartionumeroittain."
+
+msgid "No function calls."
+msgstr "Ei funktiokutsuja."
 
 msgid "Help topics"
 msgstr "Ohjeen aiheet"

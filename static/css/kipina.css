@@ -365,3 +365,11 @@ table.trial-matrix td.pass { background: #dcefd9; }
 .entry-grid td.num { text-align: right; padding: 0 0.6rem; }
 .entry-grid td.cell-dropped > input { color: var(--pico-muted-color); font-style: italic; background: var(--pico-card-sectioning-background-color); }
 .jury-grid td > input { min-width: 4.5rem; } .jury-grid td.jury-set > input { background: #fff3c4; color: #5c4400; font-weight: 700; }
+
+/* Calculation trace */
+.trace-form select { width: auto; margin: 0; }
+.trace-result { font-size: 1.15rem; }
+ol.trace-steps { list-style: none; padding: 0; font-size: 0.85rem; }
+ol.trace-steps li { margin: 0.15rem 0 0.15rem calc(var(--depth, 0) * 1.25rem); padding: 0.2rem 0.5rem; border-left: 3px solid var(--pico-muted-border-color); word-break: break-word; }
+ol.trace-steps li.trace-error { border-left-color: #c2412d; background: #f8d9d4; color: #7a1f12; }
+ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }

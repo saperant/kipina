@@ -7,6 +7,7 @@ from . import (
     series_views,
     setup_views,
     task_views,
+    trace_views,
     trial_views,
     views,
 )
@@ -74,6 +75,7 @@ urlpatterns = [
         name="task_copy",
     ),
     path("c/<slug:slug>/tasks/<int:task_pk>/edit/", task_views.task_edit, name="task_edit"),
+    path("c/<slug:slug>/tasks/<int:task_pk>/steps/", trace_views.task_trace, name="task_trace"),
     path("c/<slug:slug>/tasks/<int:task_pk>/delete/", task_views.task_delete, name="task_delete"),
     path(
         "c/<slug:slug>/series/<int:series_pk>/trials/",

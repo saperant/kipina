@@ -104,6 +104,15 @@ points, estimation) and generates the standard template and parameters.
   formulas; uniqueness in the series is checked when a name changes.
 * Tasks can be copied between series (definitions only, not marked checked).
 
+## Calculation trace (`scoring/trace.py`)
+
+`TracingEvaluation` evaluates a task's compiled formula for one patrol without
+memoisation and records every function call (except number literals) with
+its arguments, result or error, and nesting depth. The final cell is taken
+from the normal series calculation, so the trace always agrees with the
+results. The page is `/c/<slug>/tasks/<id>/steps/?patrol=p-<id>|t-<id>`
+(real or test patrol).
+
 ## Test patrols (`competitions/trials.py`)
 
 `TrialPatrol` / `TrialValue` / `TrialExpectation` are made-up patrols per
@@ -120,7 +129,6 @@ points can depend on the others (medians).
 
 * A "new rules" profile that fixes the quirks in legacy/kipa-spec/07
   (C1–C16), with a report of differences against the legacy profile.
-* A structured calculation trace for the task editor.
 
 ## Regenerating golden results
 
