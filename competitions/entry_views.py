@@ -20,7 +20,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import entry
+from . import audit, entry
 from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
@@ -180,6 +180,7 @@ def _apply(request, access, patrol, definition, mode, typed, original):
         row = None
     elif row.value is not None or row.verification is not None:
         row.save()
+    audit.record_input(request, access, patrol, definition, mode, current, new)
     return _cell(patrol, definition, row, mode), "saved"
 
 
@@ -277,6 +278,7 @@ def toggle_verified(request, competition, access, task_pk):
     task = _task(competition, task_pk)
     task.verified = not task.verified
     task.save(update_fields=["verified"])
+    audit.record_checked(request, access, task)
     if task.verified:
         messages.success(request, _("Task marked as checked; its results are now shown."))
     else:

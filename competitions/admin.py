@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AccessCode, Competition, Membership
+from .models import AccessCode, AuditEntry, Competition, Membership
 
 
 class MembershipInline(admin.TabularInline):
@@ -26,3 +26,29 @@ class AccessCodeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         # Codes are created in the app so that the plain code can be shown once.
         return False
+
+
+@admin.register(AuditEntry)
+class AuditEntryAdmin(admin.ModelAdmin):
+    """The audit trail of score changes: read-only."""
+
+    list_display = ["at", "competition", "kind", "who", "target", "old", "new"]
+    list_filter = ["kind", "competition"]
+    search_fields = ["who", "target", "old", "new"]
+    date_hierarchy = "at"
+    list_select_related = ["competition"]
+    fields = ["at", "competition", "kind", "who", "user", "access_code", "target", "old", "new"]
+    readonly_fields = fields
+    show_full_result_count = False
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        # Entries go only together with their competition.
+        return request.resolver_match is not None and request.resolver_match.url_name.startswith(
+            "competitions_competition_"
+        )

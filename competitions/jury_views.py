@@ -5,12 +5,13 @@ the markers H/E/S/K. Numbers may be typed with a comma; they are stored with
 a dot so that they count in the total.
 """
 
+from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 
-from . import entry
+from . import audit, entry
 from .access import Perm
 from .decorators import competition_view
 from .models import JuryOverride, Patrol, Task
@@ -64,10 +65,17 @@ def save_jury(request, competition, access, patrol_pk, task_pk):
     patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
     task = get_object_or_404(Task, pk=task_pk, series=patrol.series)
     value = normalise(request.POST.get("points", ""))
-    if value:
-        JuryOverride.objects.update_or_create(patrol=patrol, task=task, defaults={"points": value})
-    else:
-        JuryOverride.objects.filter(patrol=patrol, task=task).delete()  # signalled: bumps version
+    with transaction.atomic():
+        existing = JuryOverride.objects.filter(patrol=patrol, task=task)
+        old = existing.values_list("points", flat=True).first()
+        if value:
+            JuryOverride.objects.update_or_create(
+                patrol=patrol, task=task, defaults={"points": value}
+            )
+        else:
+            existing.delete()  # signalled: bumps version
+        if (old or "") != value:
+            audit.record_jury(request, access, patrol, task, old, value or None)
     competition.refresh_from_db(fields=["data_version"])  # the save bumped it
     patrol.series.competition = competition
     result = next((r for r in series_results(patrol.series).rows if r.patrol.id == patrol.pk), None)

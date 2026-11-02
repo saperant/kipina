@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 09:19+0200\n"
+"POT-Creation-Date: 2026-11-02 10:05+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,7 +35,7 @@ msgstr "Saa luoda kisoja"
 msgid "email address"
 msgstr "sähköpostiosoite"
 
-#: accounts/models.py:26
+#: accounts/models.py:26 competitions/models.py:476
 msgid "user"
 msgstr "käyttäjä"
 
@@ -47,7 +47,7 @@ msgstr "käyttäjät"
 msgid "invited by"
 msgstr "kutsuja"
 
-#: accounts/models.py:82 competitions/models.py:61
+#: accounts/models.py:82 competitions/models.py:61 competitions/models.py:466
 msgid "competition"
 msgstr "kisa"
 
@@ -110,7 +110,7 @@ msgstr "Kutsu peruttu."
 msgid "Competitions"
 msgstr "Kisat"
 
-#: competitions/backup_views.py:45
+#: competitions/backup_views.py:48
 #, python-format
 msgid ""
 "Replaced with %(series)s series, %(patrols)s patrols, %(tasks)s tasks and "
@@ -135,12 +135,12 @@ msgstr "Kirjoita numero, tai h (hylätty), e (ei tehnyt) tai kesk."
 msgid "The patrol dropped out before this task."
 msgstr "Vartio on keskeyttänyt ennen tätä tehtävää."
 
-#: competitions/entry_views.py:215
+#: competitions/entry_views.py:216
 #, python-format
 msgid "Saved: patrol %(patrol)s."
 msgstr "Tallennettu: vartio %(patrol)s."
 
-#: competitions/entry_views.py:219
+#: competitions/entry_views.py:220
 #, python-format
 msgid ""
 "Patrol %(patrol)s: someone else changed this value meanwhile. The current "
@@ -149,20 +149,20 @@ msgstr ""
 "Vartio %(patrol)s: joku muu muutti arvoa sillä välin. Solussa näkyy nykyinen "
 "arvo; syötä omasi uudelleen tarvittaessa."
 
-#: competitions/entry_views.py:264
+#: competitions/entry_views.py:265
 msgid "changed by someone else"
 msgstr "joku muu muutti arvoa"
 
-#: competitions/entry_views.py:267
+#: competitions/entry_views.py:268
 #, python-format
 msgid "Saved %(count)s values."
 msgstr "Tallennettiin %(count)s arvoa."
 
-#: competitions/entry_views.py:281
+#: competitions/entry_views.py:283
 msgid "Task marked as checked; its results are now shown."
 msgstr "Tehtävä merkitty tarkistetuksi; sen tulokset näkyvät nyt."
 
-#: competitions/entry_views.py:283
+#: competitions/entry_views.py:285
 msgid "Task marked as not checked; its results show S."
 msgstr "Tehtävä merkitty tarkistamattomaksi; sen tulokset näkyvät S:nä."
 
@@ -483,7 +483,7 @@ msgstr ""
 "Rajaa tulosten syöttö näihin tehtäviin. Jos mitään ei valita, kaikki "
 "tehtävät."
 
-#: competitions/models.py:160
+#: competitions/models.py:160 competitions/models.py:484
 msgid "access code"
 msgstr "pääsykoodi"
 
@@ -541,7 +541,7 @@ msgid "Number of the first task done outside the competition (1 = all)."
 msgstr ""
 "Ensimmäisen kilpailun ulkopuolella tehdyn tehtävän numero (1 = kaikki)."
 
-#: competitions/models.py:241
+#: competitions/models.py:241 competitions/models.py:493
 msgid "patrol"
 msgstr "vartio"
 
@@ -576,7 +576,7 @@ msgstr "Tulokset näytetään vain tarkistetuista tehtävistä."
 msgid "instructions link"
 msgstr "rastikäskyn linkki"
 
-#: competitions/models.py:270
+#: competitions/models.py:270 competitions/models.py:501
 msgid "task"
 msgstr "tehtävä"
 
@@ -605,7 +605,7 @@ msgstr "parametri"
 msgid "parameters"
 msgstr "parametrit"
 
-#: competitions/models.py:319
+#: competitions/models.py:319 competitions/models.py:468
 msgid "time"
 msgstr "aika"
 
@@ -621,7 +621,7 @@ msgstr "syöte"
 msgid "inputs"
 msgstr "syötteet"
 
-#: competitions/models.py:348
+#: competitions/models.py:348 competitions/models.py:457
 msgid "second entry"
 msgstr "tarkistussyöte"
 
@@ -637,7 +637,7 @@ msgstr "syötetyt arvot"
 msgid "points"
 msgstr "pisteet"
 
-#: competitions/models.py:379
+#: competitions/models.py:379 competitions/models.py:458
 msgid "jury decision"
 msgstr "tuomarineuvoston päätös"
 
@@ -656,6 +656,46 @@ msgstr "testivartiot"
 #: competitions/models.py:436 templates/competitions/_trial_expected.html:2
 msgid "expected points"
 msgstr "odotetut pisteet"
+
+#: competitions/models.py:456
+msgid "first entry"
+msgstr "ensimmäinen syöttö"
+
+#: competitions/models.py:459
+msgid "task checked"
+msgstr "tehtävä tarkistettu"
+
+#: competitions/models.py:460
+msgid "replaced from backup"
+msgstr "korvattu varmuuskopiosta"
+
+#: competitions/models.py:469
+msgid "kind"
+msgstr "laji"
+
+#: competitions/models.py:486
+msgid "by"
+msgstr "tekijä"
+
+#: competitions/models.py:503
+msgid "what"
+msgstr "kohde"
+
+#: competitions/models.py:504
+msgid "old value"
+msgstr "vanha arvo"
+
+#: competitions/models.py:505
+msgid "new value"
+msgstr "uusi arvo"
+
+#: competitions/models.py:509
+msgid "audit entry"
+msgstr "muutosmerkintä"
+
+#: competitions/models.py:510
+msgid "audit trail"
+msgstr "muutosloki"
 
 #: competitions/series_views.py:57 competitions/templatetags/results.py:28
 msgid "error"
@@ -678,8 +718,8 @@ msgstr "Nro"
 #: templates/competitions/series_jury.html:13
 #: templates/competitions/series_results.html:21
 #: templates/competitions/task_entry.html:36
-#: templates/competitions/task_form.html:103
-#: templates/competitions/task_trace.html:11
+#: templates/competitions/task_form.html:104
+#: templates/competitions/task_trace.html:12
 msgid "Patrol"
 msgstr "Vartio"
 
@@ -868,7 +908,7 @@ msgstr "Kirjoita kaavapohja."
 msgid "Write the performance formula."
 msgstr "Kirjoita suorituskaava."
 
-#: competitions/task_editor.py:362 competitions/task_views.py:113
+#: competitions/task_editor.py:362 competitions/task_views.py:118
 #: templates/competitions/_trials.html:11
 #: templates/competitions/patrol_detail.html:26
 #: templates/competitions/task_entry.html:38
@@ -887,7 +927,7 @@ msgstr "Mediaanin kerroin"
 msgid "Zero points performance"
 msgstr "Nollapisteiden suoritus"
 
-#: competitions/task_editor.py:381 competitions/task_views.py:132
+#: competitions/task_editor.py:381 competitions/task_views.py:137
 msgid "Correct answer"
 msgstr "Oikea vastaus"
 
@@ -914,111 +954,111 @@ msgstr ""
 msgid "A link to the task instructions (optional)."
 msgstr "Linkki rastikäskyyn (vapaaehtoinen)."
 
-#: competitions/task_views.py:55
+#: competitions/task_views.py:60
 msgid "Use letters, numbers, spaces and _."
 msgstr "Käytä kirjaimia, numeroita, välilyöntejä ja _."
 
-#: competitions/task_views.py:61
+#: competitions/task_views.py:66
 msgid "The series already has a task with this name."
 msgstr "Sarjassa on jo tämänniminen tehtävä."
 
-#: competitions/task_views.py:73
+#: competitions/task_views.py:78
 msgid "Enter a number."
 msgstr "Anna luku."
 
-#: competitions/task_views.py:79
+#: competitions/task_views.py:84
 msgid "The formula contains characters that are not allowed."
 msgstr "Kaavassa on merkkejä, joita ei sallita."
 
-#: competitions/task_views.py:85
+#: competitions/task_views.py:90
 msgid "The link must start with http:// or https://."
 msgstr "Linkin pitää alkaa http:// tai https://."
 
-#: competitions/task_views.py:91 competitions/task_views.py:162
-#: competitions/task_views.py:164 templates/competitions/task_form.html:46
+#: competitions/task_views.py:96 competitions/task_views.py:167
+#: competitions/task_views.py:169 templates/competitions/task_form.html:47
 msgid "Type"
 msgstr "Tyyppi"
 
-#: competitions/task_views.py:93 templates/competitions/series_tasks.html:20
+#: competitions/task_views.py:98 templates/competitions/series_tasks.html:21
 msgid "Formula"
 msgstr "Kaava"
 
-#: competitions/task_views.py:98 templates/competitions/series_tasks.html:27
-#: templates/competitions/task_trace.html:29
+#: competitions/task_views.py:103 templates/competitions/series_tasks.html:28
+#: templates/competitions/task_trace.html:30
 msgid "Parameters"
 msgstr "Parametrit"
 
-#: competitions/task_views.py:100
+#: competitions/task_views.py:105
 msgid "One per line: name = value"
 msgstr "Yksi riviä kohti: nimi = arvo"
 
-#: competitions/task_views.py:104
+#: competitions/task_views.py:109
 msgid "Full points for"
 msgstr "Täydet pisteet saa"
 
-#: competitions/task_views.py:106
+#: competitions/task_views.py:111
 msgid "the largest result"
 msgstr "suurin tulos"
 
-#: competitions/task_views.py:107
+#: competitions/task_views.py:112
 msgid "the smallest result"
 msgstr "pienin tulos"
 
-#: competitions/task_views.py:108 competitions/task_views.py:118
+#: competitions/task_views.py:113 competitions/task_views.py:123
 msgid "a fixed result"
 msgstr "kiinteä tulos"
 
-#: competitions/task_views.py:112
+#: competitions/task_views.py:117
 msgid "Fixed full points result"
 msgstr "Täysien pisteiden kiinteä tulos"
 
-#: competitions/task_views.py:115
+#: competitions/task_views.py:120
 msgid "Zero points for"
 msgstr "Nolla pistettä saa"
 
-#: competitions/task_views.py:117
+#: competitions/task_views.py:122
 msgid "factor × median of the patrols' results"
 msgstr "kerroin × vartioiden tulosten mediaani"
 
-#: competitions/task_views.py:123
+#: competitions/task_views.py:128
 msgid "Factor"
 msgstr "Kerroin"
 
-#: competitions/task_views.py:125
+#: competitions/task_views.py:130
 msgid "Usually 1.5 when the smallest is best, 0.5 when the largest."
 msgstr "Yleensä 1,5 kun pienin on paras, 0,5 kun suurin."
 
-#: competitions/task_views.py:127
+#: competitions/task_views.py:132
 msgid "Fixed zero points result"
 msgstr "Nollapisteiden kiinteä tulos"
 
-#: competitions/task_views.py:129
+#: competitions/task_views.py:134
 msgid "Estimation: the closer to the correct answer, the better"
 msgstr "Arviointi: mitä lähempänä oikeaa vastausta, sitä parempi"
 
-#: competitions/task_views.py:133
+#: competitions/task_views.py:138
 msgid "Remove this sub-task"
 msgstr "Poista tämä osatehtävä"
 
-#: competitions/task_views.py:156 competitions/task_views.py:159
-#: templates/competitions/task_form.html:46
+#: competitions/task_views.py:161 competitions/task_views.py:164
+#: templates/competitions/task_form.html:47
 msgid "Description"
 msgstr "Kuvaus"
 
-#: competitions/task_views.py:336
+#: competitions/task_views.py:341
 msgid "Check the fields of this sub-task."
 msgstr "Tarkista tämän osatehtävän kentät."
 
-#: competitions/task_views.py:366
+#: competitions/task_views.py:371
 msgid "A task needs at least one sub-task."
 msgstr "Tehtävässä pitää olla vähintään yksi osatehtävä."
 
-#: competitions/task_views.py:381
+#: competitions/task_views.py:386
 #, python-format
 msgid "The formula has an error: %(error)s"
 msgstr "Kaavassa on virhe: %(error)s"
 
-#: competitions/task_views.py:399
+#: competitions/task_views.py:404
 #, python-format
 msgid ""
 "Saving would delete %(count)s entered values of removed inputs. Tick the "
@@ -1027,32 +1067,32 @@ msgstr ""
 "Tallentaminen poistaisi %(count)s poistettujen syötteiden arvoa. Rastita "
 "vahvistus, jos haluat silti tallentaa."
 
-#: competitions/task_views.py:421
+#: competitions/task_views.py:426
 #, python-format
 msgid "Task %(name)s saved."
 msgstr "Tehtävä %(name)s tallennettu."
 
-#: competitions/task_views.py:494
+#: competitions/task_views.py:499
 #, python-format
 msgid "Task %(name)s deleted."
 msgstr "Tehtävä %(name)s poistettu."
 
-#: competitions/task_views.py:503
+#: competitions/task_views.py:508
 #, python-format
 msgid "Delete task %(name)s?"
 msgstr "Poistetaanko tehtävä %(name)s?"
 
-#: competitions/task_views.py:504
+#: competitions/task_views.py:509
 #, python-format
 msgid "This also deletes %(count)s entered values."
 msgstr "Samalla poistetaan %(count)s syötettyä arvoa."
 
-#: competitions/task_views.py:574
+#: competitions/task_views.py:579
 #, python-format
 msgid "Copied %(count)s tasks."
 msgstr "Kopioitiin %(count)s tehtävää."
 
-#: competitions/task_views.py:578
+#: competitions/task_views.py:583
 #, python-format
 msgid "Not copied, the series already has a task with the same name: %(names)s"
 msgstr "Ei kopioitu, sarjassa on jo samanniminen tehtävä: %(names)s"
@@ -1091,7 +1131,7 @@ msgstr "Vartiot"
 #: competitions/trace_views.py:44 templates/competitions/_series_nav.html:11
 #: templates/competitions/_trials.html:2
 #: templates/competitions/series_trials.html:2
-#: templates/competitions/task_form.html:118
+#: templates/competitions/task_form.html:119
 msgid "Test patrols"
 msgstr "Testivartiot"
 
@@ -1507,7 +1547,7 @@ msgstr "Käyttäjätunnus"
 #: templates/accounts/profile.html:10 templates/competitions/form.html:10
 #: templates/competitions/setup_form.html:10
 #: templates/competitions/task_entry.html:56
-#: templates/competitions/task_form.html:89
+#: templates/competitions/task_form.html:90
 msgid "Save"
 msgstr "Tallenna"
 
@@ -1648,7 +1688,7 @@ msgstr "Tasapisteet"
 #: templates/competitions/series_patrols.html:22
 #: templates/competitions/series_results.html:14
 #: templates/competitions/task_entry.html:50
-#: templates/competitions/task_form.html:112
+#: templates/competitions/task_form.html:113
 msgid "No patrols in this series yet."
 msgstr "Sarjassa ei ole vielä vartioita."
 
@@ -1661,7 +1701,7 @@ msgstr ""
 "S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
 "keskeyttänyt · ! = tasapisteet"
 
-#: templates/competitions/_screen_style.html:54
+#: templates/competitions/_screen_style.html:60
 msgid "Page"
 msgstr "Sivu"
 
@@ -1706,7 +1746,7 @@ msgstr ""
 
 #: templates/competitions/_trials.html:9
 #: templates/competitions/series_trials.html:13
-#: templates/competitions/task_form.html:121
+#: templates/competitions/task_form.html:122
 msgid "Test patrol"
 msgstr "Testivartio"
 
@@ -1716,7 +1756,7 @@ msgstr "Tarkistus"
 
 #: templates/competitions/_trials.html:13
 #: templates/competitions/series_trials.html:20
-#: templates/competitions/task_form.html:121
+#: templates/competitions/task_form.html:122
 msgid "Expected"
 msgstr "Odotettu"
 
@@ -1880,7 +1920,7 @@ msgstr "Tila"
 
 #: templates/competitions/entry_index.html:25
 #: templates/competitions/patrol_detail.html:42
-#: templates/competitions/series_tasks.html:36
+#: templates/competitions/series_tasks.html:37
 msgid "No tasks in this series yet."
 msgstr "Sarjassa ei ole vielä tehtäviä."
 
@@ -2107,39 +2147,39 @@ msgstr "Heijastinnäkymä"
 msgid "CSV for spreadsheets"
 msgstr "CSV taulukkolaskentaan"
 
-#: templates/competitions/series_tasks.html:9
+#: templates/competitions/series_tasks.html:10
 msgid "Add task"
 msgstr "Lisää tehtävä"
 
-#: templates/competitions/series_tasks.html:10
+#: templates/competitions/series_tasks.html:11
 msgid "Copy tasks from other series"
 msgstr "Kopioi tehtäviä muista sarjoista"
 
-#: templates/competitions/series_tasks.html:15
+#: templates/competitions/series_tasks.html:16
 #: templates/competitions/task_entry.html:8
 #, python-format
 msgid "max %(p)s p"
 msgstr "max %(p)s p"
 
-#: templates/competitions/series_tasks.html:16
+#: templates/competitions/series_tasks.html:17
 #: templates/competitions/task_entry.html:9
 msgid "not checked"
 msgstr "tarkistamatta"
 
-#: templates/competitions/series_tasks.html:17
-#: templates/competitions/task_trace.html:24
+#: templates/competitions/series_tasks.html:18
+#: templates/competitions/task_trace.html:25
 msgid "Task formula"
 msgstr "Tehtävän kaava"
 
-#: templates/competitions/series_tasks.html:18
+#: templates/competitions/series_tasks.html:19
 msgid "Edit task"
 msgstr "Muokkaa tehtävää"
 
-#: templates/competitions/series_tasks.html:20
+#: templates/competitions/series_tasks.html:21
 msgid "Sub-task"
 msgstr "Osatehtävä"
 
-#: templates/competitions/series_tasks.html:20
+#: templates/competitions/series_tasks.html:21
 msgid "Inputs"
 msgstr "Syötteet"
 
@@ -2176,12 +2216,12 @@ msgid "Cancel"
 msgstr "Peruuta"
 
 #: templates/competitions/setup_form.html:11
-#: templates/competitions/task_form.html:90
+#: templates/competitions/task_form.html:91
 msgid "Save and add another"
 msgstr "Tallenna ja lisää seuraava"
 
 #: templates/competitions/setup_form.html:13
-#: templates/competitions/task_form.html:93
+#: templates/competitions/task_form.html:94
 msgid "Delete…"
 msgstr "Poista…"
 
@@ -2243,29 +2283,29 @@ msgid "Mark as checked: show results"
 msgstr "Merkitse tarkistetuksi: näytä tulokset"
 
 #: templates/competitions/task_form.html:2
-#: templates/competitions/task_form.html:8
+#: templates/competitions/task_form.html:9
 msgid "New task"
 msgstr "Uusi tehtävä"
 
-#: templates/competitions/task_form.html:27
-#: templates/competitions/task_trace.html:27
+#: templates/competitions/task_form.html:28
+#: templates/competitions/task_trace.html:28
 #, python-format
 msgid "Sub-task %(name)s"
 msgstr "Osatehtävä %(name)s"
 
-#: templates/competitions/task_form.html:34
+#: templates/competitions/task_form.html:35
 msgid "Performance formula"
 msgstr "Suorituskaava"
 
-#: templates/competitions/task_form.html:35
+#: templates/competitions/task_form.html:36
 msgid "Points formula"
 msgstr "Pistekaava"
 
-#: templates/competitions/task_form.html:36
+#: templates/competitions/task_form.html:37
 msgid "Formula template"
 msgstr "Kaavapohja"
 
-#: templates/competitions/task_form.html:39
+#: templates/competitions/task_form.html:40
 msgid ""
 "The patrol's performance from the inputs, e.g. a+b or a*(1-b/1200). Points "
 "are then given as below."
@@ -2273,7 +2313,7 @@ msgstr ""
 "Vartion suoritus syötteistä, esim. a+b tai a*(1-b/1200). Pisteet annetaan "
 "siitä alla olevalla tavalla."
 
-#: templates/competitions/task_form.html:40
+#: templates/competitions/task_form.html:41
 msgid ""
 "The points directly, e.g. min([a+b, 10]). Refer to all patrols with a dot: "
 "max(.a) is the best a of the series."
@@ -2281,7 +2321,7 @@ msgstr ""
 "Pisteet suoraan, esim. min([a+b, 10]). Pisteellä viitataan kaikkiin "
 "vartioihin: max(.a) on sarjan paras a."
 
-#: templates/competitions/task_form.html:41
+#: templates/competitions/task_form.html:42
 msgid ""
 "Parameters are substituted into the template by name. For formulas that fit "
 "no other type."
@@ -2289,52 +2329,52 @@ msgstr ""
 "Parametrit sijoitetaan pohjaan nimen perusteella. Kaavoille, jotka eivät "
 "sovi muihin tyyppeihin."
 
-#: templates/competitions/task_form.html:46
+#: templates/competitions/task_form.html:47
 msgid "Input"
 msgstr "Syöte"
 
-#: templates/competitions/task_form.html:58
+#: templates/competitions/task_form.html:59
 msgid "An input without a description is removed."
 msgstr "Syöte ilman kuvausta poistetaan."
 
-#: templates/competitions/task_form.html:59
+#: templates/competitions/task_form.html:60
 msgid "More inputs"
 msgstr "Lisää syötteitä"
 
-#: templates/competitions/task_form.html:76
+#: templates/competitions/task_form.html:77
 msgid "Times as h:mm:ss."
 msgstr "Ajat muodossa h:mm:ss."
 
-#: templates/competitions/task_form.html:77
+#: templates/competitions/task_form.html:78
 msgid "Fixed results and the correct answer may be formulas."
 msgstr "Kiinteät tulokset ja oikea vastaus voivat olla kaavoja."
 
-#: templates/competitions/task_form.html:82
+#: templates/competitions/task_form.html:83
 msgid "Add sub-task"
 msgstr "Lisää osatehtävä"
 
-#: templates/competitions/task_form.html:86
+#: templates/competitions/task_form.html:87
 #, python-format
 msgid "Delete %(n)s entered value of removed inputs"
 msgid_plural "Delete %(n)s entered values of removed inputs"
 msgstr[0] "Poista %(n)s poistettujen syötteiden arvo"
 msgstr[1] "Poista %(n)s poistettujen syötteiden arvoa"
 
-#: templates/competitions/task_form.html:91
+#: templates/competitions/task_form.html:92
 msgid "Preview points"
 msgstr "Esikatsele pisteet"
 
-#: templates/competitions/task_form.html:92
+#: templates/competitions/task_form.html:93
 #: templates/competitions/task_trace.html:2
-#: templates/competitions/task_trace.html:7
+#: templates/competitions/task_trace.html:8
 msgid "Calculation steps"
 msgstr "Laskennan vaiheet"
 
-#: templates/competitions/task_form.html:99
+#: templates/competitions/task_form.html:100
 msgid "Preview"
 msgstr "Esikatselu"
 
-#: templates/competitions/task_form.html:100
+#: templates/competitions/task_form.html:101
 msgid ""
 "Points with the entered results, as if the task were checked. Nothing has "
 "been saved yet."
@@ -2342,64 +2382,64 @@ msgstr ""
 "Pisteet syötetyillä tuloksilla, ikään kuin tehtävä olisi tarkistettu. Mitään "
 "ei ole vielä tallennettu."
 
-#: templates/competitions/task_form.html:103
-#: templates/competitions/task_form.html:121
+#: templates/competitions/task_form.html:104
+#: templates/competitions/task_form.html:122
 msgid "Now"
 msgstr "Nyt"
 
-#: templates/competitions/task_form.html:103
-#: templates/competitions/task_form.html:121
+#: templates/competitions/task_form.html:104
+#: templates/competitions/task_form.html:122
 msgid "With these settings"
 msgstr "Näillä asetuksilla"
 
-#: templates/competitions/task_form.html:136
-#: templates/competitions/task_trace.html:33
+#: templates/competitions/task_form.html:137
+#: templates/competitions/task_trace.html:34
 msgid "Complete formula"
 msgstr "Koko kaava"
 
-#: templates/competitions/task_trace.html:15
+#: templates/competitions/task_trace.html:16
 msgid "Show"
 msgstr "Näytä"
 
-#: templates/competitions/task_trace.html:18
+#: templates/competitions/task_trace.html:19
 msgid "The series has no patrols or test patrols yet."
 msgstr "Sarjassa ei ole vielä vartioita eikä testivartioita."
 
-#: templates/competitions/task_trace.html:20
+#: templates/competitions/task_trace.html:21
 msgid "Result"
 msgstr "Tulos"
 
-#: templates/competitions/task_trace.html:21
+#: templates/competitions/task_trace.html:22
 msgid "formula gives"
 msgstr "kaava antaa"
 
-#: templates/competitions/task_trace.html:21
+#: templates/competitions/task_trace.html:22
 msgid "; the result is then rounded and markers and jury decisions applied"
 msgstr ""
 "; tulos pyöristetään ja merkinnät sekä tuomarineuvoston päätökset otetaan "
 "huomioon"
 
-#: templates/competitions/task_trace.html:23
+#: templates/competitions/task_trace.html:24
 msgid "Formulas"
 msgstr "Kaavat"
 
-#: templates/competitions/task_trace.html:28
+#: templates/competitions/task_trace.html:29
 msgid "Template"
 msgstr "Pohja"
 
-#: templates/competitions/task_trace.html:30
+#: templates/competitions/task_trace.html:31
 msgid "With the parameters substituted"
 msgstr "Parametrit sijoitettuina"
 
-#: templates/competitions/task_trace.html:34
+#: templates/competitions/task_trace.html:35
 msgid "The formula has an error"
 msgstr "Kaavassa on virhe"
 
-#: templates/competitions/task_trace.html:36
+#: templates/competitions/task_trace.html:37
 msgid "Function calls"
 msgstr "Funktiokutsut"
 
-#: templates/competitions/task_trace.html:37
+#: templates/competitions/task_trace.html:38
 msgid ""
 "In the order they were calculated; indented calls are the arguments of the "
 "call above them. Lists show values per patrol number."
@@ -2407,7 +2447,7 @@ msgstr ""
 "Laskentajärjestyksessä; sisennetyt kutsut ovat yllä olevan kutsun "
 "argumentteja. Listat näyttävät arvot vartionumeroittain."
 
-#: templates/competitions/task_trace.html:48
+#: templates/competitions/task_trace.html:49
 msgid "No function calls."
 msgstr "Ei funktiokutsuja."
 

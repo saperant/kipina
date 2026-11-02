@@ -442,3 +442,72 @@ class TrialExpectation(models.Model):
 
     def __str__(self):
         return f"{self.patrol}: {self.task} = {self.points}"
+
+
+class AuditEntry(models.Model):
+    """One change to scores: an entered value, a jury decision, marking a task
+    checked or replacing the competition from a backup.
+
+    Append-only and shown only in the admin. What was changed is also stored
+    as text, so the entry stays readable after the patrol or task is deleted.
+    """
+
+    class Kind(models.TextChoices):
+        VALUE = "value", _("first entry")
+        VERIFICATION = "verification", _("second entry")
+        JURY = "jury", _("jury decision")
+        CHECKED = "checked", _("task checked")
+        REPLACE = "replace", _("replaced from backup")
+
+    competition = models.ForeignKey(
+        Competition,
+        on_delete=models.CASCADE,
+        related_name="audit_entries",
+        verbose_name=_("competition"),
+    )
+    at = models.DateTimeField(_("time"), auto_now_add=True, db_index=True)
+    kind = models.CharField(_("kind"), max_length=20, choices=Kind.choices)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("user"),
+    )
+    access_code = models.ForeignKey(
+        AccessCode,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("access code"),
+    )
+    who = models.CharField(_("by"), max_length=200, blank=True)
+    patrol = models.ForeignKey(
+        Patrol,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("patrol"),
+    )
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("task"),
+    )
+    target = models.CharField(_("what"), max_length=300, blank=True)
+    old = models.CharField(_("old value"), max_length=255, null=True, blank=True)  # noqa: DJ001
+    new = models.CharField(_("new value"), max_length=255, null=True, blank=True)  # noqa: DJ001
+
+    class Meta:
+        ordering = ["-at", "-pk"]
+        verbose_name = _("audit entry")
+        verbose_name_plural = _("audit trail")
+
+    def __str__(self):
+        return f"{self.at:%Y-%m-%d %H:%M:%S} {self.who}: {self.target} {self.old} → {self.new}"

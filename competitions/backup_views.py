@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
 
+from . import audit
 from .access import Perm
 from .backup import export_xml
 from .decorators import competition_view
@@ -34,11 +35,13 @@ def replace(request, competition, access):
     problems = []
     if form.is_valid():
         try:
-            report = replace_from_backup(competition, form.cleaned_data["file"].read())
+            upload = form.cleaned_data["file"]
+            report = replace_from_backup(competition, upload.read())
         except ImportError_ as exc:
             messages.error(request, str(exc))
             problems = exc.problems
         else:
+            audit.record_replace(request, access, competition, upload.name)
             messages.success(
                 request,
                 _(

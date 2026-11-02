@@ -152,3 +152,20 @@ unknown model names, so those must not be `<object>`s. *Replace from a
 backup* imports into the existing competition in one transaction and keeps
 its members and access codes (task-limited codes are relinked by series and
 task name, or revoked).
+
+## Audit trail (`competitions/audit.py`, `AuditEntry`)
+
+Every change to scores is appended to `AuditEntry`: first and second entry
+values (`entry_views._apply`), jury decisions, toggling a task checked, and
+replacing the competition from a backup. Each row has the time, the user or
+access code (plus a `who` text snapshot), the patrol/task (nullable FKs) and
+a `target` text snapshot, and the old and new stored value. Snapshots keep
+rows readable after patrols, tasks, users or codes are deleted.
+
+* Recorded in the views, not with model signals, because only the view knows
+  who made the change. Recording happens inside the same transaction as the
+  change; unchanged, invalid or conflicting saves record nothing.
+* Imports, setup edits (task formulas, patrols) and test patrols are not
+  logged: they are not score entries.
+* Shown only in the Django admin, read-only: no add, change or delete.
+  Deletion is allowed only as a cascade when a competition is deleted.
