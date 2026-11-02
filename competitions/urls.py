@@ -88,6 +88,7 @@ urlpatterns = [
     path("c/<slug:slug>/progress/", screen_views.progress, name="progress"),
     path("c/<slug:slug>/screen/", screen_views.screen_index, name="screen_index"),
     path("c/<slug:slug>/screen/rotate/", screen_views.screen_rotate, name="screen_rotate"),
+    path("c/<slug:slug>/screen/all/", screen_views.screen_all, name="screen_all"),
     path("c/<slug:slug>/screen/<int:series_pk>/", screen_views.screen_series, name="screen_series"),
     path("c/<slug:slug>/enter/<int:task_pk>/", entry_views.task_entry, name="task_entry"),
     path(

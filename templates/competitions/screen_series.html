@@ -7,45 +7,11 @@
   {% if rotate %}<noscript><meta http-equiv="refresh" content="{{ rotate.seconds }};url={{ rotate.href }}"></noscript>
   {% elif refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
   <title>{{ series.name }} – {{ competition.name }}</title>
+  {% include "competitions/_screen_theme.html" %}
   {% include "competitions/_screen_style.html" %}
 </head>
 <body>
-<header class="screen">
-  <h1>{{ series.name }}</h1>
-  <p><strong>{{ competition.name }}</strong>{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %}</p>
-  <p>{% translate "Updated" %} {{ updated|date:"j.n.Y H:i" }}</p>
-</header>
-<main>
-{% if inside or outside %}
-<div class="scroll">
-<table>
-  <thead>
-    <tr>
-      <th scope="col">{% translate "Place" %}</th>
-      <th scope="col">{% translate "No." %}</th>
-      <th scope="col" class="patrol">{% translate "Patrol" %}</th>
-      <th scope="col">{% translate "Total" %}</th>
-      {% for task in tasks %}<th scope="col" title="{{ task.number }}. {{ task.name }}">{{ task.label }}{% if task.max_points %}<small>/ {{ task.max_points }}</small>{% endif %}</th>{% endfor %}
-    </tr>
-  </thead>
-  <tbody>
-    {% for row in inside %}{% include "competitions/_screen_row.html" %}{% endfor %}
-  </tbody>
-  {% if outside %}
-  <tbody>
-    <tr class="group"><th colspan="{{ tasks|length|add:4 }}">{% translate "Outside the competition or dropped out" %}</th></tr>
-    {% for row in outside %}{% include "competitions/_screen_row.html" %}{% endfor %}
-  </tbody>
-  {% endif %}
-</table>
-</div>
-{% else %}
-<p>{% translate "No patrols in this series yet." %}</p>
-{% endif %}
-</main>
-<footer class="screen">
-  {% translate "S = not entered or not checked · H = disqualified · E = not done · K = dropped out · ! = equal total" %}
-</footer>
+{% include "competitions/_screen_section.html" %}
 {% if rotate %}
 <script>
   // Show the next series after the interval. Long lists scroll slowly to the

@@ -128,3 +128,15 @@ def test_question_mark_opens_contextual_help(live_server, page):
     expect(panel).to_contain_text("Kirjautuminen")
     page.keyboard.press("Escape")
     expect(panel).to_be_hidden()
+
+
+def test_theme_switch_toggles_and_is_remembered(live_server, page):
+    page.goto(f"{live_server.url}/accounts/login/")
+    html = page.locator("html")
+    page.emulate_media(color_scheme="light")
+    page.click("[data-theme-switch]")
+    assert html.get_attribute("data-theme") == "dark"
+    page.reload()
+    assert html.get_attribute("data-theme") == "dark"
+    page.click("[data-theme-switch]")
+    assert html.get_attribute("data-theme") == "light"

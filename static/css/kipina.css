@@ -70,6 +70,31 @@
   }
 }
 
+/* Dark theme chosen with the theme switch (overrides the system setting). */
+:root[data-theme="dark"] {
+  --pico-background-color: #1b211d;
+  --pico-color: #efe6d4;
+  --pico-muted-color: #b2a68f;
+  --pico-muted-border-color: #39433b;
+  --pico-card-background-color: #232b25;
+  --pico-card-sectioning-background-color: #2a332c;
+  --pico-card-box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --pico-primary: #e8894f;
+  --pico-primary-background: #c7552a;
+  --pico-primary-border: #c7552a;
+  --pico-primary-underline: rgba(232, 137, 79, 0.5);
+  --pico-primary-hover: #f0a374;
+  --pico-primary-hover-background: #b04a22;
+  --pico-primary-hover-border: #b04a22;
+  --pico-primary-focus: rgba(232, 137, 79, 0.35);
+  --pico-primary-inverse: #fff;
+  --pico-form-element-background-color: #1f2621;
+  --pico-form-element-border-color: #445046;
+  --pico-table-border-color: #39433b;
+  --kipina-header-bg: #141a16;
+  --kipina-header-fg: #efe6d4;
+}
+
 body {
   min-height: 100vh;
   display: flex;
@@ -324,3 +349,17 @@ form.inline button { width: auto; margin: 0; }
 table.trial-matrix td.fail { background: #f8d9d4; }
 table.trial-matrix td.pass { background: #dcefd9; }
 .trials { margin-top: 2.5rem; }
+
+/* Text size: Pico grows the root font up to 131% on wide screens, which is
+   too big on laptops (the results office). Keep it at the browser default;
+   users can still zoom. */
+:root { --pico-font-size: 100%; }
+@media (min-width: 576px) { :root { --pico-font-size: 100%; } }
+@media (min-width: 768px) { :root { --pico-font-size: 100%; } }
+@media (min-width: 1024px) { :root { --pico-font-size: 100%; } }
+@media (min-width: 1280px) { :root { --pico-font-size: 100%; } }
+@media (min-width: 1536px) { :root { --pico-font-size: 100%; } }
+
+/* Theme switch */
+.theme-switch { font-size: 1.1rem; line-height: 1; }
+.entry-grid td.num { text-align: right; padding: 0 0.6rem; }

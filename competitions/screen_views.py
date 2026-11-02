@@ -106,6 +106,33 @@ def screen_series(request, competition, access, series_pk):
     return HttpResponse(html)
 
 
+@competition_view(Perm.VIEW_RESULTS)
+def screen_all(request, competition, access):
+    """All series on one page, one per printed page."""
+    sections = []
+    for series in competition.series.all():
+        series.competition = competition
+        result = series_results(series)
+        sections.append(
+            {
+                "series": series,
+                "tasks": list(series.tasks.all()),
+                "inside": [row for row in result.rows if row.group == "mukana"],
+                "outside": [row for row in result.rows if row.group == "ulkona"],
+            }
+        )
+    return render(
+        request,
+        "competitions/screen_all.html",
+        {
+            "competition": competition,
+            "sections": sections,
+            "updated": timezone.localtime(),
+            "theme": _theme(request),
+        },
+    )
+
+
 @competition_view(Perm.ENTER_RESULTS)
 def progress(request, competition, access):
     series_progress = competition_progress(competition, with_errors=True)

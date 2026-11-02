@@ -167,3 +167,26 @@ def test_progress_links_only_enterable_tasks(client, imported):
     content = client.get(url("progress", imported)).content.decode()
     assert url("task_entry", imported, task_pk=tasks[0].pk) in content
     assert url("task_entry", imported, task_pk=tasks[1].pk) not in content
+
+
+def test_all_series_on_one_page_for_printing(client, user, imported):
+    client.force_login(user)
+    response = client.get(url("screen_all", imported))
+    content = response.content.decode()
+    assert response.status_code == 200
+    for series in imported.series.all():
+        assert series.name in content
+    assert "@media print" in content
+    assert content.count('<section class="series">') == imported.series.count()
+
+
+def test_screens_follow_the_chosen_theme(client, user, imported):
+    client.force_login(user)
+    series = imported.series.first()
+    content = client.get(url("screen_series", imported, series_pk=series.pk)).content.decode()
+    assert "kipina-theme" in content  # the theme chosen in the app applies
+    content = client.get(
+        url("screen_series", imported, series_pk=series.pk) + "?theme=dark"
+    ).content.decode()
+    assert 'data-theme="dark"' in content
+    assert "kipina-theme" not in content  # an explicit theme wins

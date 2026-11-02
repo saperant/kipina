@@ -37,3 +37,20 @@
     }
   });
 })();
+
+// Light/dark theme switch: toggles between the two and remembers the choice
+// in this browser (the inline script in <head> applies it before drawing).
+(function () {
+  "use strict";
+  function current() {
+    var chosen = document.documentElement.getAttribute("data-theme");
+    if (chosen) return chosen;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest("[data-theme-switch]")) return;
+    var next = current() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("kipina-theme", next); } catch (e) { /* private mode */ }
+  });
+})();

@@ -1,0 +1,14 @@
+{% load i18n results %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ competition.name }}</title>
+  {% include "competitions/_screen_theme.html" %}
+  {% include "competitions/_screen_style.html" %}
+</head>
+<body>
+{% for section in sections %}{% with series=section.series tasks=section.tasks inside=section.inside outside=section.outside %}{% include "competitions/_screen_section.html" %}{% endwith %}{% empty %}<p>{% translate "This competition has no series yet." %}</p>{% endfor %}
+</body>
+</html>

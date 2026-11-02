@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} – Kipinä</title>
+  <script>try{var t=localStorage.getItem("kipina-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="{% static 'img/kipina.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/kipina.css' %}">
@@ -38,6 +39,7 @@
           <li><a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></li>
           {% if SIGNUP_OPEN %}<li><a href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a></li>{% endif %}
         {% endif %}
+        <li><button type="button" class="link theme-switch" data-theme-switch title="{% translate 'Light or dark theme' %}" aria-label="{% translate 'Light or dark theme' %}">◐</button></li>
         {% get_available_languages as LANGUAGES %}{% if LANGUAGES|length > 1 %}
         <li>
           <form method="post" action="{% url 'set_language' %}" class="inline language-switch">

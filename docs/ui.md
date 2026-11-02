@@ -11,6 +11,14 @@ of `static/css/kipina.css`; the admin uses the same colours
 
 Print styles hide navigation, forms and help, so result lists print cleanly.
 
+* **Theme switch** (◐ in the header): toggles light/dark and remembers the
+  choice in `localStorage` (`kipina-theme`); an inline script in `<head>`
+  sets `data-theme` before drawing, so there is no flash. Without a choice
+  the operating system's setting is used. Dark colours are defined both for
+  `prefers-color-scheme: dark` and for `[data-theme="dark"]`.
+* **Text size** is fixed at the browser default (Pico would grow it to 131 %
+  on wide screens, too big for laptops in the results office).
+
 ## Built-in help
 
 There is no separate user manual. Help lives in the app:
@@ -115,6 +123,8 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   slowly and get one interval per screenful; a `<noscript>` meta refresh
   keeps rotation working without JavaScript). `?theme=light|dark` forces
   colours.
+* Screens print as black on white, A4 landscape, one series per page;
+  `screen/all/` has every series on one page for printing them at once.
 * `manage.py export_screens <slug> <dir> [--every N] [--after CMD]` writes
   the same pages as static files (`index.html`, `<series-slug>/index.html`,
   written atomically) for a public web server; `--after` runs e.g. rsync

@@ -46,4 +46,25 @@
     th.patrol, td.patrol { position: sticky; left: 0; background: var(--bg); min-width: 8rem; }
     tbody tr:nth-child(even) td.patrol { background: var(--stripe); }
   }
+  .no-print { }
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    :root:root:root {
+      --bg: #fff; --fg: #000; --muted: #444; --line: #bbb; --stripe: #f1f1f1;
+      --head: #fff; --head-fg: #000; --accent: #000; --total: #000;
+      color-scheme: light;
+    }
+    html { font-size: 9pt; }
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    header.screen { padding: 0 0 4pt; border-bottom: 1.5pt solid #000; }
+    header.screen h1 { font-size: 16pt; }
+    main { padding: 4pt 0 0; }
+    footer.screen { padding: 4pt 0 0; }
+    .scroll { overflow: visible; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    section.series + section.series { break-before: page; }
+    th.patrol, td.patrol { position: static; }
+    .no-print { display: none; }
+  }
 </style>

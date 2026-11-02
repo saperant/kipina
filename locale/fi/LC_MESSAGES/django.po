@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:45+0200\n"
+"POT-Creation-Date: 2026-11-02 07:48+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1080,6 +1080,9 @@ msgstr "Kirjaudu ulos"
 msgid "Sign up"
 msgstr "Rekisteröidy"
 
+msgid "Light or dark theme"
+msgstr "Vaalea tai tumma teema"
+
 msgid "results service for scout skill competitions"
 msgstr "partiotaitokilpailujen tulospalvelu"
 
@@ -1129,6 +1132,28 @@ msgstr "Kisassa ei ole vielä sarjoja."
 msgid "Equal total"
 msgstr "Tasapisteet"
 
+msgid "Place"
+msgstr "Sija"
+
+msgid "No."
+msgstr "Nro"
+
+msgid "Patrol"
+msgstr "Vartio"
+
+msgid "Outside the competition or dropped out"
+msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
+
+msgid "No patrols in this series yet."
+msgstr "Sarjassa ei ole vielä vartioita."
+
+msgid ""
+"S = not entered or not checked · H = disqualified · E = not done · K = "
+"dropped out · ! = equal total"
+msgstr ""
+"S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
+"keskeyttänyt · ! = tasapisteet"
+
 msgid "Series"
 msgstr "Sarjat"
 
@@ -1155,7 +1180,12 @@ msgid ""
 "the points are calculated with the saved task, with only the test patrols as "
 "the series (medians and bests are taken over them). Give expected points to "
 "check the formula. Test patrols never appear in results."
-msgstr "Keksittyjä vartioita kaavan kokeilemiseen. Syötä arvot kuten tulosten syötössä; pisteet lasketaan tallennetulla tehtävällä niin, että sarjassa olisi vain testivartiot (mediaanit ja parhaat lasketaan niistä). Anna odotetut pisteet, niin kaava tarkistetaan. Testivartiot eivät koskaan näy tuloksissa."
+msgstr ""
+"Keksittyjä vartioita kaavan kokeilemiseen. Syötä arvot kuten tulosten "
+"syötössä; pisteet lasketaan tallennetulla tehtävällä niin, että sarjassa "
+"olisi vain testivartiot (mediaanit ja parhaat lasketaan niistä). Anna "
+"odotetut pisteet, niin kaava tarkistetaan. Testivartiot eivät koskaan näy "
+"tuloksissa."
 
 msgid "Test patrol"
 msgstr "Testivartio"
@@ -1341,12 +1371,6 @@ msgstr ""
 msgid "Add"
 msgstr "Lisää"
 
-msgid "Place"
-msgstr "Sija"
-
-msgid "Outside the competition or dropped out"
-msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
-
 msgid "Edit patrol"
 msgstr "Muokkaa vartiota"
 
@@ -1377,21 +1401,8 @@ msgstr "Tulokset sarjoittain"
 msgid "Show all series in turn"
 msgstr "Näytä kaikki sarjat vuorotellen"
 
-msgid "No."
-msgstr "Nro"
-
-msgid "Patrol"
-msgstr "Vartio"
-
-msgid "No patrols in this series yet."
-msgstr "Sarjassa ei ole vielä vartioita."
-
-msgid ""
-"S = not entered or not checked · H = disqualified · E = not done · K = "
-"dropped out · ! = equal total"
-msgstr ""
-"S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
-"keskeyttänyt · ! = tasapisteet"
+msgid "All series on one page (for printing)"
+msgstr "Kaikki sarjat yhdellä sivulla (tulostukseen)"
 
 msgid "Add patrol"
 msgstr "Lisää vartio"
@@ -1448,7 +1459,10 @@ msgid ""
 "Points of the test patrols in every task, calculated with only the test "
 "patrols as the series. Enter their values and expected points on each task's "
 "edit page."
-msgstr "Testivartioiden pisteet jokaisesta tehtävästä, laskettuna niin, että sarjassa olisi vain testivartiot. Syötä arvot ja odotetut pisteet kunkin tehtävän muokkaussivulla."
+msgstr ""
+"Testivartioiden pisteet jokaisesta tehtävästä, laskettuna niin, että "
+"sarjassa olisi vain testivartiot. Syötä arvot ja odotetut pisteet kunkin "
+"tehtävän muokkaussivulla."
 
 #, python-format
 msgid "%(passed)s as expected, %(failed)s different."

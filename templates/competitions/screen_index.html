@@ -5,6 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ competition.name }}</title>
+  {% include "competitions/_screen_theme.html" %}
   {% include "competitions/_screen_style.html" %}
 </head>
 <body>
@@ -17,7 +18,7 @@
   <ul class="series">
     {% for series, href in links %}<li><a href="{{ href }}">{{ series.name }}</a></li>{% empty %}<li>{% translate "This competition has no series yet." %}</li>{% endfor %}
   </ul>
-  {% if live %}<p><a href="rotate/">{% translate "Show all series in turn" %}</a></p>{% endif %}
+  {% if live %}<p class="no-print"><a href="rotate/">{% translate "Show all series in turn" %}</a> · <a href="all/">{% translate "All series on one page (for printing)" %}</a></p>{% endif %}
 </main>
 </body>
 </html>
