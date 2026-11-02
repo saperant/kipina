@@ -172,8 +172,8 @@ a palette column, each series a column of its tasks in order.
 * Drag and drop with SortableJS (`static/vendor/Sortable.min.js`, MIT,
   vendored: native HTML5 drag and drop has no touch support and can't clone
   from a palette). The palette clones into series columns; a series column
-  accepts only palette cards (a hidden task of that checkpoint is taken
-  into use there); dropping a task on
+  accepts only palette cards of checkpoints not yet in the series (hidden
+  ones included: those are taken into use with ↺); dropping a task on
   the palette removes it. Touch: a short press starts dragging, a swipe
   scrolls.
 * Every change posts the whole order of the changed series (`series`,

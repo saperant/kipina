@@ -25,7 +25,7 @@
       </form>
       <ol class="plan-list" data-series="{{ series.pk }}" aria-label="{{ series.name }}">
         {% for task in column.tasks %}
-        <li class="plan-card{% if task.checkpoint_id is None %} plan-own{% endif %}{% if task.hidden %} plan-card-hidden{% endif %}" data-item="t{{ task.pk }}"{% if task.checkpoint_id and not task.hidden %} data-checkpoint="{{ task.checkpoint_id }}"{% endif %}>
+        <li class="plan-card{% if task.checkpoint_id is None %} plan-own{% endif %}{% if task.hidden %} plan-card-hidden{% endif %}" data-item="t{{ task.pk }}"{% if task.checkpoint_id %} data-checkpoint="{{ task.checkpoint_id }}"{% endif %}>
           <span class="task-number">{{ task.number }}.</span>
           <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}" class="plan-name" title="{{ task.name }}{% if task.hidden %} ({% translate 'hidden' %}){% endif %}">{% if task.hidden %}<s>{{ task.name }}</s><span class="visually-hidden"> ({% translate "hidden" %})</span>{% else %}{{ task.name }}{% endif %}</a>
           <span class="plan-marks">{% if task.has_results %}<small class="plan-results" title="{% translate 'Has results: removing hides it' %}" aria-label="{% translate 'Has results' %}">●</small>{% endif %}{% if task.own_scoring %}<small class="plan-own-scoring" title="{% translate 'Own scoring in this series' %}" aria-label="{% translate 'Own scoring in this series' %}">*</small>{% endif %}{% if task.checkpoint %}<small class="cp-number" title="{% translate 'Checkpoint' %}">{{ task.checkpoint.number }}</small>{% else %}<small class="badge" title="{% translate 'Not a checkpoint task: edited in the series' %}">{% translate "own" %}</small>{% endif %}</span>

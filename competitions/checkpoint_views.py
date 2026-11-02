@@ -162,8 +162,10 @@ def _board(competition):
     palette = _with_tasks(competition)
     for checkpoint in palette:
         checkpoint.used_in = {t.series_id for t in checkpoint.linked if not t.hidden}
+        checkpoint.in_series = {t.series_id for t in checkpoint.linked}  # hidden ones too
     for column in columns.values():
-        column["addable"] = [c for c in palette if column["series"].pk not in c.used_in]
+        # a hidden task is taken into use again with its own button, not added
+        column["addable"] = [c for c in palette if column["series"].pk not in c.in_series]
     return {"palette": palette, "columns": list(columns.values())}
 
 

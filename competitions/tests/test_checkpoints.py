@@ -487,3 +487,16 @@ def test_a_series_task_from_another_series_is_refused(setup, client):
     client.post(url("plan", competition), {"series": a.pk, "item": [f"t{task_b.pk}"]})
     assert b.tasks.get() == task_b
     assert a.tasks.exists()
+
+
+def test_hidden_checkpoint_task_is_not_offered_for_adding(setup, client):
+    competition, checkpoint, a, b = setup
+    task = a.tasks.get()
+    enter(task, a.patrols.first(), "1")
+    client.post(url("plan", competition), {"series": a.pk, "task": task.pk, "move": "remove"})
+    task.refresh_from_db()
+    assert task.hidden
+    columns = {c["series"]: c for c in client.get(url("plan", competition)).context["columns"]}
+    assert checkpoint not in columns[a]["addable"]  # taken into use with its own button
+    content = client.get(url("plan", competition)).content.decode()
+    assert f'data-item="t{task.pk}" data-checkpoint="{checkpoint.pk}"' in content

@@ -71,8 +71,8 @@
         group: {
           name: "series-" + list.dataset.series,
           pull: true,
-          // checkpoints from the palette (a hidden task of the checkpoint is
-          // taken into use where the checkpoint is dropped)
+          // checkpoints from the palette, not already in the series (a hidden
+          // task is taken into use again with its own button)
           put: function (to, from, dragged) {
             return from.el.dataset.palette !== undefined &&
               !to.el.querySelector('[data-checkpoint="' + dragged.dataset.checkpoint + '"]');
