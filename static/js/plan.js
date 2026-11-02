@@ -71,23 +71,15 @@
         group: {
           name: "series-" + list.dataset.series,
           pull: true,
-          // checkpoints from the palette, this series' hidden tasks
+          // checkpoints from the palette (a hidden task of the checkpoint is
+          // taken into use where the checkpoint is dropped)
           put: function (to, from, dragged) {
-            if (from.el.dataset.palette !== undefined) {
-              return !to.el.querySelector('[data-checkpoint="' + dragged.dataset.checkpoint + '"]');
-            }
-            return from.el.dataset.hiddenFor === to.el.dataset.series;
+            return from.el.dataset.palette !== undefined &&
+              !to.el.querySelector('[data-checkpoint="' + dragged.dataset.checkpoint + '"]');
           },
         },
         onUpdate: function () { save(list); },
         onAdd: function () { save(list); },
-      }));
-    });
-    board.querySelectorAll("[data-hidden-for]").forEach(function (list) {
-      if (list.sortable) return;
-      list.sortable = Sortable.create(list, Object.assign({}, common, {
-        sort: false,
-        group: { name: "hidden-" + list.dataset.hiddenFor, pull: true, put: false },
       }));
     });
     board.classList.add("plan-draggable");

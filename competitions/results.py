@@ -10,7 +10,33 @@ from scoring import model as sm
 from scoring.calculate import calculate_series
 
 from .cache import cached
-from .models import InputValue, JuryOverride, Series
+from .models import InputValue, JuryOverride, Series, Task
+
+
+def close_gaps(series):
+    """Number an engine series' tasks 1..n, keeping what dropouts refer to.
+
+    A hidden task keeps its number, so the tasks in use can have gaps (5, 7).
+    The engine (like old Kipa) compares dropout numbers with task numbers in
+    one place and uses them as positions in another; both agree only when
+    the numbers are 1..n. A dropout from task N becomes one from the first
+    task in use numbered N or more."""
+    tasks = sorted(series.tasks, key=lambda t: (t.number, t.id))
+
+    def position(value):
+        if value is None:
+            return None
+        for index, task in enumerate(tasks, start=1):
+            if task.number >= value:
+                return index
+        return len(tasks) + 1
+
+    for patrol in series.patrols:
+        patrol.dropped_out_from = position(patrol.dropped_out_from)
+        patrol.outside_from = position(patrol.outside_from)
+    for index, task in enumerate(tasks, start=1):
+        task.number = index
+    series.tasks = tasks
 
 
 def scoring_model(competition, series_list=None, *, with_inputs=True):
@@ -23,6 +49,9 @@ def scoring_model(competition, series_list=None, *, with_inputs=True):
     series_ids = [s.pk for s in series_list]
     result = sm.Competition(
         name=competition.name, date_text=competition.date_text, place=competition.place
+    )
+    with_hidden = set(
+        Task.all_objects.filter(series__in=series_ids, hidden=True).values_list("series", flat=True)
     )
     full = (
         Series.objects.filter(pk__in=series_ids)
@@ -76,6 +105,8 @@ def scoring_model(competition, series_list=None, *, with_inputs=True):
                     )
                 )
             model_series.tasks.append(task)
+        if series.pk in with_hidden:
+            close_gaps(model_series)
         result.series.append(model_series)
     if not with_inputs:
         return result

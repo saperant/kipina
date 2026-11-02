@@ -1,9 +1,9 @@
 {% load i18n %}<div class="task-status">
-  <p class="muted">{% if task.hidden %}{% translate "Hidden" %}{% else %}{% blocktranslate with number=task.number %}Task {{ number }} in the series' order{% endblocktranslate %}{% endif %} · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Change the order in the route planner" %}</a></p>
+  <p class="muted">{% blocktranslate with number=task.number %}Task {{ number }} in the series' order{% endblocktranslate %}{% if task.hidden %} ({% translate "hidden" %}){% endif %} · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Change the order in the route planner" %}</a></p>
   {% if task.hidden %}
   <form method="post" action="{% url 'competitions:task_hidden' slug=competition.slug task_pk=task.pk %}" class="message message-warning">
     {% csrf_token %}<input type="hidden" name="hidden" value="0">
-    {% translate "This task is hidden: it is not in the results or result entry. Its results are kept." %}
+    {% translate "This task is hidden: it is not in the results or result entry. Its results and its number in the order are kept." %}
     <button type="submit" class="secondary small">{% translate "Take into use again" %}</button>
   </form>
   {% endif %}

@@ -450,11 +450,10 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
 .plan-marks { display: inline-flex; gap: 0.25rem; align-items: center; }
 .plan-marks .badge { padding: 0 0.35rem; font-size: 0.7rem; font-weight: 600; }
 .plan-card.plan-own { border-style: dashed; }
-.plan-card-hidden { opacity: 0.75; grid-template-columns: minmax(0, 1fr) auto; }
+.plan-card-hidden { opacity: 0.6; border-style: dotted; }
 .plan-results { color: var(--kipina-ember); font-size: 0.8rem; }
 .plan-own-scoring { font-weight: 700; color: var(--kipina-ember); }
 .plan-buttons { grid-column: 1 / -1; justify-self: end; display: inline-flex; margin: 0; gap: 0; }
-.plan-card-hidden .plan-buttons { grid-column: auto; }
 .plan-buttons button.link { padding: 0 0.25rem; font-size: 1rem; line-height: 1.2; }
 .plan-buttons button.link:disabled { opacity: 0.3; cursor: default; }
 /* with a mouse the buttons appear on hover or keyboard focus; touch screens always show them */
@@ -466,7 +465,6 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
 .plan-add { display: flex; gap: 0.3rem; margin: 0.5rem 0 0; }
 .plan-add select { margin: 0; padding-block: 0.2rem; font-size: 0.85rem; height: auto; }
 .plan-add button { margin: 0; }
-.plan-hidden { margin: 0.5rem 0 0; }
 .plan-hint { margin: 0.5rem 0 0; }
 .plan-ghost { opacity: 0.4; border-style: dashed; border-color: var(--kipina-ember); }
 .plan-chosen { box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }

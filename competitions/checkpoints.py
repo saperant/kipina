@@ -14,7 +14,7 @@ follow the checkpoint.
 
 The order of a series' tasks (``Task.number``) comes from ``arrange``. Tasks
 with entered results are never deleted there, only hidden (``Task.hidden``);
-a hidden task has no number, so it takes no place in the order.
+a hidden task keeps its number (5, 7 when 6 is hidden).
 """
 
 from collections import Counter, defaultdict
@@ -326,58 +326,79 @@ def add_to_series(checkpoint, series, number):
 def _remap(value, old_order, new_numbers, past_end):
     """A dropout number in the old order → the same task's number in the new one.
 
-    ``old_order``: [(number, pk)] of the tasks shown before. The patrol did
-    not do the tasks from ``value`` on: that is the first such task that
+    ``old_order``: [(number, pk)] of all the series' tasks before. The patrol
+    did not do the tasks from ``value`` on: that is the first such task that
     remains (``past_end`` if none)."""
     if value is None:
         return None
     for number, task_pk in old_order:
-        if number >= value and task_pk in new_numbers:
+        if number is not None and number >= value and task_pk in new_numbers:
             return new_numbers[task_pk]
     return past_end
+
+
+def _in_old_place(final, task, old_order):
+    """Put ``task`` back after the task that preceded it before (or first)."""
+    index = old_order.index(task)
+    for previous in reversed(old_order[:index]):
+        if previous in final:
+            final.insert(final.index(previous) + 1, task)
+            return
+    final.insert(0, task)
 
 
 @transaction.atomic
 def arrange(series, items, hide=()):
     """Set the tasks of ``series`` to ``items`` in this order.
 
-    ``items``: ``("task", pk)`` for a task of the series (a hidden one is
-    shown again) or ``("checkpoint", pk)`` to add the checkpoint (a hidden
-    task linked to it is shown again instead of making a new one). Tasks of
-    the series not in ``items`` are deleted, or hidden if they have results
-    (or their pk is in ``hide``).
-    Patrols' dropout and "outside from" numbers and the tie-break settings
-    follow their tasks to the new numbers.
+    ``items``: ``("task", pk)`` for a task of the series, hidden or not, or
+    ``("checkpoint", pk)`` to add the checkpoint (a hidden task linked to it
+    is taken into use there instead of making a new one). Tasks of the series
+    not in ``items`` are deleted, or, if they have results (or their pk is in
+    ``hide``), hidden in their place.
+
+    Every task, hidden or not, has a number: its place in the order. A
+    hidden task keeps its number, so with 5, 6, 7 and 6 hidden the series
+    shows 5 and 7. Patrols' dropout and "outside from" numbers and the
+    tie-break settings follow their tasks to the new numbers.
 
     Returns a dict of counts: added, hidden, deleted.
     """
-    all_tasks = list(Task.all_objects.filter(series=series).order_by("hidden", "number", "pk"))
-    by_pk = {t.pk: t for t in all_tasks}
-    visible_before = [(t.number, t.pk) for t in all_tasks if not t.hidden]
+    old_order = list(Task.all_objects.filter(series=series).order_by("number", "pk"))
+    by_pk = {t.pk: t for t in old_order}
+    before = {t.pk: (t.number, t.hidden) for t in old_order}
+    old_numbers = [(t.number, t.pk) for t in old_order]
+    visible_before = [t.pk for t in old_order if not t.hidden]
     competition = series.competition
     checkpoints = {c.pk: c for c in competition.checkpoints.all()}
 
-    wanted = []  # Task or Checkpoint, in order
+    # A checkpoint added where its hidden task is: use that task, there.
+    reused = {}
+    for kind, pk in items:
+        if kind == "checkpoint":
+            hidden = next(
+                (t for t in old_order if t.checkpoint_id == pk and t.hidden and t not in reused),
+                None,
+            )
+            if hidden is not None:
+                reused[hidden] = pk
+    final = []  # Task or Checkpoint, in order
     for kind, pk in items:
         if kind == "task" and pk in by_pk:
-            if by_pk[pk] not in wanted:
-                wanted.append(by_pk[pk])
+            task = by_pk[pk]
+            if task not in final and task not in reused:
+                final.append(task)
         elif kind == "checkpoint" and pk in checkpoints:
-            hidden = next((t for t in all_tasks if t.checkpoint_id == pk and t not in wanted), None)
-            wanted.append(hidden or checkpoints[pk])
-        else:
+            task = next((t for t, c in reused.items() if c == pk and t not in final), None)
+            if task is not None:
+                task.hidden = False
+                final.append(task)
+            else:
+                final.append(checkpoints[pk])
+        elif not (kind == "task" and pk in by_pk):
             raise Conflict(_("The task or checkpoint no longer exists. Reload the page."))
 
-    # Names must stay unique in the series (they are used in formulas).
-    keys = {}
-    for item in wanted:
-        name = item.template.name if isinstance(item, Checkpoint) else item.name
-        key = name_key(name)
-        if key in keys:
-            raise Conflict(_("The series would have two tasks named %(name)s.") % {"name": name})
-        keys[key] = item
-
-    removed = [t for t in all_tasks if t not in wanted]
+    removed = [t for t in old_order if t not in final]
     with_results = tasks_with_results(removed) | set(hide)
     counts = {"added": 0, "hidden": 0, "deleted": 0}
     for task in removed:
@@ -385,51 +406,86 @@ def arrange(series, items, hide=()):
             if not task.hidden:
                 task.hidden = True
                 counts["hidden"] += 1
+            _in_old_place(final, task, old_order)
         else:
             task.delete()
             counts["deleted"] += 1
 
-    # Numbers: shown tasks 1..n in order; hidden ones have none.
+    # Names must stay unique in the series (they are used in formulas).
+    keys = {}
+    for item in final:
+        name = item.template.name if isinstance(item, Checkpoint) else item.name
+        key = name_key(name)
+        if key in keys:
+            raise Conflict(_("The series would have two tasks named %(name)s.") % {"name": name})
+        keys[key] = item
+
     new_numbers = {}
-    number = 0
-    for item in wanted:
-        number += 1
+    shown = []
+    for number, item in enumerate(final, start=1):
         if isinstance(item, Checkpoint):
             task = add_to_series(item, series, number)
             counts["added"] += 1
         else:
             task = item
             task.number = number
-            task.hidden = False
-            task.save(update_fields=["number", "hidden"])
+            if before[task.pk] != (task.number, task.hidden):
+                task.save(update_fields=["number", "hidden"])
         new_numbers[task.pk] = number
-    shown = number
-    for task in removed:
-        if task.pk in with_results:
-            task.number = None
-            task.save(update_fields=["number", "hidden"])
+        if not task.hidden:
+            shown.append(task.pk)
 
     # Old numbers → tasks → new numbers.
-    past_end = shown + 1
+    past_end = len(final) + 1
     for patrol in Patrol.objects.filter(series=series).filter(
         Q(dropped_out_from__isnull=False) | Q(outside_from__isnull=False)
     ):
-        dropped = _remap(patrol.dropped_out_from, visible_before, new_numbers, past_end)
-        outside = _remap(patrol.outside_from, visible_before, new_numbers, past_end)
+        dropped = _remap(patrol.dropped_out_from, old_numbers, new_numbers, past_end)
+        outside = _remap(patrol.outside_from, old_numbers, new_numbers, past_end)
         if (dropped, outside) != (patrol.dropped_out_from, patrol.outside_from):
             patrol.dropped_out_from, patrol.outside_from = dropped, outside
             patrol.save(update_fields=["dropped_out_from", "outside_from"])
+    # tie-breaks are positions in the list of tasks in use (legacy)
     changed = False
     for field in ("tie_break_1", "tie_break_2", "tie_break_3"):
         value = getattr(series, field)
         if value is None:
             continue
-        # tie-breaks are positions in the series' task list
-        old_pk = visible_before[value - 1][1] if 0 < value <= len(visible_before) else None
-        new = new_numbers.get(old_pk)
+        old_pk = visible_before[value - 1] if 0 < value <= len(visible_before) else None
+        new = shown.index(old_pk) + 1 if old_pk in shown else None
         if new != value:
             setattr(series, field, new)
             changed = True
     if changed:
         series.save(update_fields=["tie_break_1", "tie_break_2", "tie_break_3"])
     return counts
+
+
+def set_hidden(task, hidden):
+    """Hide a task, or take it into use again, in its place (keeping its number)."""
+    if hidden == task.hidden:
+        return
+    if not hidden:
+        key = name_key(task.name)
+        if any(name_key(t.name) == key for t in task.series.tasks.exclude(pk=task.pk)):
+            raise Conflict(
+                _("The series would have two tasks named %(name)s.") % {"name": task.name}
+            )
+    series = task.series
+    shown = [t.pk for t in series.tasks.all()]  # before the change
+    task.hidden = hidden
+    task.save(update_fields=["hidden"])
+    # tie-breaks are positions among the tasks in use: they follow their tasks
+    now = [t.pk for t in series.tasks.all()]
+    changed = False
+    for field in ("tie_break_1", "tie_break_2", "tie_break_3"):
+        value = getattr(series, field)
+        if value is None:
+            continue
+        old_pk = shown[value - 1] if 0 < value <= len(shown) else None
+        new = now.index(old_pk) + 1 if old_pk in now else None
+        if new != value:
+            setattr(series, field, new)
+            changed = True
+    if changed:
+        series.save(update_fields=["tie_break_1", "tie_break_2", "tie_break_3"])

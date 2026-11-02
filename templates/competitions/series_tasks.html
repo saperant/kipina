@@ -26,6 +26,6 @@
 {% if hidden_tasks %}
   <h2>{% translate "Hidden tasks" %}</h2>
   <p class="muted">{% translate "Not in the results or result entry. Their results are kept." %}</p>
-  <ul>{% for task in hidden_tasks %}<li><a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{{ task.name }}</a></li>{% endfor %}</ul>
+  <ul>{% for task in hidden_tasks %}<li><a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{{ task.number }}. {{ task.name }}</a></li>{% endfor %}</ul>
 {% endif %}
 {% endblock %}

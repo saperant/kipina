@@ -300,19 +300,19 @@ def test_task_with_results_is_hidden_not_deleted(client, user, kisa_a):
     assert client.get(url).context["fields"] == {"hidden": "1"}  # offers hiding
     assert client.post(url).status_code == 302
     task.refresh_from_db()
-    assert task.hidden and task.number is None
+    assert task.hidden and task.number == 1  # keeps its number
     assert task not in series.tasks.all()  # not in results or entry
     assert InputValue.objects.filter(definition__subtask__task=task).count() == values
-    assert series.tasks.first().number == 1  # the others moved up
-    assert series.tasks.get(pk=last.pk).number == last.number - 1
-    # taken into use again as the last task
+    assert series.tasks.first().number == 2  # the others keep theirs
+    assert series.tasks.get(pk=last.pk).number == last.number
+    # taken into use again in its place
     hidden_url = reverse(
         "competitions:task_hidden", kwargs={"slug": kisa_a.slug, "task_pk": task.pk}
     )
     client.post(hidden_url, {"hidden": "0"})
     task.refresh_from_db()
     assert not task.hidden
-    assert task.number == last.number
+    assert task.number == 1
 
 
 def test_custom_type_round_trips_parameters_exactly():

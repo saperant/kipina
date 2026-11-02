@@ -152,14 +152,13 @@ def _board(competition):
     tasks = (
         Task.all_objects.filter(series__competition=competition)
         .select_related("checkpoint")
-        .order_by("hidden", "number", "pk")
+        .order_by("number", "pk")
     )
     with_results = checkpoints.tasks_with_results(tasks)
-    columns = {s.pk: {"series": s, "tasks": [], "hidden": []} for s in series_list}
-    for task in tasks:
+    columns = {s.pk: {"series": s, "tasks": []} for s in series_list}
+    for task in tasks:  # hidden tasks too, in their place
         task.has_results = task.pk in with_results
-        column = columns[task.series_id]
-        (column["hidden"] if task.hidden else column["tasks"]).append(task)
+        columns[task.series_id]["tasks"].append(task)
     palette = _with_tasks(competition)
     for checkpoint in palette:
         checkpoint.used_in = {t.series_id for t in checkpoint.linked if not t.hidden}
@@ -183,31 +182,19 @@ def plan(request, competition, access):
     """Drag checkpoints into the series' columns and tasks into order.
 
     A POST sets one series' tasks: ``series`` and ``item`` (in order, ``t<task
-    pk>`` or ``c<checkpoint pk>``). The small buttons of each task (without
-    JavaScript) post ``series``, ``task`` and ``move`` (up / down / remove /
-    show), or ``series`` and ``add`` (a checkpoint pk)."""
+    pk>`` or ``c<checkpoint pk>``; hidden tasks are in the list in their
+    place). The small buttons of each task (without JavaScript) post
+    ``series``, ``task`` and ``move`` (up / down / remove / show), or
+    ``series`` and ``add`` (a checkpoint pk)."""
     if request.method == "POST":
         series = get_object_or_404(Series, pk=request.POST.get("series"), competition=competition)
         series.competition = competition
-        items = _items_from_post(request.POST, series)
-        if items is None:
-            messages.error(request, _("The change could not be read. Reload the page."))
+        task_pk = request.POST.get("task", "")
+        if request.POST.get("move") == "show" and task_pk.isdigit():
+            task = get_object_or_404(Task.all_objects, pk=task_pk, series=series)
+            _show_again(request, competition, task)
         else:
-            try:
-                counts = checkpoints.arrange(series, items)
-            except checkpoints.Conflict as exc:
-                messages.error(request, str(exc))
-            else:
-                bump_data_version(competition)
-                if counts["hidden"]:
-                    messages.info(
-                        request,
-                        _(
-                            "Tasks with results are not deleted but hidden: "
-                            "%(count)s hidden in %(series)s."
-                        )
-                        % {"count": counts["hidden"], "series": series.name},
-                    )
+            _arrange(request, competition, series, _items_from_post(request.POST, series))
         if not _is_htmx(request):
             return redirect("competitions:plan", slug=competition.slug)
         # errors are shown in the board, which is redrawn as it is now
@@ -215,10 +202,40 @@ def plan(request, competition, access):
     return _board_response(request, competition, access)
 
 
+def _show_again(request, competition, task):
+    """Take a hidden task into use again, in its place."""
+    try:
+        checkpoints.set_hidden(task, False)
+    except checkpoints.Conflict as exc:
+        messages.error(request, str(exc))
+    else:
+        bump_data_version(competition)
+
+
+def _arrange(request, competition, series, items):
+    if items is None:
+        messages.error(request, _("The change could not be read. Reload the page."))
+        return
+    try:
+        counts = checkpoints.arrange(series, items)
+    except checkpoints.Conflict as exc:
+        messages.error(request, str(exc))
+        return
+    bump_data_version(competition)
+    if counts["hidden"]:
+        messages.info(
+            request,
+            _("Tasks with results are not deleted but hidden: %(count)s hidden in %(series)s.")
+            % {"count": counts["hidden"], "series": series.name},
+        )
+
+
 def _items_from_post(post, series):
     if "item" in post or post.get("empty") == "1":
         return _parse_items(post.getlist("item"))
-    current = [("task", t.pk) for t in series.tasks.all()]
+    current = [
+        ("task", t.pk) for t in Task.all_objects.filter(series=series).order_by("number", "pk")
+    ]
     if post.get("add", "").isdigit():
         return [*current, ("checkpoint", int(post["add"]))]
     task_pk = post.get("task", "")
@@ -226,8 +243,6 @@ def _items_from_post(post, series):
         return None
     item = ("task", int(task_pk))
     move = post.get("move")
-    if move == "show":
-        return [*current, item]
     if item not in current:
         return None
     index = current.index(item)

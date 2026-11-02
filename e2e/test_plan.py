@@ -99,12 +99,15 @@ def test_drag_back_to_palette_removes_or_hides(page, board):
     column = page.locator("[data-series]").first
     drag(page, column.locator(".plan-card", has_text="Kartta"), page.locator("[data-palette]"))
     kartta.refresh_from_db()
-    assert kartta.hidden  # results: hidden
+    assert kartta.hidden and kartta.number == 1  # results: hidden in its place
     assert page.locator(".message").first.is_visible()
+    hidden = page.locator("[data-series] .plan-card-hidden")
+    assert hidden.locator(".task-number").inner_text() == "1."
     # back into use with its button
-    saved(page, page.locator("[data-hidden-for] button[value=show]").click)
+    hidden.hover()  # with a mouse, the buttons appear on hover
+    saved(page, hidden.locator("button[value=show]").click)
     kartta.refresh_from_db()
-    assert not kartta.hidden and kartta.number == 2
+    assert not kartta.hidden and kartta.number == 1
 
 
 def test_keyboard_buttons_reorder(page, board):

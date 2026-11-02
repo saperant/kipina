@@ -457,8 +457,10 @@ def preview(model, series_index, task, replace_id=None):
         index = [t.id for t in series.tasks].index(replace_id)
         result = calculate_series(model, series)
         current = {row.patrol.id: row.cells[index] for row in result.rows}
+        task.number = series.tasks[index].number  # the engine's number (see close_gaps)
         series.tasks[index] = task
     else:
+        task.number = max([t.number for t in series.tasks] + [0]) + 1
         series.tasks.append(task)
     series.tasks.sort(key=lambda t: (t.number, t.id))
     index = series.tasks.index(task)

@@ -198,15 +198,8 @@ def export_xml(competition, stream):
             ],
         )
     # Hidden tasks too: old Kipa doesn't know them and shows them (see
-    # kipina.tehtavatiedot); Kipinä restores them hidden. They have no number,
-    # so they are numbered after the series' other tasks.
-    last = {}
-    for t in Task.objects.filter(series__in=series_ids):
-        last[t.series_id] = max(last.get(t.series_id, 0), t.number or 0)
+    # kipina.tehtavatiedot); Kipinä restores them hidden.
     for t in Task.all_objects.filter(series__in=series_ids).order_by("pk"):
-        if t.number is None:
-            last[t.series_id] = last.get(t.series_id, 0) + 1
-            t.number = last[t.series_id]
         w.object(
             "tupa.tehtava",
             t.pk,

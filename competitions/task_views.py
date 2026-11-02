@@ -359,7 +359,8 @@ def _values_lost(task, keep_subtasks, keep_inputs):
 
 
 def _next_number(series):
-    return (series.tasks.aggregate(m=Max("number"))["m"] or 0) + 1
+    """After every task of the series; hidden tasks keep their numbers."""
+    return (Task.all_objects.filter(series=series).aggregate(m=Max("number"))["m"] or 0) + 1
 
 
 def _mapped(prepared, mapping):
@@ -672,19 +673,14 @@ def task_hidden(request, competition, access, task_pk):
 
 
 def _set_hidden(request, competition, task, hide):
-    """Hide the task (kept with its results), or show it again as the last task."""
-    series = task.series
-    series.competition = competition
-    items = [("task", t.pk) for t in series.tasks.all() if t.pk != task.pk]
-    if not hide:
-        items.append(("task", task.pk))
+    """Hide the task (kept with its results and number), or take it into use again."""
+    task.series.competition = competition
     try:
-        checkpoints.arrange(series, items, hide=[task.pk] if hide else [])
+        checkpoints.set_hidden(task, hide)
     except checkpoints.Conflict as exc:
         messages.error(request, str(exc))
         return
     bump_data_version(competition)
-    task.refresh_from_db()
     if task.hidden:
         messages.success(request, _("Task %(name)s hidden.") % {"name": task.name})
     else:

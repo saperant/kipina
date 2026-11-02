@@ -40,7 +40,7 @@ from .models import (
     TrialPatrol,
     TrialValue,
 )
-from .results import scoring_model
+from .results import close_gaps, scoring_model
 
 
 class ImportError_(Exception):  # noqa: N801, N818 - avoid shadowing the builtin
@@ -436,12 +436,11 @@ def _load_checkpoints(model, competition, ids):
         task.hidden = f.get("piilotettu") == "True"
         if task.hidden:
             hidden.add(legacy_task)
-            task.number = None
         linked = checkpoint_ids.get(_int(f.get("rasti")))
         if linked is not None:
             task.checkpoint = linked[0]
             task.own_scoring = f.get("oma_arvostelu") == "True"
-        task.save(update_fields=["hidden", "number", "checkpoint", "own_scoring"])
+        task.save(update_fields=["hidden", "checkpoint", "own_scoring"])
         if linked is None:
             continue
         try:
@@ -480,7 +479,9 @@ def _verify(model, competition, hidden=frozenset()):
 
     Hidden tasks (Kipinä only) are left out of the backup's results too."""
     for series in model.series:
-        series.tasks = [t for t in series.tasks if t.id not in hidden]
+        if any(t.id in hidden for t in series.tasks):
+            series.tasks = [t for t in series.tasks if t.id not in hidden]
+            close_gaps(series)
     expected = golden.snapshot(model)
     actual = golden.snapshot(scoring_model(competition))
     # Series may be renamed later, but right after import they are identical.

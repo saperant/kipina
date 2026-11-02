@@ -25,15 +25,16 @@
       </form>
       <ol class="plan-list" data-series="{{ series.pk }}" aria-label="{{ series.name }}">
         {% for task in column.tasks %}
-        <li class="plan-card{% if task.checkpoint_id is None %} plan-own{% endif %}" data-item="t{{ task.pk }}"{% if task.checkpoint_id %} data-checkpoint="{{ task.checkpoint_id }}"{% endif %}>
+        <li class="plan-card{% if task.checkpoint_id is None %} plan-own{% endif %}{% if task.hidden %} plan-card-hidden{% endif %}" data-item="t{{ task.pk }}"{% if task.checkpoint_id and not task.hidden %} data-checkpoint="{{ task.checkpoint_id }}"{% endif %}>
           <span class="task-number">{{ task.number }}.</span>
-          <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}" class="plan-name" title="{{ task.name }}">{{ task.name }}</a>
+          <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}" class="plan-name" title="{{ task.name }}{% if task.hidden %} ({% translate 'hidden' %}){% endif %}">{% if task.hidden %}<s>{{ task.name }}</s><span class="visually-hidden"> ({% translate "hidden" %})</span>{% else %}{{ task.name }}{% endif %}</a>
           <span class="plan-marks">{% if task.has_results %}<small class="plan-results" title="{% translate 'Has results: removing hides it' %}" aria-label="{% translate 'Has results' %}">●</small>{% endif %}{% if task.own_scoring %}<small class="plan-own-scoring" title="{% translate 'Own scoring in this series' %}" aria-label="{% translate 'Own scoring in this series' %}">*</small>{% endif %}{% if task.checkpoint %}<small class="cp-number" title="{% translate 'Checkpoint' %}">{{ task.checkpoint.number }}</small>{% else %}<small class="badge" title="{% translate 'Not a checkpoint task: edited in the series' %}">{% translate "own" %}</small>{% endif %}</span>
           <form method="post" action="{{ plan_url }}" hx-post="{{ plan_url }}" class="plan-buttons">
             {% csrf_token %}<input type="hidden" name="series" value="{{ series.pk }}"><input type="hidden" name="task" value="{{ task.pk }}">
             <button type="submit" name="move" value="up" class="link" title="{% translate 'Move up' %}" aria-label="{% blocktranslate with name=task.name %}Move {{ name }} up{% endblocktranslate %}"{% if forloop.first %} disabled{% endif %}>↑</button>
             <button type="submit" name="move" value="down" class="link" title="{% translate 'Move down' %}" aria-label="{% blocktranslate with name=task.name %}Move {{ name }} down{% endblocktranslate %}"{% if forloop.last %} disabled{% endif %}>↓</button>
-            <button type="submit" name="move" value="remove" class="link" title="{% if task.has_results %}{% translate 'Hide' %}{% else %}{% translate 'Remove' %}{% endif %}" aria-label="{% blocktranslate with name=task.name %}Remove {{ name }}{% endblocktranslate %}">✕</button>
+            {% if task.hidden %}<button type="submit" name="move" value="show" class="link" title="{% translate 'Take into use again' %}" aria-label="{% blocktranslate with name=task.name %}Take {{ name }} into use again{% endblocktranslate %}">↺</button>
+            {% else %}<button type="submit" name="move" value="remove" class="link" title="{% if task.has_results %}{% translate 'Hide' %}{% else %}{% translate 'Remove' %}{% endif %}" aria-label="{% blocktranslate with name=task.name %}Remove {{ name }}{% endblocktranslate %}">✕</button>{% endif %}
           </form>
         </li>
         {% endfor %}
@@ -46,22 +47,6 @@
         </select>
         <button type="submit" class="secondary outline small">{% translate "Add" %}</button>
       </form>
-      {% endif %}
-      {% if column.hidden %}
-      <details class="plan-hidden" open>
-        <summary><small>{% translate "Hidden tasks" %} ({{ column.hidden|length }})</small></summary>
-        <ol class="plan-list" data-hidden-for="{{ series.pk }}">
-          {% for task in column.hidden %}
-          <li class="plan-card plan-card-hidden" data-item="t{{ task.pk }}">
-            <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}" class="plan-name" title="{{ task.name }}">{{ task.name }}</a>
-            <form method="post" action="{{ plan_url }}" hx-post="{{ plan_url }}" class="plan-buttons">
-              {% csrf_token %}<input type="hidden" name="series" value="{{ series.pk }}"><input type="hidden" name="task" value="{{ task.pk }}">
-              <button type="submit" name="move" value="show" class="link" title="{% translate 'Take into use again' %}" aria-label="{% blocktranslate with name=task.name %}Take {{ name }} into use again{% endblocktranslate %}">↺</button>
-            </form>
-          </li>
-          {% endfor %}
-        </ol>
-      </details>
       {% endif %}
     </section>
     {% endwith %}{% endfor %}

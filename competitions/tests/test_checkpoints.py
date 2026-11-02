@@ -346,21 +346,68 @@ def test_arrange_orders_adds_and_remaps_dropouts_and_tie_breaks(competition):
 def test_arrange_hides_tasks_with_results_and_shows_them_again(competition):
     series = Series.objects.create(competition=competition, name="A")
     patrol = Patrol.objects.create(series=series, number=1, name="P")
-    t1, t2 = add_task(series, "T1", 1), add_task(series, "T2", 2)
+    t1, t2, t3 = (add_task(series, f"T{n}", n) for n in (1, 2, 3))
     checkpoints.from_existing_tasks(competition)
-    enter(t1, patrol, "5")
-    counts = checkpoints.arrange(series, [("task", t2.pk)])
+    enter(t2, patrol, "5")
+    counts = checkpoints.arrange(series, [("task", t1.pk), ("task", t3.pk)])
     assert counts == {"added": 0, "hidden": 1, "deleted": 0}
-    t1.refresh_from_db()
-    assert t1.hidden and t1.number is None  # takes no place in the order
-    assert str(t1) == "T1"
-    assert [t.name for t in series.tasks.all()] == ["T2"]
-    assert len(series_results(series).rows[0].cells) == 1
-    # adding its checkpoint again shows the hidden task, with its values
-    checkpoints.arrange(series, [("checkpoint", t1.checkpoint_id), ("task", t2.pk)])
-    t1.refresh_from_db()
-    assert (t1.hidden, t1.number) == (False, 1)
-    assert InputValue.objects.filter(definition__subtask__task=t1).count() == 1
+    t2.refresh_from_db()
+    assert t2.hidden and t2.number == 2  # keeps its place and number
+    assert [(t.number, t.name) for t in series.tasks.all()] == [(1, "T1"), (3, "T3")]
+    assert len(series_results(series).rows[0].cells) == 2
+    # the board sends hidden tasks in their place: the order stays
+    checkpoints.arrange(series, [("task", t3.pk), ("task", t2.pk), ("task", t1.pk)])
+    assert [(t.number, t.name) for t in Task.all_objects.filter(series=series)] == [
+        (1, "T3"),
+        (2, "T2"),
+        (3, "T1"),
+    ]
+    # adding its checkpoint again takes the hidden task into use where it is dropped
+    checkpoints.arrange(
+        series,
+        [("checkpoint", t2.checkpoint_id), ("task", t3.pk), ("task", t2.pk), ("task", t1.pk)],
+    )
+    t2.refresh_from_db()
+    assert (t2.hidden, t2.number) == (False, 1)
+    assert InputValue.objects.filter(definition__subtask__task=t2).count() == 1
+
+
+def test_hidden_task_keeps_its_number_and_dropouts_still_work(competition):
+    """5, 6, 7 with 6 hidden: the series shows 5 and 7, dropouts by number."""
+    series = Series.objects.create(competition=competition, name="A")
+    tasks = [add_task(series, f"T{n}", n) for n in (1, 2, 3)]
+    Task.objects.update(verified=True)
+    patrols = [Patrol.objects.create(series=series, number=n, name=f"P{n}") for n in (1, 2, 3)]
+    for task in tasks:
+        for patrol in patrols:
+            enter(task, patrol, "2")
+    patrols[1].dropped_out_from = 3
+    patrols[1].save()
+    patrols[2].dropped_out_from = 2  # the task that gets hidden
+    patrols[2].save()
+    checkpoints.set_hidden(tasks[1], True)
+    assert [t.number for t in series.tasks.all()] == [1, 3]
+    rows = {row.patrol.number: row.cells for row in series_results(series).rows}
+    assert rows[1] == [2, 2]
+    assert rows[2] == [2, "K"]  # dropped out from task 3
+    assert rows[3] == [2, "K"]  # from the hidden task 2 on: task 3 not done either
+    # shown again in its place
+    checkpoints.set_hidden(tasks[1], False)
+    assert [t.number for t in series.tasks.all()] == [1, 2, 3]
+    rows = {row.patrol.number: row.cells for row in series_results(series).rows}
+    assert rows[2] == [2, 2, "K"]
+    assert rows[3] == [2, "K", "K"]
+
+
+def test_tie_breaks_follow_their_tasks_when_hiding(competition):
+    series = Series.objects.create(competition=competition, name="A", tie_break_1=3)
+    tasks = [add_task(series, f"T{n}", n) for n in (1, 2, 3)]
+    checkpoints.set_hidden(tasks[1], True)
+    series.refresh_from_db()
+    assert series.tie_break_1 == 2  # T3 is the second task in use
+    checkpoints.set_hidden(tasks[1], False)
+    series.refresh_from_db()
+    assert series.tie_break_1 == 3
 
 
 def test_arrange_refuses_two_tasks_with_one_name(competition):

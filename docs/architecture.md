@@ -181,11 +181,19 @@ their own administrative numbers, and series visit them in different orders
   templates, so results, entry, screens, progress, jump and CSV need no
   changes; `Task.all_objects` sees everything (planner, editor, backups).
 * `checkpoints.arrange(series, items)` sets a series' tasks in order: adds
-  checkpoints, deletes or hides removed tasks, numbers the shown tasks
-  1..n (hidden tasks and templates have no number, `NULL`; backups number
-  hidden tasks after the others for old Kipa), and moves the patrols' `dropped_out_from` /
-  `outside_from` and the series' tie-break positions along with their tasks,
-  so the order can change during the competition.
+  checkpoints, deletes removed tasks or hides those with results, and
+  numbers all tasks 1..n by their place. A hidden task keeps its place and
+  number (5, 6, 7 with 6 hidden shows 5, 7); `set_hidden` hides or shows
+  one in place. Patrols' `dropped_out_from` / `outside_from` and the
+  series' tie-break positions (among the tasks in use) follow their tasks,
+  so the order can change during the competition. Templates have no
+  number (`NULL`).
+* The engine (like old Kipa) treats dropout numbers both as task numbers
+  and as positions, which agree only without gaps. So for a series with
+  hidden tasks, `results.close_gaps` renumbers the engine's tasks 1..n and
+  turns "dropped out from task N" into the first task in use numbered N or
+  more. Series without hidden tasks are given to the engine as stored
+  (legacy behaviour, also with gaps from old Kipa).
 * `from_existing_tasks` turns existing (e.g. imported) series tasks into
   checkpoints: the same name key = one checkpoint, defined as most series
   define it; differing series get `own_scoring`. Results are unchanged
