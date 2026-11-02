@@ -1,0 +1,5 @@
+{% load i18n %}<td class="{% if cell.error %}cell-invalid{% endif %}{% if saved %} cell-saved{% endif %}"><input name="value" value="{{ cell.shown }}"
+  aria-label="{{ cell.patrol.name }}, {{ cell.definition.subtask.name }}.{{ cell.definition.name }} {{ cell.definition.label }}"
+  inputmode="decimal" autocomplete="off" spellcheck="false"{% if cell.error %} aria-invalid="true" title="{{ cell.error }}"{% endif %}
+  hx-post="{% url 'competitions:trial_value' slug=competition.slug task_pk=trial_task.pk patrol_pk=cell.patrol.pk definition_pk=cell.definition.pk %}"
+  hx-trigger="change" hx-target="closest td" hx-swap="outerHTML" hx-sync="this:queue last"></td>

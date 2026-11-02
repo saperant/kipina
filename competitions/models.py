@@ -385,3 +385,60 @@ class JuryOverride(models.Model):
 
     def __str__(self):
         return f"{self.patrol}: {self.task} = {self.points}"
+
+
+class TrialPatrol(models.Model):
+    """A made-up patrol for trying out task formulas (testivartio).
+
+    Trial patrols are calculated on their own, with only each other as the
+    other patrols of the series. They never appear in results.
+    """
+
+    series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="trial_patrols")
+    number = models.PositiveIntegerField(_("number"))
+    name = models.CharField(_("name"), max_length=100)
+
+    class Meta:
+        verbose_name = _("test patrol")
+        verbose_name_plural = _("test patrols")
+        ordering = ["number", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["series", "number"], name="trial_patrol_number_unique"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class TrialValue(models.Model):
+    """A test patrol's value for one input, stored like InputValue.value."""
+
+    patrol = models.ForeignKey(TrialPatrol, on_delete=models.CASCADE, related_name="values")
+    definition = models.ForeignKey(
+        InputDefinition, on_delete=models.CASCADE, related_name="trial_values"
+    )
+    value = models.CharField(_("value"), max_length=255)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["patrol", "definition"], name="trial_value_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.patrol}: {self.definition} = {self.value}"
+
+
+class TrialExpectation(models.Model):
+    """The points a test patrol should get from a task (number or marker)."""
+
+    patrol = models.ForeignKey(TrialPatrol, on_delete=models.CASCADE, related_name="expectations")
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="trial_expectations")
+    points = models.CharField(_("expected points"), max_length=32)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["patrol", "task"], name="trial_expectation_unique"),
+        ]
+
+    def __str__(self):
+        return f"{self.patrol}: {self.task} = {self.points}"

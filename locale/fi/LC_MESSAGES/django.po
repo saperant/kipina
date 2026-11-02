@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:29+0200\n"
+"POT-Creation-Date: 2026-11-02 07:45+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -450,6 +450,15 @@ msgstr "tuomarineuvoston päätös"
 msgid "jury decisions"
 msgstr "tuomarineuvoston päätökset"
 
+msgid "test patrol"
+msgstr "testivartio"
+
+msgid "test patrols"
+msgstr "testivartiot"
+
+msgid "expected points"
+msgstr "odotetut pisteet"
+
 #, python-format
 msgid ""
 "Imported %(series)s series, %(patrols)s patrols, %(tasks)s tasks and "
@@ -591,7 +600,9 @@ msgstr "Tätä suuremmat pisteet merkitään eikä niitä lasketa."
 
 msgid ""
 "How the sub-tasks make the task's points: ss = their sum, or e.g. (a+b)*c."
-msgstr "Miten tehtävän pisteet lasketaan osatehtävistä: ss = summa, tai esim. (a+b)*c."
+msgstr ""
+"Miten tehtävän pisteet lasketaan osatehtävistä: ss = summa, tai esim. "
+"(a+b)*c."
 
 msgid "A link to the task instructions (optional)."
 msgstr "Linkki rastikäskyyn (vapaaehtoinen)."
@@ -676,7 +687,9 @@ msgstr "Kaavassa on virhe: %(error)s"
 msgid ""
 "Saving would delete %(count)s entered values of removed inputs. Tick the "
 "confirmation to save anyway."
-msgstr "Tallentaminen poistaisi %(count)s poistettujen syötteiden arvoa. Rastita vahvistus, jos haluat silti tallentaa."
+msgstr ""
+"Tallentaminen poistaisi %(count)s poistettujen syötteiden arvoa. Rastita "
+"vahvistus, jos haluat silti tallentaa."
 
 #, python-format
 msgid "Task %(name)s saved."
@@ -722,6 +735,21 @@ msgstr "virhe"
 
 msgid "More than the task's max points; not counted in the total."
 msgstr "Ylittää tehtävän maksimipisteet; ei lasketa yhteispisteisiin."
+
+msgid "Enter a number, or S, H, E or K."
+msgstr "Anna luku tai S, H, E tai K."
+
+#, python-format
+msgid "Test patrol %(name)s added."
+msgstr "Testivartio %(name)s lisätty."
+
+#, python-format
+msgid "Test patrol %(name)s deleted."
+msgstr "Testivartio %(name)s poistettu."
+
+#, python-format
+msgid "Patrol %(number)s"
+msgstr "Vartio %(number)s"
 
 msgid "Competition created."
 msgstr "Kisa luotu."
@@ -1110,6 +1138,43 @@ msgstr "Vartiot"
 msgid "Tasks"
 msgstr "Tehtävät"
 
+msgid "Test patrols"
+msgstr "Testivartiot"
+
+msgid "Name of the test patrol"
+msgstr "Testivartion nimi"
+
+msgid "As expected"
+msgstr "Kuten odotettu"
+
+msgid "Differs from the expected points"
+msgstr "Eroaa odotetuista pisteistä"
+
+msgid ""
+"Made-up patrols for trying out the formula. Enter values as in result entry; "
+"the points are calculated with the saved task, with only the test patrols as "
+"the series (medians and bests are taken over them). Give expected points to "
+"check the formula. Test patrols never appear in results."
+msgstr "Keksittyjä vartioita kaavan kokeilemiseen. Syötä arvot kuten tulosten syötössä; pisteet lasketaan tallennetulla tehtävällä niin, että sarjassa olisi vain testivartiot (mediaanit ja parhaat lasketaan niistä). Anna odotetut pisteet, niin kaava tarkistetaan. Testivartiot eivät koskaan näy tuloksissa."
+
+msgid "Test patrol"
+msgstr "Testivartio"
+
+msgid "Check"
+msgstr "Tarkistus"
+
+msgid "Expected"
+msgstr "Odotettu"
+
+msgid "Delete"
+msgstr "Poista"
+
+msgid "Add test patrol"
+msgstr "Lisää testivartio"
+
+msgid "All tasks' test results"
+msgstr "Kaikkien tehtävien testitulokset"
+
 msgid ""
 "Access codes let checkpoint judges enter results without an account. Each "
 "code is shown only once, when it is created."
@@ -1187,7 +1252,8 @@ msgstr[1] "%(n)s tehtävää"
 msgid ""
 "This competition has no series yet. Add one, or import a competition from "
 "old Kipa."
-msgstr "Kisassa ei ole vielä sarjoja. Lisää sarja tai tuo kisa vanhasta Kipasta."
+msgstr ""
+"Kisassa ei ole vielä sarjoja. Lisää sarja tai tuo kisa vanhasta Kipasta."
 
 msgid "Progress"
 msgstr "Laskennan tilanne"
@@ -1378,8 +1444,18 @@ msgstr "Osatehtävä"
 msgid "Inputs"
 msgstr "Syötteet"
 
-msgid "Delete"
-msgstr "Poista"
+msgid ""
+"Points of the test patrols in every task, calculated with only the test "
+"patrols as the series. Enter their values and expected points on each task's "
+"edit page."
+msgstr "Testivartioiden pisteet jokaisesta tehtävästä, laskettuna niin, että sarjassa olisi vain testivartiot. Syötä arvot ja odotetut pisteet kunkin tehtävän muokkaussivulla."
+
+#, python-format
+msgid "%(passed)s as expected, %(failed)s different."
+msgstr "%(passed)s kuten odotettu, %(failed)s eroaa."
+
+msgid "No test patrols yet."
+msgstr "Testivartioita ei ole vielä."
 
 #, python-format
 msgid "Delete %(name)s?"
@@ -1407,7 +1483,9 @@ msgstr "Kopioi tehtäviä sarjaan %(name)s"
 msgid ""
 "The task definitions are copied, not their results. Copies are not marked as "
 "checked."
-msgstr "Tehtävien määritykset kopioidaan, tulokset eivät. Kopioita ei merkitä tarkistetuiksi."
+msgstr ""
+"Tehtävien määritykset kopioidaan, tulokset eivät. Kopioita ei merkitä "
+"tarkistetuiksi."
 
 msgid "Copy"
 msgstr "Kopioi"
@@ -1460,17 +1538,23 @@ msgstr "Kaavapohja"
 msgid ""
 "The patrol's performance from the inputs, e.g. a+b or a*(1-b/1200). Points "
 "are then given as below."
-msgstr "Vartion suoritus syötteistä, esim. a+b tai a*(1-b/1200). Pisteet annetaan siitä alla olevalla tavalla."
+msgstr ""
+"Vartion suoritus syötteistä, esim. a+b tai a*(1-b/1200). Pisteet annetaan "
+"siitä alla olevalla tavalla."
 
 msgid ""
 "The points directly, e.g. min([a+b, 10]). Refer to all patrols with a dot: "
 "max(.a) is the best a of the series."
-msgstr "Pisteet suoraan, esim. min([a+b, 10]). Pisteellä viitataan kaikkiin vartioihin: max(.a) on sarjan paras a."
+msgstr ""
+"Pisteet suoraan, esim. min([a+b, 10]). Pisteellä viitataan kaikkiin "
+"vartioihin: max(.a) on sarjan paras a."
 
 msgid ""
 "Parameters are substituted into the template by name. For formulas that fit "
 "no other type."
-msgstr "Parametrit sijoitetaan pohjaan nimen perusteella. Kaavoille, jotka eivät sovi muihin tyyppeihin."
+msgstr ""
+"Parametrit sijoitetaan pohjaan nimen perusteella. Kaavoille, jotka eivät "
+"sovi muihin tyyppeihin."
 
 msgid "Input"
 msgstr "Syöte"
@@ -1505,7 +1589,9 @@ msgstr "Esikatselu"
 msgid ""
 "Points with the entered results, as if the task were checked. Nothing has "
 "been saved yet."
-msgstr "Pisteet syötetyillä tuloksilla, ikään kuin tehtävä olisi tarkistettu. Mitään ei ole vielä tallennettu."
+msgstr ""
+"Pisteet syötetyillä tuloksilla, ikään kuin tehtävä olisi tarkistettu. Mitään "
+"ei ole vielä tallennettu."
 
 msgid "Now"
 msgstr "Nyt"

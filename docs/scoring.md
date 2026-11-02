@@ -104,6 +104,18 @@ points, estimation) and generates the standard template and parameters.
   formulas; uniqueness in the series is checked when a name changes.
 * Tasks can be copied between series (definitions only, not marked checked).
 
+## Test patrols (`competitions/trials.py`)
+
+`TrialPatrol` / `TrialValue` / `TrialExpectation` are made-up patrols per
+series with values per input and optional expected points per task. They are
+calculated with `scoring_model(..., with_inputs=False)` plus their own values,
+as if they were the only patrols of the series, with every task treated as
+checked. They replace old Kipa's *testitulokset* (expected results for real
+patrols), which were mainly a developer regression tool. They don't bump the
+data version and aren't cached; the calculation is small. Saving a cell
+re-renders every test patrol's points (out of band), since each patrol's
+points can depend on the others (medians).
+
 ## Planned
 
 * A "new rules" profile that fixes the quirks in legacy/kipa-spec/07

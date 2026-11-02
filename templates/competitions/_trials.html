@@ -1,0 +1,41 @@
+{% load i18n results %}<section id="trials" class="trials">
+  <h2>{% translate "Test patrols" %}</h2>
+  <p class="muted">{% blocktranslate %}Made-up patrols for trying out the formula. Enter values as in result entry; the points are calculated with the saved task, with only the test patrols as the series (medians and bests are taken over them). Give expected points to check the formula. Test patrols never appear in results.{% endblocktranslate %}</p>
+  {% if trial_grid %}
+  <div class="table-scroll">
+  <table data-grid class="entry-grid trial-grid">
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Test patrol" %}</th>
+        {% for subtask, definition in trial_columns %}<th scope="col" class="num">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% endif %}</small></th>{% endfor %}
+        <th scope="col" class="num">{% translate "Points" %}</th>
+        <th scope="col"><span class="visually-hidden">{% translate "Check" %}</span></th>
+        <th scope="col" class="num">{% translate "Expected" %}</th>
+        <th scope="col"><span class="visually-hidden">{% translate "Delete" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for row in trial_grid %}
+      <tr>
+        {% include "competitions/_trial_name.html" with patrol=row.patrol saved=False %}
+        {% for cell in row.cells %}{% include "competitions/_trial_cell.html" with saved=False %}{% endfor %}
+        {% include "competitions/_trial_score.html" with oob=False %}
+        {% include "competitions/_trial_expected.html" with error=None saved=False %}
+        <td><button type="submit" form="trial-delete-{{ row.patrol.pk }}" class="link danger" title="{% translate 'Delete' %} {{ row.patrol.name }}" aria-label="{% translate 'Delete' %} {{ row.patrol.name }}">×</button></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% for row in trial_grid %}
+    <form id="trial-delete-{{ row.patrol.pk }}" method="post" action="{% url 'competitions:trial_delete' slug=competition.slug patrol_pk=row.patrol.pk %}" hidden>
+      {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#trials">
+    </form>
+  {% endfor %}
+  {% endif %}
+  <form method="post" action="{% url 'competitions:trial_add' slug=competition.slug series_pk=trial_task.series_id %}" class="inline">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#trials">
+    <button type="submit" class="secondary outline">{% translate "Add test patrol" %}</button>
+    <a href="{% url 'competitions:series_trials' slug=competition.slug series_pk=trial_task.series_id %}">{% translate "All tasks' test results" %}</a>
+  </form>
+</section>

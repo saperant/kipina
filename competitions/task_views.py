@@ -11,13 +11,22 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from . import entry
+from . import entry, trials
 from . import task_editor as te
 from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
-from .models import InputDefinition, InputValue, Parameter, Series, SubTask, Task
+from .models import (
+    InputDefinition,
+    InputValue,
+    Parameter,
+    Series,
+    SubTask,
+    Task,
+    TrialExpectation,
+)
 from .results import scoring_model
+from .trial_views import task_trials_context
 
 
 class TaskForm(forms.ModelForm):
@@ -242,6 +251,9 @@ def _post_items(blocks):
 
 
 def _render(request, competition, access, series, task, task_form, blocks, **extra):
+    if task is not None:
+        task.series.competition = competition
+        extra.update(task_trials_context(task))
     return render(
         request,
         "competitions/task_form.html",
@@ -256,6 +268,29 @@ def _render(request, competition, access, series, task, task_form, blocks, **ext
             **extra,
         },
     )
+
+
+def _trial_preview(series, model_task, task):
+    """Test patrols' points with the edited task: [(patrol, current, new, expected, check)]."""
+    if not series.trial_patrols.exists():
+        return []
+    model = trials.trial_model(series)
+    rows = te.preview(model, 0, model_task, replace_id=task.pk if task else None)
+    expected = {}
+    if task is not None:
+        expected = dict(
+            TrialExpectation.objects.filter(task=task).values_list("patrol_id", "points")
+        )
+    return [
+        (
+            patrol,
+            current,
+            new,
+            entry.display("piste", expected.get(patrol.id, "")),
+            trials.matches(expected.get(patrol.id, ""), new),
+        )
+        for patrol, current, new in rows
+    ]
 
 
 def _values_lost(task, keep_subtasks, keep_inputs):
@@ -331,6 +366,7 @@ def _process(request, competition, access, series, task):
         messages.error(request, _("A task needs at least one sub-task."))
 
     rows = None
+    trial_rows = None
     full_formula = ""
     if valid:
         fields = task_form.cleaned_data
@@ -347,6 +383,7 @@ def _process(request, competition, access, series, task):
             model = scoring_model(competition, [series])
             rows = te.preview(model, 0, model_task, replace_id=task.pk if task else None)
             full_formula = te.task_formula(model_task)
+            trial_rows = _trial_preview(series, model_task, task)
 
     lost = 0
     if valid and task is not None:
@@ -374,6 +411,7 @@ def _process(request, competition, access, series, task):
             blocks,
             preview_rows=rows,
             full_formula=full_formula,
+            trial_rows=trial_rows,
             lost=lost,
         )
 

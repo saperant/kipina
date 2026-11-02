@@ -312,3 +312,15 @@ button.small { padding: 0.2rem 0.6rem; font-size: 0.85rem; width: auto; }
 .task-editor .actions button { width: auto; margin: 0; }
 table.results tr.changed td { background: #fff3c4; color: #5c4400; }
 [hidden] { display: none !important; }
+
+/* Test patrols */
+.badge-error { background: #f8d9d4; color: #7a1f12; border-color: #c2412d; }
+button.link { background: none; border: none; padding: 0 0.3rem; color: var(--pico-primary); cursor: pointer; width: auto; margin: 0; }
+button.link.danger { color: #b3361f; font-size: 1.2rem; line-height: 1; }
+.trial-grid th[scope=row] input { min-width: 10rem; font-weight: 600; }
+.trial-check { text-align: center; }
+form.inline { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+form.inline button { width: auto; margin: 0; }
+table.trial-matrix td.fail { background: #f8d9d4; }
+table.trial-matrix td.pass { background: #dcefd9; }
+.trials { margin-top: 2.5rem; }

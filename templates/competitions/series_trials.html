@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load i18n guide results %}
+{% block title %}{% translate "Test patrols" %} – {{ series.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "tasks" %}{% endblock %}
+{% block content %}
+<h1>{{ series.name }}</h1>
+{% include "competitions/_series_nav.html" %}
+<p class="muted">{% translate "Points of the test patrols in every task, calculated with only the test patrols as the series. Enter their values and expected points on each task's edit page." %}</p>
+{% if passed or failed %}<p>{% blocktranslate %}{{ passed }} as expected, {{ failed }} different.{% endblocktranslate %}</p>{% endif %}
+{% if rows %}
+<div class="table-scroll wide">
+<table class="results trial-matrix">
+  <thead><tr><th scope="col">{% translate "Test patrol" %}</th>
+    {% for task in tasks %}<th scope="col" class="num"><a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}#trials" title="{{ task.number }}. {{ task.name }}">{{ task.label }}</a></th>{% endfor %}
+    <th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      {% include "competitions/_trial_name.html" with patrol=row.patrol saved=False %}
+      {% for c in row.cells %}<td class="num{% if c.check is True %} pass{% elif c.check is False %} fail{% endif %}"{% if c.expected %} title="{% translate 'Expected' %}: {{ c.expected }}"{% endif %}>{{ c.value|cell }}{% if c.check is False %} <small>({{ c.expected }})</small>{% endif %}</td>{% endfor %}
+      <td><form method="post" action="{% url 'competitions:trial_delete' slug=competition.slug patrol_pk=row.patrol.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button type="submit" class="link danger" aria-label="{% translate 'Delete' %} {{ row.patrol.name }}">×</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">{% translate "No test patrols yet." %}</p>
+{% endif %}
+<form method="post" action="{% url 'competitions:trial_add' slug=competition.slug series_pk=series.pk %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+  <button type="submit" class="secondary outline">{% translate "Add test patrol" %}</button>
+</form>
+{% endblock %}

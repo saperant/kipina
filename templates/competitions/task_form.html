@@ -113,7 +113,27 @@
     </tbody>
   </table>
   </div>
+  {% if trial_rows %}
+  <h3>{% translate "Test patrols" %}</h3>
+  <div class="table-scroll">
+  <table class="results">
+    <thead><tr><th>{% translate "Test patrol" %}</th>{% if task %}<th class="num">{% translate "Now" %}</th>{% endif %}<th class="num">{% translate "With these settings" %}</th><th class="num">{% translate "Expected" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for patrol, current, new, expected, check in trial_rows %}
+      <tr{% if task and current != new %} class="changed"{% endif %}>
+        <th scope="row">{{ patrol.name }}</th>
+        {% if task %}<td class="num">{{ current|cell }}</td>{% endif %}
+        <td class="num">{{ new|cell }}</td>
+        <td class="num">{{ expected }}</td>
+        <td>{% if check is True %}<span class="badge badge-ok">✓</span>{% elif check is False %}<span class="badge badge-error">✗</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
   <details><summary><small>{% translate "Complete formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre></details>
 </section>
 {% endif %}
+{% if task %}{% include "competitions/_trials.html" %}{% endif %}
 {% endblock %}

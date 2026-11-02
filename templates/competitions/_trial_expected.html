@@ -1,0 +1,4 @@
+{% load i18n %}<td class="{% if error %}cell-invalid{% endif %}{% if saved %} cell-saved{% endif %}"><input name="expected" value="{{ row.expected }}"
+  aria-label="{{ row.patrol.name }}, {% translate 'expected points' %}" inputmode="decimal" autocomplete="off"{% if error %} aria-invalid="true" title="{{ error }}"{% endif %}
+  hx-post="{% url 'competitions:trial_expected' slug=competition.slug task_pk=trial_task.pk patrol_pk=row.patrol.pk %}"
+  hx-trigger="change" hx-target="closest td" hx-swap="outerHTML" hx-sync="this:queue last"></td>

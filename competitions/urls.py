@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import entry_views, screen_views, series_views, setup_views, task_views, views
+from . import entry_views, screen_views, series_views, setup_views, task_views, trial_views, views
 
 app_name = "competitions"
 
@@ -66,6 +66,24 @@ urlpatterns = [
     ),
     path("c/<slug:slug>/tasks/<int:task_pk>/edit/", task_views.task_edit, name="task_edit"),
     path("c/<slug:slug>/tasks/<int:task_pk>/delete/", task_views.task_delete, name="task_delete"),
+    path(
+        "c/<slug:slug>/series/<int:series_pk>/trials/",
+        trial_views.series_trials,
+        name="series_trials",
+    ),
+    path("c/<slug:slug>/series/<int:series_pk>/trials/add/", trial_views.add, name="trial_add"),
+    path("c/<slug:slug>/trials/<int:patrol_pk>/name/", trial_views.rename, name="trial_rename"),
+    path("c/<slug:slug>/trials/<int:patrol_pk>/delete/", trial_views.delete, name="trial_delete"),
+    path(
+        "c/<slug:slug>/tasks/<int:task_pk>/trials/<int:patrol_pk>/<int:definition_pk>/",
+        trial_views.save_value,
+        name="trial_value",
+    ),
+    path(
+        "c/<slug:slug>/tasks/<int:task_pk>/trials/<int:patrol_pk>/expected/",
+        trial_views.save_expected,
+        name="trial_expected",
+    ),
     path("c/<slug:slug>/enter/", entry_views.entry_index, name="entry_index"),
     path("c/<slug:slug>/progress/", screen_views.progress, name="progress"),
     path("c/<slug:slug>/screen/", screen_views.screen_index, name="screen_index"),

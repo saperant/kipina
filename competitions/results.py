@@ -13,8 +13,11 @@ from .cache import cached
 from .models import InputValue, JuryOverride, Series
 
 
-def scoring_model(competition, series_list=None):
-    """Build the engine's model for the given series (default: all)."""
+def scoring_model(competition, series_list=None, *, with_inputs=True):
+    """Build the engine's model for the given series (default: all).
+
+    ``with_inputs=False`` leaves out entered values and jury decisions
+    (for calculating test patrols)."""
     if series_list is None:
         series_list = list(competition.series.all())
     series_ids = [s.pk for s in series_list]
@@ -74,6 +77,8 @@ def scoring_model(competition, series_list=None):
                 )
             model_series.tasks.append(task)
         result.series.append(model_series)
+    if not with_inputs:
+        return result
 
     for patrol_id, definition_id, value, verification, pk in (
         InputValue.objects.filter(patrol__series__in=series_ids)

@@ -1,0 +1,4 @@
+{% load i18n %}<th scope="row" class="{% if saved %}cell-saved{% endif %}"><input name="name" value="{{ patrol.name }}" maxlength="100"
+  aria-label="{% translate 'Name of the test patrol' %}" autocomplete="off"
+  hx-post="{% url 'competitions:trial_rename' slug=competition.slug patrol_pk=patrol.pk %}"
+  hx-trigger="change" hx-target="closest th" hx-swap="outerHTML"></th>
