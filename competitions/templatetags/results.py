@@ -36,3 +36,11 @@ def cell(value):
             text,
         )
     return text
+
+
+@register.filter
+def input_name(index):
+    """Name of the n-th input or sub-task: a, b, c…"""
+    from competitions.task_editor import NAMES
+
+    return NAMES[index] if 0 <= index < len(NAMES) else "?"

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Copy tasks" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "tasks" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% blocktranslate with name=series.name %}Copy tasks to {{ name }}{% endblocktranslate %}</h1>
+  <p class="muted">{% translate "The task definitions are copied, not their results. Copies are not marked as checked." %}</p>
+  <form method="post">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Copy" %}</button>
+  </form>
+</article>
+{% endblock %}

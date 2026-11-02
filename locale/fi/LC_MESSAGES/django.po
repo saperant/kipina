@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:17+0200\n"
+"POT-Creation-Date: 2026-11-02 07:29+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -509,6 +509,199 @@ msgid ""
 "This deletes patrol %(patrol)s and the %(count)s results entered for it."
 msgstr "Tämä poistaa vartion %(patrol)s ja sille syötetyt %(count)s tulosta."
 
+msgid "Points entered directly"
+msgstr "Pisteet syötetään suoraan"
+
+msgid "Result → points"
+msgstr "Tulos → pisteet"
+
+msgid "Time → points"
+msgstr "Aika → pisteet"
+
+msgid "Start and end time → points"
+msgstr "Alku- ja loppuaika → pisteet"
+
+msgid "Own performance formula → points"
+msgstr "Oma suorituskaava → pisteet"
+
+msgid "Own points formula"
+msgstr "Oma pistekaava"
+
+msgid "Template and parameters (advanced)"
+msgstr "Pohja ja parametrit (edistynyt)"
+
+#, python-format
+msgid "%(what)s: enter a number."
+msgstr "%(what)s: anna luku."
+
+#, python-format
+msgid "%(what)s is required."
+msgstr "%(what)s puuttuu."
+
+#, python-format
+msgid "%(what)s: enter a time."
+msgstr "%(what)s: anna aika."
+
+#, python-format
+msgid "Parameters, line %(line)s: write name = value."
+msgstr "Parametrit, rivi %(line)s: kirjoita nimi = arvo."
+
+#, python-format
+msgid "Parameter %(name)s is given twice."
+msgstr "Parametri %(name)s on annettu kahdesti."
+
+msgid "Add at least one input (give it a description)."
+msgstr "Lisää vähintään yksi syöte (anna sille kuvaus)."
+
+msgid "Too many inputs."
+msgstr "Liikaa syötteitä."
+
+msgid "Write the points formula."
+msgstr "Kirjoita pistekaava."
+
+msgid "Write the formula template."
+msgstr "Kirjoita kaavapohja."
+
+msgid "Write the performance formula."
+msgstr "Kirjoita suorituskaava."
+
+msgid "Points"
+msgstr "Pisteet"
+
+msgid "Full points performance"
+msgstr "Täysien pisteiden suoritus"
+
+msgid "Factor of the median"
+msgstr "Mediaanin kerroin"
+
+msgid "Zero points performance"
+msgstr "Nollapisteiden suoritus"
+
+msgid "Correct answer"
+msgstr "Oikea vastaus"
+
+msgid "Letters, numbers, spaces and _."
+msgstr "Kirjaimia, numeroita, välilyöntejä ja _."
+
+msgid "Shown as the column heading in results, if given."
+msgstr "Näytetään tulosten sarakeotsikkona, jos annettu."
+
+msgid "Points above this are flagged and not counted."
+msgstr "Tätä suuremmat pisteet merkitään eikä niitä lasketa."
+
+msgid ""
+"How the sub-tasks make the task's points: ss = their sum, or e.g. (a+b)*c."
+msgstr "Miten tehtävän pisteet lasketaan osatehtävistä: ss = summa, tai esim. (a+b)*c."
+
+msgid "A link to the task instructions (optional)."
+msgstr "Linkki rastikäskyyn (vapaaehtoinen)."
+
+msgid "Use letters, numbers, spaces and _."
+msgstr "Käytä kirjaimia, numeroita, välilyöntejä ja _."
+
+msgid "The series already has a task with this name."
+msgstr "Sarjassa on jo tämänniminen tehtävä."
+
+msgid "Enter a number."
+msgstr "Anna luku."
+
+msgid "The formula contains characters that are not allowed."
+msgstr "Kaavassa on merkkejä, joita ei sallita."
+
+msgid "The link must start with http:// or https://."
+msgstr "Linkin pitää alkaa http:// tai https://."
+
+msgid "Type"
+msgstr "Tyyppi"
+
+msgid "Formula"
+msgstr "Kaava"
+
+msgid "Parameters"
+msgstr "Parametrit"
+
+msgid "One per line: name = value"
+msgstr "Yksi riviä kohti: nimi = arvo"
+
+msgid "Full points for"
+msgstr "Täydet pisteet saa"
+
+msgid "the largest result"
+msgstr "suurin tulos"
+
+msgid "the smallest result"
+msgstr "pienin tulos"
+
+msgid "a fixed result"
+msgstr "kiinteä tulos"
+
+msgid "Fixed full points result"
+msgstr "Täysien pisteiden kiinteä tulos"
+
+msgid "Zero points for"
+msgstr "Nolla pistettä saa"
+
+msgid "factor × median of the patrols' results"
+msgstr "kerroin × vartioiden tulosten mediaani"
+
+msgid "Factor"
+msgstr "Kerroin"
+
+msgid "Usually 1.5 when the smallest is best, 0.5 when the largest."
+msgstr "Yleensä 1,5 kun pienin on paras, 0,5 kun suurin."
+
+msgid "Fixed zero points result"
+msgstr "Nollapisteiden kiinteä tulos"
+
+msgid "Estimation: the closer to the correct answer, the better"
+msgstr "Arviointi: mitä lähempänä oikeaa vastausta, sitä parempi"
+
+msgid "Remove this sub-task"
+msgstr "Poista tämä osatehtävä"
+
+msgid "Description"
+msgstr "Kuvaus"
+
+msgid "Check the fields of this sub-task."
+msgstr "Tarkista tämän osatehtävän kentät."
+
+msgid "A task needs at least one sub-task."
+msgstr "Tehtävässä pitää olla vähintään yksi osatehtävä."
+
+#, python-format
+msgid "The formula has an error: %(error)s"
+msgstr "Kaavassa on virhe: %(error)s"
+
+#, python-format
+msgid ""
+"Saving would delete %(count)s entered values of removed inputs. Tick the "
+"confirmation to save anyway."
+msgstr "Tallentaminen poistaisi %(count)s poistettujen syötteiden arvoa. Rastita vahvistus, jos haluat silti tallentaa."
+
+#, python-format
+msgid "Task %(name)s saved."
+msgstr "Tehtävä %(name)s tallennettu."
+
+#, python-format
+msgid "Task %(name)s deleted."
+msgstr "Tehtävä %(name)s poistettu."
+
+#, python-format
+msgid "Delete task %(name)s?"
+msgstr "Poistetaanko tehtävä %(name)s?"
+
+#, python-format
+msgid "This also deletes %(count)s entered values."
+msgstr "Samalla poistetaan %(count)s syötettyä arvoa."
+
+#, python-format
+msgid "Copied %(count)s tasks."
+msgstr "Kopioitiin %(count)s tehtävää."
+
+#, python-format
+msgid "Not copied, the series already has a task with the same name: %(names)s"
+msgstr "Ei kopioitu, sarjassa on jo samanniminen tehtävä: %(names)s"
+
 msgid "not entered or not checked"
 msgstr "syöttämättä tai tarkistamatta"
 
@@ -610,6 +803,9 @@ msgstr "Tulokset"
 
 msgid "Series and patrols"
 msgstr "Sarjat ja vartiot"
+
+msgid "Tasks and formulas"
+msgstr "Tehtävät ja kaavat"
 
 msgid "Importing from old Kipa"
 msgstr "Tuonti vanhasta Kipasta"
@@ -989,11 +1185,9 @@ msgstr[0] "%(n)s tehtävä"
 msgstr[1] "%(n)s tehtävää"
 
 msgid ""
-"This competition has no series yet. Series, patrols and tasks can be "
-"imported from old Kipa; editing them in Kipinä comes later."
-msgstr ""
-"Kisassa ei ole vielä sarjoja. Sarjat, vartiot ja tehtävät voi tuoda vanhasta "
-"Kipasta; niiden muokkaus Kipinässä tulee myöhemmin."
+"This competition has no series yet. Add one, or import a competition from "
+"old Kipa."
+msgstr "Kisassa ei ole vielä sarjoja. Lisää sarja tai tuo kisa vanhasta Kipasta."
 
 msgid "Progress"
 msgstr "Laskennan tilanne"
@@ -1090,9 +1284,6 @@ msgstr "Kilpailun ulkopuolella tai keskeyttäneet"
 msgid "Edit patrol"
 msgstr "Muokkaa vartiota"
 
-msgid "Points"
-msgstr "Pisteet"
-
 msgid "Max"
 msgstr "Maksimi"
 
@@ -1162,6 +1353,12 @@ msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
 msgid "Projector screen"
 msgstr "Heijastinnäkymä"
 
+msgid "Add task"
+msgstr "Lisää tehtävä"
+
+msgid "Copy tasks from other series"
+msgstr "Kopioi tehtäviä muista sarjoista"
+
 #, python-format
 msgid "max %(p)s p"
 msgstr "max %(p)s p"
@@ -1172,17 +1369,14 @@ msgstr "tarkistamatta"
 msgid "Task formula"
 msgstr "Tehtävän kaava"
 
+msgid "Edit task"
+msgstr "Muokkaa tehtävää"
+
 msgid "Sub-task"
 msgstr "Osatehtävä"
 
 msgid "Inputs"
 msgstr "Syötteet"
-
-msgid "Formula"
-msgstr "Kaava"
-
-msgid "Parameters"
-msgstr "Parametrit"
 
 msgid "Delete"
 msgstr "Poista"
@@ -1202,6 +1396,21 @@ msgstr "Tallenna ja lisää seuraava"
 
 msgid "Delete…"
 msgstr "Poista…"
+
+msgid "Copy tasks"
+msgstr "Kopioi tehtäviä"
+
+#, python-format
+msgid "Copy tasks to %(name)s"
+msgstr "Kopioi tehtäviä sarjaan %(name)s"
+
+msgid ""
+"The task definitions are copied, not their results. Copies are not marked as "
+"checked."
+msgstr "Tehtävien määritykset kopioidaan, tulokset eivät. Kopioita ei merkitä tarkistetuiksi."
+
+msgid "Copy"
+msgstr "Kopioi"
 
 msgid "First entry"
 msgstr "Ensimmäinen syöttö"
@@ -1231,6 +1440,81 @@ msgstr "Merkitse tarkistamattomaksi"
 
 msgid "Mark as checked: show results"
 msgstr "Merkitse tarkistetuksi: näytä tulokset"
+
+msgid "New task"
+msgstr "Uusi tehtävä"
+
+#, python-format
+msgid "Sub-task %(name)s"
+msgstr "Osatehtävä %(name)s"
+
+msgid "Performance formula"
+msgstr "Suorituskaava"
+
+msgid "Points formula"
+msgstr "Pistekaava"
+
+msgid "Formula template"
+msgstr "Kaavapohja"
+
+msgid ""
+"The patrol's performance from the inputs, e.g. a+b or a*(1-b/1200). Points "
+"are then given as below."
+msgstr "Vartion suoritus syötteistä, esim. a+b tai a*(1-b/1200). Pisteet annetaan siitä alla olevalla tavalla."
+
+msgid ""
+"The points directly, e.g. min([a+b, 10]). Refer to all patrols with a dot: "
+"max(.a) is the best a of the series."
+msgstr "Pisteet suoraan, esim. min([a+b, 10]). Pisteellä viitataan kaikkiin vartioihin: max(.a) on sarjan paras a."
+
+msgid ""
+"Parameters are substituted into the template by name. For formulas that fit "
+"no other type."
+msgstr "Parametrit sijoitetaan pohjaan nimen perusteella. Kaavoille, jotka eivät sovi muihin tyyppeihin."
+
+msgid "Input"
+msgstr "Syöte"
+
+msgid "An input without a description is removed."
+msgstr "Syöte ilman kuvausta poistetaan."
+
+msgid "More inputs"
+msgstr "Lisää syötteitä"
+
+msgid "Times as h:mm:ss."
+msgstr "Ajat muodossa h:mm:ss."
+
+msgid "Fixed results and the correct answer may be formulas."
+msgstr "Kiinteät tulokset ja oikea vastaus voivat olla kaavoja."
+
+msgid "Add sub-task"
+msgstr "Lisää osatehtävä"
+
+#, python-format
+msgid "Delete %(n)s entered value of removed inputs"
+msgid_plural "Delete %(n)s entered values of removed inputs"
+msgstr[0] "Poista %(n)s poistettujen syötteiden arvo"
+msgstr[1] "Poista %(n)s poistettujen syötteiden arvoa"
+
+msgid "Preview points"
+msgstr "Esikatsele pisteet"
+
+msgid "Preview"
+msgstr "Esikatselu"
+
+msgid ""
+"Points with the entered results, as if the task were checked. Nothing has "
+"been saved yet."
+msgstr "Pisteet syötetyillä tuloksilla, ikään kuin tehtävä olisi tarkistettu. Mitään ei ole vielä tallennettu."
+
+msgid "Now"
+msgstr "Nyt"
+
+msgid "With these settings"
+msgstr "Näillä asetuksilla"
+
+msgid "Complete formula"
+msgstr "Koko kaava"
 
 msgid "Help topics"
 msgstr "Ohjeen aiheet"

@@ -1,0 +1,26 @@
+<p>Tehtävä koostuu yhdestä tai useammasta <strong>osatehtävästä</strong> (a, b, c…). Osatehtävällä on <strong>syötteet</strong>, jotka tuomarit syöttävät jokaiselle vartiolle, ja tyyppi, joka kertoo miten syötteistä tulee pisteet. Tehtävän pisteet lasketaan osatehtävistä: oletuksena niiden summa (<code>ss</code>) tai kaava kuten <code>(a+b)*c</code>.</p>
+<h3>Osatehtävien tyypit</h3>
+<table>
+  <tr><th>Pisteet syötetään suoraan</th><td>Tuomari syöttää pisteet (yksi luku). Vanhassa Kipassa ”kisapiste”.</td></tr>
+  <tr><th>Tulos → pisteet</th><td>Yksi luku, esim. metrit tai oikeat vastaukset, muutetaan pisteiksi (ks. alla). ”Raakapiste”.</td></tr>
+  <tr><th>Aika → pisteet</th><td>Yksi aika (h:mm:ss) muutetaan pisteiksi. ”Kokonaisaika”.</td></tr>
+  <tr><th>Alku- ja loppuaika → pisteet</th><td>Kaksi aikaa; niiden erotus muutetaan pisteiksi. ”Aikaväli”.</td></tr>
+  <tr><th>Oma suorituskaava → pisteet</th><td>Vapaat syötteet; kirjoitat, miten niistä tulee suoritus, esim. <code>a+b</code> tai <code>a*(1-b/1200)</code>, joka sitten muutetaan pisteiksi. ”Vapaa kaava”.</td></tr>
+  <tr><th>Oma pistekaava</th><td>Vapaat syötteet; kirjoitat pistekaavan itse. ”Puhdas kaava”.</td></tr>
+  <tr><th>Pohja ja parametrit</th><td>Vanhan Kipan kaavoille, jotka eivät sovi muihin tyyppeihin. Näytetään sellaisinaan, joten mikään ei muutu, jos et muokkaa niitä.</td></tr>
+</table>
+<h3>Miten tuloksesta tulee pisteet</h3>
+<p>Valitse, mikä tulos saa <strong>täydet pisteet</strong> (vartioiden suurin tai pienin tulos tai kiinteä tulos) ja mikä <strong>nolla pistettä</strong> (kerroin × vartioiden mediaani tai kiinteä tulos). Pisteet interpoloidaan suoraviivaisesti näiden välillä, eivätkä ne mene alle nollan tai yli täysien pisteiden.</p>
+<ul>
+  <li>Tietovisa, 30 kysymystä, 4 pistettä: täydet pisteet kiinteällä tuloksella <code>30</code>, nolla kiinteällä <code>0</code>, pisteet <code>4</code>.</li>
+  <li>Keihäs, pisin paras, 6 pistettä: täydet pisteet suurimmalle tulokselle, nolla 0,5 × mediaani.</li>
+  <li>Esterata, nopein paras: täydet pisteet pienimmälle ajalle, nolla 1,5 × mediaani.</li>
+</ul>
+<p><strong>Arviointi</strong>: ratkaisee etäisyys oikeasta vastauksesta (valitse täysille pisteille ”pienin tulos”).</p>
+<h3>Kaavat</h3>
+<p>Syötteisiin viitataan niiden nimillä: <code>a</code>, <code>b</code>… osatehtävän sisällä. Laskutoimitukset <code>+ - * /</code> ja sulut toimivat. Piste viittaa sarjan kaikkiin vartioihin: <code>.a</code> on kaikkien syöte a, joten <code>max(.a)</code> on niistä paras. Funktiot: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (mediaani), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(ehto, niin, muuten)</code>, <code>interpoloi(x, täydet, pisteet, nolla)</code>, <code>aikavali(alku, loppu)</code>.</p>
+<h3>Tarkista ennen tallennusta</h3>
+<p><strong>Esikatsele pisteet</strong> laskee jokaisen vartion pisteet tähän mennessä syötetyillä tuloksilla nykyisten pisteiden viereen tallentamatta mitään. Muuttuneet rivit korostetaan. Virheellistä kaavaa ei voi tallentaa.</p>
+<p>Osatehtävän tai syötteen poistaminen poistaa myös sen syötetyt arvot; tämä pitää ensin vahvistaa. Tehtävän tulokset näytetään vasta, kun se on merkitty tarkistetuksi sen syöttösivulla.</p>
+<h3>Kopioiminen</h3>
+<p>Kun usealla sarjalla on samat tehtävät, tee ne yhteen sarjaan ja käytä muiden sarjojen Tehtävät-välilehdellä toimintoa <strong>Kopioi tehtäviä muista sarjoista</strong>.</p>

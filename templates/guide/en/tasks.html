@@ -1,0 +1,26 @@
+<p>A task consists of one or more <strong>sub-tasks</strong> (a, b, c…). Each sub-task has <strong>inputs</strong> that judges enter for every patrol, and a type that says how the inputs become points. The task's points come from its sub-tasks: by default their sum (<code>ss</code>), or a formula such as <code>(a+b)*c</code>.</p>
+<h3>Sub-task types</h3>
+<table>
+  <tr><th>Points entered directly</th><td>The judge enters the points (one number).</td></tr>
+  <tr><th>Result → points</th><td>One number, e.g. metres or correct answers, turned into points (see below).</td></tr>
+  <tr><th>Time → points</th><td>One time (h:mm:ss), turned into points.</td></tr>
+  <tr><th>Start and end time → points</th><td>Two times; the difference is turned into points.</td></tr>
+  <tr><th>Own performance formula → points</th><td>Any inputs; you write how they make the performance, e.g. <code>a+b</code> or <code>a*(1-b/1200)</code>, which is then turned into points.</td></tr>
+  <tr><th>Own points formula</th><td>Any inputs; you write the points formula yourself.</td></tr>
+  <tr><th>Template and parameters</th><td>For formulas from old Kipa that fit no other type. Shown as they are stored, so nothing changes unless you edit them.</td></tr>
+</table>
+<h3>How a result becomes points</h3>
+<p>Choose which result gets <strong>full points</strong> (the largest or smallest of all patrols, or a fixed result) and which gets <strong>zero points</strong> (a factor times the median of the patrols, or a fixed result). Points are interpolated linearly between them and never go below 0 or above the full points.</p>
+<ul>
+  <li>Quiz with 30 questions for 4 points: full points for fixed <code>30</code>, zero for fixed <code>0</code>, points <code>4</code>.</li>
+  <li>Javelin, longest best, 6 points: full points for the largest result, zero for 0.5 × median.</li>
+  <li>Obstacle course, fastest best: full points for the smallest time, zero for 1.5 × median.</li>
+</ul>
+<p><strong>Estimation</strong>: the distance to the correct answer counts (choose “the smallest result” for full points).</p>
+<h3>Formulas</h3>
+<p>Inputs are referred to by their names: <code>a</code>, <code>b</code>… inside the sub-task. Arithmetic <code>+ - * /</code> and parentheses work. A dot refers to all patrols of the series: <code>.a</code> is everybody's input a, so <code>max(.a)</code> is the best of them. Functions: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (median), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(condition, then, else)</code>, <code>interpoloi(x, full, points, zero)</code>, <code>aikavali(start, end)</code>.</p>
+<h3>Check before saving</h3>
+<p><strong>Preview points</strong> calculates the points of every patrol with the results entered so far, next to the current points, without saving. Changed rows are highlighted. A formula with an error cannot be saved.</p>
+<p>Removing a sub-task or an input deletes its entered values; you are asked to confirm first. A task's results are shown only after it has been marked as checked on its entry page.</p>
+<h3>Copying</h3>
+<p>When several series have the same tasks, make them in one series and use <strong>Copy tasks from other series</strong> on the other series' Tasks tab.</p>

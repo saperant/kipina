@@ -1,0 +1,119 @@
+{% extends "base.html" %}{% load i18n guide static results %}
+{% block title %}{% if task %}{{ task }}{% else %}{% translate "New task" %}{% endif %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "tasks" %}{% endblock %}
+{% block content %}
+<script src="{% static 'js/task_editor.js' %}" defer></script>
+<hgroup>
+  <h1>{% if task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
+  <p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>
+</hgroup>
+<form method="post" action="#preview" class="task-editor" novalidate>
+  {% csrf_token %}
+  <button type="submit" name="action" value="preview" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
+  {% if form.non_field_errors %}<p class="message message-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  <div class="task-fields">
+    {% with field=form.number %}{% include "competitions/_field.html" %}{% endwith %}
+    {% with field=form.name %}{% include "competitions/_field.html" %}{% endwith %}
+    {% with field=form.short_name %}{% include "competitions/_field.html" %}{% endwith %}
+    {% with field=form.max_points %}{% include "competitions/_field.html" %}{% endwith %}
+    {% with field=form.formula %}{% include "competitions/_field.html" %}{% endwith %}
+    {% with field=form.instructions_url %}{% include "competitions/_field.html" %}{% endwith %}
+  </div>
+
+  <input type="hidden" name="subtask_count" value="{{ blocks|length }}">
+  {% for block in blocks %}{% with f=block.form i=forloop.counter0 %}
+  <fieldset class="subtask" data-subtask>
+    <legend>{% blocktranslate with name=block.name %}Sub-task {{ name }}{% endblocktranslate %}</legend>
+    {% for error in block.errors %}<p class="message message-error">{{ error }}</p>{% endfor %}
+    {{ f.id }}
+    {% with field=f.kind %}{% include "competitions/_field.html" %}{% endwith %}
+
+    <div data-kinds="vk pk custom">
+      <label for="{{ f.formula.id_for_label }}">
+        <span data-kinds="vk">{% translate "Performance formula" %}</span>
+        <span data-kinds="pk">{% translate "Points formula" %}</span>
+        <span data-kinds="custom">{% translate "Formula template" %}</span>
+      </label>
+      {{ f.formula }}
+      <small class="muted" data-kinds="vk">{% translate "The patrol's performance from the inputs, e.g. a+b or a*(1-b/1200). Points are then given as below." %}</small>
+      <small class="muted" data-kinds="pk">{% translate "The points directly, e.g. min([a+b, 10]). Refer to all patrols with a dot: max(.a) is the best a of the series." %}</small>
+      <small class="muted" data-kinds="custom">{% translate "Parameters are substituted into the template by name. For formulas that fit no other type." %}</small>
+    </div>
+    <div data-kinds="custom">{% with field=f.parameters %}{% include "competitions/_field.html" %}{% endwith %}</div>
+
+    <table class="inputs">
+      <thead><tr><th>{% translate "Input" %}</th><th>{% translate "Description" %}</th><th data-kinds="vk pk custom">{% translate "Type" %}</th></tr></thead>
+      <tbody>
+      {% for input in block.inputs %}
+        <tr data-input-row>
+          <td><code>{{ forloop.counter0|input_name }}</code>{{ input.id }}</td>
+          <td>{{ input.label }}</td>
+          <td data-kinds="vk pk custom">{{ input.kind }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <input type="hidden" name="s{{ i }}-input_count" value="{{ block.inputs|length }}">
+    <p data-kinds="vk pk custom"><small class="muted">{% translate "An input without a description is removed." %}</small>
+      <button type="submit" name="action" value="add-inputs-{{ i }}" class="secondary outline small">{% translate "More inputs" %}</button></p>
+
+    <div data-kinds="rp ka ala vk" class="points-rule">
+      {% with field=f.points %}{% include "competitions/_field.html" %}{% endwith %}
+      <div class="rule">
+        {% with field=f.best_mode %}{% include "competitions/_field.html" %}{% endwith %}
+        {% with field=f.best_value %}{% include "competitions/_field.html" %}{% endwith %}
+      </div>
+      <div class="rule">
+        {% with field=f.zero_mode %}{% include "competitions/_field.html" %}{% endwith %}
+        {% with field=f.zero_factor %}{% include "competitions/_field.html" %}{% endwith %}
+        {% with field=f.zero_value %}{% include "competitions/_field.html" %}{% endwith %}
+      </div>
+      <div class="rule" data-kinds="rp ka vk">
+        {% with field=f.estimate %}{% include "competitions/_field.html" %}{% endwith %}
+        {% with field=f.correct %}{% include "competitions/_field.html" %}{% endwith %}
+      </div>
+      <small class="muted" data-kinds="ka ala">{% translate "Times as h:mm:ss." %}</small>
+      <small class="muted" data-kinds="vk">{% translate "Fixed results and the correct answer may be formulas." %}</small>
+    </div>
+    {% with field=f.remove %}{% include "competitions/_field.html" %}{% endwith %}
+  </fieldset>
+  {% endwith %}{% endfor %}
+  <p><button type="submit" name="action" value="add-subtask" class="secondary outline">{% translate "Add sub-task" %}</button></p>
+
+  {% if lost %}
+    <label class="message message-warning"><input type="checkbox" name="confirm_delete" value="1">
+      {% blocktranslate count n=lost %}Delete {{ n }} entered value of removed inputs{% plural %}Delete {{ n }} entered values of removed inputs{% endblocktranslate %}</label>
+  {% endif %}
+  <div class="actions">
+    <button type="submit" name="action" value="save">{% translate "Save" %}</button>
+    <button type="submit" name="action" value="save-new" class="secondary">{% translate "Save and add another" %}</button>
+    <button type="submit" name="action" value="preview" class="secondary outline">{% translate "Preview points" %}</button>
+    {% if task %}<a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}
+  </div>
+</form>
+
+{% if preview_rows is not None %}
+<section id="preview">
+  <h2>{% translate "Preview" %}</h2>
+  <p class="muted">{% translate "Points with the entered results, as if the task were checked. Nothing has been saved yet." %}</p>
+  <div class="table-scroll">
+  <table class="results">
+    <thead><tr><th>{% translate "Patrol" %}</th>{% if task %}<th class="num">{% translate "Now" %}</th>{% endif %}<th class="num">{% translate "With these settings" %}</th></tr></thead>
+    <tbody>
+    {% for patrol, current, new in preview_rows %}
+      <tr{% if task and current != new %} class="changed"{% endif %}>
+        <th scope="row"><span class="patrol-number">{{ patrol.number }}</span> {{ patrol.name }}</th>
+        {% if task %}<td class="num">{{ current|cell }}</td>{% endif %}
+        <td class="num">{{ new|cell }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3" class="muted">{% translate "No patrols in this series yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <details><summary><small>{% translate "Complete formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre></details>
+</section>
+{% endif %}
+{% endblock %}

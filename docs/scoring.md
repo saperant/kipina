@@ -78,11 +78,34 @@ path or a function), but replaces the dangerous and slow parts:
 | `None` | formula error (syntax, division by zero, …) |
 | `"x (?)"` | score above the task's max points; legacy leaves it out of the total |
 
+## Task editor (`competitions/task_editor.py`, `task_views.py`)
+
+Users keep the old Kipa formula language: the stored data is exactly what old
+Kipa stores (sub-task type, formula template, parameters, input definitions),
+so imports, the engine and the golden tests need nothing new. The editor
+offers old Kipa's sub-task types as structured choices (best/zero point,
+points, estimation) and generates the standard template and parameters.
+
+* **Lossless.** A stored sub-task is shown as a type only if saving it
+  unchanged would store the same values (`from_subtask` checks the round
+  trip); anything else is shown as *template and parameters* text. Saving a
+  standard sub-task keeps whichever of the three historical template versions
+  it had, keeps parameters the editor doesn't manage, and keeps parameter
+  order (substitution order matters). `test_saving_every_task_unchanged_keeps_results`
+  re-saves every task of every fixture through the editor and requires
+  identical results (old Kipa's own `testTehtavanUudelleenTallennus`).
+* **Values follow ids.** Sub-tasks and inputs are matched by id, renamed
+  a, b, c… by position, so entered values stay with their input. Saving that
+  would delete entered values needs an explicit confirmation.
+* **Checked before saving.** The complete task formula must parse;
+  *Preview points* runs the engine on the series with the edited task (as if
+  checked) and shows current vs new points per patrol.
+* Task names follow old Kipa (`\w` and spaces), because names are used in
+  formulas; uniqueness in the series is checked when a name changes.
+* Tasks can be copied between series (definitions only, not marked checked).
+
 ## Planned
 
-* A structured scoring model for new competitions (direct points, sum,
-  interpolation, free expression) that compiles to the same evaluator; the
-  legacy templates map onto it (legacy/kipa-spec/09 §9.3).
 * A "new rules" profile that fixes the quirks in legacy/kipa-spec/07
   (C1–C16), with a report of differences against the legacy profile.
 * A structured calculation trace for the task editor.
