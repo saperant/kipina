@@ -8,7 +8,7 @@ from django.utils import translation
 
 from competitions import entry
 from competitions.importer import import_backup
-from competitions.models import AccessCode, InputValue, Membership, Role
+from competitions.models import AccessCode, InputDefinition, InputValue, Membership, Role
 from competitions.results import series_results
 
 DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fixtures"
@@ -33,6 +33,9 @@ DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fix
         ("aika", "0:05", "300"),
         ("aika", "12.30.00", "45000"),
         ("aika", "3723", "3723"),
+        ("aika", "h", "h"),
+        ("aika", " H ", "h"),
+        ("aika", "e", "e"),
     ],
 )
 def test_parse(kind, typed, stored):
@@ -40,7 +43,8 @@ def test_parse(kind, typed, stored):
 
 
 @pytest.mark.parametrize(
-    ("kind", "typed"), [("piste", "abc"), ("piste", "nan"), ("aika", "1:75:00")]
+    ("kind", "typed"),
+    [("piste", "abc"), ("piste", "nan"), ("aika", "1:75:00"), ("aika", "hylätty")],
 )
 def test_parse_rejects(kind, typed):
     with pytest.raises(entry.InvalidValue):
@@ -313,3 +317,20 @@ def test_dropped_out_patrol_cells_are_read_only(client, user, setup):
     assert "cell-invalid" in response.content.decode()
     after = InputValue.objects.filter(patrol=patrol, definition=definition).first()
     assert (before and before.value) == (after and after.value)
+
+
+@pytest.mark.django_db
+def test_time_cell_takes_h_and_opens_a_letter_keyboard(client, user, setup):
+    competition, task, patrol, definition = setup
+    InputDefinition.objects.filter(pk=definition.pk).update(kind="aika")
+    definition.refresh_from_db()
+    client.force_login(user)
+    response = post_cell(client, competition, task, patrol, definition, "h")
+    assert response.status_code == 200
+    assert InputValue.objects.get(patrol=patrol, definition=definition).value == "h"
+    page = client.get(
+        reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
+    ).content.decode()
+    name = f'name="c-{patrol.pk}-{definition.pk}"'
+    cell = page[page.index(name) : page.index(name) + 400]
+    assert 'inputmode="text"' in cell
