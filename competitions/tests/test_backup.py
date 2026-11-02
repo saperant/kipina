@@ -1,0 +1,119 @@
+import io
+from pathlib import Path
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+
+from competitions import trials
+from competitions.backup import export_xml
+from competitions.importer import ImportError_, import_backup, replace_from_backup
+from competitions.models import AccessCode, Membership, Role, Task, TrialExpectation
+from competitions.results import scoring_model
+from scoring import golden
+
+pytestmark = pytest.mark.django_db
+
+DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fixtures"
+FIXTURES = sorted(
+    p.name.removesuffix(".xml.gz")
+    for p in DATA.glob("*.xml.gz")
+    if p.name.removesuffix(".xml.gz") not in {"paska", "kisa_b"}
+)
+
+
+def exported(competition):
+    buffer = io.BytesIO()
+    export_xml(competition, buffer)
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize("fixture", FIXTURES)
+def test_export_and_reimport_gives_the_same_results(user, fixture):
+    original = import_backup(
+        DATA / f"{fixture}.xml.gz", name=fixture, slug="a", owner=user
+    ).competition
+    copy = import_backup(exported(original), name=fixture, slug="b", owner=user).competition
+    assert golden.snapshot(scoring_model(copy)) == golden.snapshot(scoring_model(original))
+
+
+@pytest.fixture
+def kisa_a(user):
+    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+
+
+def test_test_patrols_are_in_the_backup(user, kisa_a):
+    task = Task.objects.filter(series__competition=kisa_a).first()
+    patrol = trials.add_patrol(task.series, "Yliaika")
+    definition = task.subtasks.first().inputs.first()
+    patrol.values.create(definition=definition, value="5")
+    TrialExpectation.objects.create(patrol=patrol, task=task, points="2.5")
+    data = exported(kisa_a)
+    assert b"kipina.testivartio" in data
+    copy = import_backup(data, name="Copy", slug="copy", owner=user).competition
+    copied = copy.series.get(name=task.series.name).trial_patrols.get()
+    assert copied.name == "Yliaika"
+    assert copied.values.get().value == "5"
+    assert copied.expectations.get().points == "2.5"
+
+
+def test_replace_keeps_members_and_relinks_codes(user, kisa_a, make_user):
+    judge = make_user("judge")
+    Membership.objects.create(competition=kisa_a, user=judge, role=Role.JUDGE)
+    task = Task.objects.filter(series__competition=kisa_a).first()
+    code, _raw = AccessCode.create(competition=kisa_a, label="Rasti 1")
+    code.tasks.set([task])
+    key = (task.series.name, task.name)
+    backup = exported(kisa_a)
+    before = golden.snapshot(scoring_model(kisa_a))
+
+    report = replace_from_backup(kisa_a, backup)
+    kisa_a.refresh_from_db()
+    assert golden.snapshot(scoring_model(kisa_a)) == before
+    assert Membership.objects.filter(competition=kisa_a, user=judge).exists()
+    code.refresh_from_db()
+    assert code.revoked_at is None
+    (new_task,) = code.tasks.all()
+    assert (new_task.series.name, new_task.name) == key
+    assert new_task.pk != task.pk
+    assert not report.warnings
+
+
+def test_replace_revokes_codes_whose_tasks_are_gone(user, kisa_a):
+    other = import_backup(DATA / "summa.xml.gz", name="S", slug="s", owner=user).competition
+    task = Task.objects.filter(series__competition=kisa_a).first()
+    code, _raw = AccessCode.create(competition=kisa_a, label="Rasti 1")
+    code.tasks.set([task])
+    report = replace_from_backup(kisa_a, exported(other))
+    code.refresh_from_db()
+    assert code.revoked_at is not None
+    assert report.warnings
+
+
+def test_failed_replace_changes_nothing(user, kisa_a):
+    before = golden.snapshot(scoring_model(kisa_a))
+    with pytest.raises(ImportError_):
+        replace_from_backup(kisa_a, b"<not xml")
+    assert golden.snapshot(scoring_model(kisa_a)) == before
+
+
+def test_backup_and_replace_views(client, user, kisa_a, make_user):
+    client.force_login(user)
+    response = client.get(reverse("competitions:backup", kwargs={"slug": kisa_a.slug}))
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/xml"
+    assert "attachment" in response["Content-Disposition"]
+    url = reverse("competitions:replace", kwargs={"slug": kisa_a.slug})
+    upload = SimpleUploadedFile("b.xml", response.content)
+    response = client.post(url, {"file": upload})  # not confirmed
+    assert response.status_code == 200
+    upload = SimpleUploadedFile("b.xml", exported(kisa_a))
+    response = client.post(url, {"file": upload, "confirm": "on"})
+    assert response.status_code == 302
+
+    organiser = make_user("org")
+    Membership.objects.create(competition=kisa_a, user=organiser, role=Role.ORGANISER)
+    client.force_login(organiser)
+    assert client.get(url).status_code == 403  # replacing needs the owner
+    backup = reverse("competitions:backup", kwargs={"slug": kisa_a.slug})
+    assert client.get(backup).status_code == 200

@@ -10,6 +10,10 @@
     <button type="submit">{% translate "Save" %}</button>
   </form>
   {% if competition %}
+    <h2>{% translate "Backups" %}</h2>
+    <p><a href="{% url 'competitions:backup' slug=competition.slug %}" role="button" class="secondary outline">{% translate "Download backup" %}</a>
+       <a href="{% url 'competitions:replace' slug=competition.slug %}" class="secondary">{% translate "Replace from a backup…" %}</a></p>
+    <p class="muted"><small>{% translate "The backup is in old Kipa's XML format: it can be restored in Kipinä or in old Kipa." %}</small></p>
     <p><a href="{% url 'competitions:delete' slug=competition.slug %}" class="secondary">{% translate "Delete competition…" %}</a></p>
   {% endif %}
 </article>

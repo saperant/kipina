@@ -31,6 +31,7 @@
     {% endif %}
     {% if "edit_setup" in access.permissions %}
       <li><a href="{% url 'competitions:series_create' slug=competition.slug %}">{% translate "New series" %}</a></li>
+      <li><a href="{% url 'competitions:backup' slug=competition.slug %}">{% translate "Download backup" %}</a></li>
     {% endif %}
     {% if "manage_access" in access.permissions %}
       <li><a href="{% url 'competitions:members' slug=competition.slug %}">{% translate "Members" %}</a></li>

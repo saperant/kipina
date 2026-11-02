@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:56+0200\n"
+"POT-Creation-Date: 2026-11-02 08:01+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,6 +84,12 @@ msgstr "Kutsu peruttu."
 
 msgid "Competitions"
 msgstr "Kisat"
+
+#, python-format
+msgid ""
+"Replaced with %(series)s series, %(patrols)s patrols, %(tasks)s tasks and "
+"%(inputs)s results. The results were checked to match the backup."
+msgstr "Korvattu: %(series)s sarjaa, %(patrols)s vartiota, %(tasks)s tehtävää ja %(inputs)s tulosta. Tulosten tarkistettiin vastaavan varmuuskopiota."
 
 msgid "Minutes and seconds must be 0–59."
 msgstr "Minuuttien ja sekuntien pitää olla 0–59."
@@ -185,6 +191,15 @@ msgstr ""
 msgid "This series already has a patrol with this number."
 msgstr "Sarjassa on jo vartio tällä numerolla."
 
+msgid "Backup file"
+msgstr "Varmuuskopiotiedosto"
+
+msgid "An XML backup saved from Kipinä or old Kipa."
+msgstr "Kipinästä tai vanhasta Kipasta tallennettu XML-varmuuskopio."
+
+msgid "Replace all series, patrols, tasks and results of this competition"
+msgstr "Korvaa tämän kisan kaikki sarjat, vartiot, tehtävät ja tulokset"
+
 #, python-format
 msgid "Series %(series)s has %(count)s patrols with number %(number)s."
 msgstr "Sarjassa %(series)s on %(count)s vartiota numerolla %(number)s."
@@ -219,6 +234,12 @@ msgstr "Tiedosto ei ole Kipan varmuuskopio: %(error)s"
 
 msgid "The backup has errors and was not imported."
 msgstr "Varmuuskopiossa on virheitä, eikä sitä tuotu."
+
+#, python-format
+msgid ""
+"%(count)s access codes limited to tasks that are not in the backup were "
+"revoked."
+msgstr "%(count)s pääsykoodia, jotka oli rajattu varmuuskopiosta puuttuviin tehtäviin, peruttiin."
 
 #, python-format
 msgid "%(count)s duplicate or orphan jury decisions were skipped."
@@ -1321,6 +1342,9 @@ msgstr "Laskennan tilanne"
 msgid "Projector screens"
 msgstr "Heijastinnäkymät"
 
+msgid "Download backup"
+msgstr "Lataa varmuuskopio"
+
 msgid "Leave competition"
 msgstr "Poistu kisasta"
 
@@ -1345,6 +1369,17 @@ msgstr "Sarjassa ei ole vielä tehtäviä."
 
 msgid "New competition"
 msgstr "Uusi kisa"
+
+msgid "Backups"
+msgstr "Varmuuskopiot"
+
+msgid "Replace from a backup…"
+msgstr "Korvaa varmuuskopiosta…"
+
+msgid ""
+"The backup is in old Kipa's XML format: it can be restored in Kipinä or in "
+"old Kipa."
+msgstr "Varmuuskopio on vanhan Kipan XML-muodossa: sen voi palauttaa Kipinään tai vanhaan Kipaan."
 
 msgid "Delete competition…"
 msgstr "Poista kisa…"
@@ -1424,6 +1459,23 @@ msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
 
 msgid "Continue"
 msgstr "Jatka"
+
+msgid "Replace from a backup"
+msgstr "Korvaa varmuuskopiosta"
+
+msgid ""
+"Replaces everything in this competition — series, patrols, tasks, results, "
+"jury decisions and test patrols — with the contents of the backup. The "
+"competition's name, address, settings, members and access codes stay."
+msgstr "Korvaa kaiken tässä kisassa — sarjat, vartiot, tehtävät, tulokset, tuomarineuvoston päätökset ja testivartiot — varmuuskopion sisällöllä. Kisan nimi, osoite, asetukset, jäsenet ja pääsykoodit säilyvät."
+
+msgid ""
+"Nothing is changed if the file has errors or its results don't come out the "
+"same. Download a backup of the current state first if you may need it."
+msgstr "Mitään ei muuteta, jos tiedostossa on virheitä tai sen tulokset eivät tule samoiksi. Lataa ensin varmuuskopio nykytilasta, jos saatat tarvita sitä."
+
+msgid "Replace"
+msgstr "Korvaa"
 
 msgid "Results by series"
 msgstr "Tulokset sarjoittain"
@@ -1684,7 +1736,9 @@ msgid "formula gives"
 msgstr "kaava antaa"
 
 msgid "; the result is then rounded and markers and jury decisions applied"
-msgstr "; tulos pyöristetään ja merkinnät sekä tuomarineuvoston päätökset otetaan huomioon"
+msgstr ""
+"; tulos pyöristetään ja merkinnät sekä tuomarineuvoston päätökset otetaan "
+"huomioon"
 
 msgid "Formulas"
 msgstr "Kaavat"
@@ -1704,7 +1758,9 @@ msgstr "Funktiokutsut"
 msgid ""
 "In the order they were calculated; indented calls are the arguments of the "
 "call above them. Lists show values per patrol number."
-msgstr "Laskentajärjestyksessä; sisennetyt kutsut ovat yllä olevan kutsun argumentteja. Listat näyttävät arvot vartionumeroittain."
+msgstr ""
+"Laskentajärjestyksessä; sisennetyt kutsut ovat yllä olevan kutsun "
+"argumentteja. Listat näyttävät arvot vartionumeroittain."
 
 msgid "No function calls."
 msgstr "Ei funktiokutsuja."
@@ -1734,9 +1790,6 @@ msgstr "Etusivu"
 
 msgid "The database has unapplied migrations. Run manage.py migrate."
 msgstr "Tietokannasta puuttuu migraatioita. Aja manage.py migrate."
-
-msgid "Backups"
-msgstr "Varmuuskopiot"
 
 #, python-format
 msgid ""

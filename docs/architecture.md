@@ -140,3 +140,15 @@ See [deployment.md](deployment.md).
   tasks).
 * Organisations (multi-tenancy) above competitions, if a hosted instance
   serves many scout groups or districts.
+
+## Backups (`competitions/backup.py`)
+
+Competition backups use old Kipa's XML format (Django serializer, `tupa.*`
+models), so a backup opens in Kipinä and in old Kipa; restoring a Kipinä
+export in old Kipa was checked to give identical results. Kipinä-only data
+(test patrols) is written as `<kipina-object>` elements: Django's
+deserializer, which old Kipa uses, reads only `<object>` elements and rejects
+unknown model names, so those must not be `<object>`s. *Replace from a
+backup* imports into the existing competition in one transaction and keeps
+its members and access codes (task-limited codes are relinked by series and
+task name, or revoked).

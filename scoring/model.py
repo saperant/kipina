@@ -93,3 +93,6 @@ class Competition:
     inputs: list = field(default_factory=list)  # [InputValue] in creation order
     jury_results: list = field(default_factory=list)  # [JuryResult] in creation order
     expected_results: list = field(default_factory=list)  # legacy TestausTulos
+    # Raw objects of models this reader doesn't know, e.g. Kipinä's own
+    # additions ("kipina.testivartio"): {model: [(pk, {field: value})]}
+    extras: dict = field(default_factory=dict)

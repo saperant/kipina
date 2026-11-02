@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import (
+    backup_views,
     entry_views,
     jury_views,
     screen_views,
@@ -25,6 +26,8 @@ urlpatterns = [
     path("c/<slug:slug>/", views.competition_detail, name="detail"),
     path("c/<slug:slug>/settings/", views.competition_settings, name="settings"),
     path("c/<slug:slug>/delete/", views.competition_delete, name="delete"),
+    path("c/<slug:slug>/backup.xml", backup_views.download, name="backup"),
+    path("c/<slug:slug>/replace/", backup_views.replace, name="replace"),
     path("c/<slug:slug>/members/", views.members, name="members"),
     path(
         "c/<slug:slug>/members/<int:pk>/role/", views.member_change_role, name="member_change_role"

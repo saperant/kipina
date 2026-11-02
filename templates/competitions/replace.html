@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Replace from a backup" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "settings" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Replace from a backup" %}</h1>
+  <p>{% blocktranslate %}Replaces everything in this competition — series, patrols, tasks, results, jury decisions and test patrols — with the contents of the backup. The competition's name, address, settings, members and access codes stay.{% endblocktranslate %}</p>
+  <p class="muted">{% translate "Nothing is changed if the file has errors or its results don't come out the same. Download a backup of the current state first if you may need it." %}
+    <a href="{% url 'competitions:backup' slug=competition.slug %}">{% translate "Download backup" %}</a></p>
+  {% if problems %}<ul class="message message-error">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% include "form_snippet.html" %}
+    <button type="submit" class="contrast">{% translate "Replace" %}</button>
+  </form>
+</article>
+{% endblock %}

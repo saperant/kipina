@@ -174,3 +174,13 @@ class PatrolForm(forms.ModelForm):
         if clash.exists():
             raise forms.ValidationError(_("This series already has a patrol with this number."))
         return number
+
+
+class ReplaceForm(forms.Form):
+    file = forms.FileField(
+        label=_("Backup file"),
+        help_text=_("An XML backup saved from Kipinä or old Kipa."),
+    )
+    confirm = forms.BooleanField(
+        label=_("Replace all series, patrols, tasks and results of this competition"),
+    )

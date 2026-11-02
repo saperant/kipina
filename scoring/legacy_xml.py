@@ -35,7 +35,8 @@ class LegacyFormatError(ValueError):
 
 def _objects(root):
     by_model = defaultdict(list)
-    for obj in root.iter("object"):
+    # <kipina-object> holds Kipinä's additions (old Kipa skips the element).
+    for obj in [*root.iter("object"), *root.iter("kipina-object")]:
         model = (obj.get("model") or "").lower()
         fields = {}
         for f in obj.findall("field"):
@@ -178,6 +179,8 @@ def read(source) -> Competition:
                 points=f.get("pisteet"),
             )
         )
+
+    competition.extras = {k: v for k, v in objects.items() if k.startswith("kipina.")}
 
     # Legacy orderings; Python's sort is stable, so ties keep creation order.
     for series in competition.series:

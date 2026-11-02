@@ -14,12 +14,14 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from scoring import golden, legacy_xml
 
 from .cache import bump_data_version
 from .models import (
+    AccessCode,
     Competition,
     InputDefinition,
     InputValue,
@@ -31,6 +33,9 @@ from .models import (
     Series,
     SubTask,
     Task,
+    TrialExpectation,
+    TrialPatrol,
+    TrialValue,
 )
 from .results import scoring_model
 
@@ -117,18 +122,21 @@ def check(model):
     return problems, warnings
 
 
-@transaction.atomic
-def import_backup(source, *, name, slug, owner=None, results_public=False):
-    """Import a legacy backup (path, bytes or file content) as a new competition."""
+def _read(source):
     try:
         model = legacy_xml.read(source)
     except legacy_xml.LegacyFormatError as exc:
         raise ImportError_(_("The file is not a Kipa backup: %(error)s") % {"error": exc}) from exc
-
     problems, warnings = check(model)
     if problems:
         raise ImportError_(_("The backup has errors and was not imported."), problems)
+    return model, warnings
 
+
+@transaction.atomic
+def import_backup(source, *, name, slug, owner=None, results_public=False):
+    """Import a legacy backup (path, bytes or file content) as a new competition."""
+    model, warnings = _read(source)
     competition = Competition.objects.create(
         name=name,
         slug=slug,
@@ -139,7 +147,55 @@ def import_backup(source, *, name, slug, owner=None, results_public=False):
     )
     if owner is not None:
         Membership.objects.create(competition=competition, user=owner, role=Role.OWNER)
+    return _load(model, competition, warnings)
 
+
+@transaction.atomic
+def replace_from_backup(competition, source):
+    """Replace a competition's series, patrols, tasks and results with a backup.
+
+    The competition itself (name, address, settings, members, access codes)
+    stays. Access codes limited to tasks are linked to the new tasks with the
+    same series name and task name; a code whose tasks can't all be found is
+    revoked, so that it never silently allows entry for every task.
+    """
+    model, warnings = _read(source)
+    limited = {}
+    for code in AccessCode.objects.filter(competition=competition).prefetch_related(
+        "tasks__series"
+    ):
+        tasks = [(t.series.name, t.name) for t in code.tasks.all()]
+        if tasks:
+            limited[code.pk] = tasks
+    competition.series.all().delete()
+    competition.date_text = model.date_text or ""
+    competition.place = model.place or ""
+    competition.save(update_fields=["date_text", "place"])
+    report = _load(model, competition, warnings)
+
+    new_tasks = {
+        (t.series.name, t.name): t
+        for t in Task.objects.filter(series__competition=competition).select_related("series")
+    }
+    revoked = 0
+    for code in AccessCode.objects.filter(pk__in=limited):
+        found = [new_tasks.get(key) for key in limited[code.pk]]
+        if all(found):
+            code.tasks.set(found)
+        elif code.revoked_at is None:
+            code.revoked_at = timezone.now()
+            code.save(update_fields=["revoked_at"])
+            revoked += 1
+    if revoked:
+        report.warnings.append(
+            _("%(count)s access codes limited to tasks that are not in the backup were revoked.")
+            % {"count": revoked}
+        )
+    return report
+
+
+def _load(model, competition, warnings):
+    """Create the backup's contents in ``competition`` and verify the results."""
     ids = {"patrol": {}, "task": {}, "input": {}}
     # Lists from the reader are in legacy order with ties in creation (file)
     # order; creating rows in that order makes the database order identical.
@@ -272,6 +328,7 @@ def import_backup(source, *, name, slug, owner=None, results_public=False):
             % {"count": jury_skipped}
         )
 
+    _load_trials(model, competition, ids)
     bump_data_version(competition)
     _verify(model, competition)
     return ImportReport(
@@ -284,6 +341,46 @@ def import_backup(source, *, name, slug, owner=None, results_public=False):
         },
         warnings=warnings,
     )
+
+
+def _load_trials(model, competition, ids):
+    """Kipinä's test patrols (``kipina.*`` objects; absent in old Kipa's files)."""
+    series_by_legacy = {s.legacy_id: s for s in competition.series.all()}
+    trial_ids = {}
+    for pk, f in model.extras.get("kipina.testivartio", []):
+        series = series_by_legacy.get(_int(f.get("sarja")))
+        if series is None:
+            continue
+        trial_ids[pk] = TrialPatrol.objects.create(
+            series=series,
+            number=_int(f.get("nro")) or (len(trial_ids) + 1),
+            name=(f.get("nimi") or "")[:100],
+        )
+    TrialValue.objects.bulk_create(
+        TrialValue(
+            patrol=trial_ids[_int(f.get("vartio"))],
+            definition=ids["input"][_int(f.get("maarite"))],
+            value=f.get("arvo") or "",
+        )
+        for _pk, f in model.extras.get("kipina.testisyote", [])
+        if _int(f.get("vartio")) in trial_ids and _int(f.get("maarite")) in ids["input"]
+    )
+    TrialExpectation.objects.bulk_create(
+        TrialExpectation(
+            patrol=trial_ids[_int(f.get("vartio"))],
+            task=ids["task"][_int(f.get("tehtava"))],
+            points=(f.get("pisteet") or "")[:32],
+        )
+        for _pk, f in model.extras.get("kipina.testiodotus", [])
+        if _int(f.get("vartio")) in trial_ids and _int(f.get("tehtava")) in ids["task"]
+    )
+
+
+def _int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
 
 
 def _verify(model, competition):
