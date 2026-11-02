@@ -352,7 +352,8 @@ def test_arrange_hides_tasks_with_results_and_shows_them_again(competition):
     counts = checkpoints.arrange(series, [("task", t2.pk)])
     assert counts == {"added": 0, "hidden": 1, "deleted": 0}
     t1.refresh_from_db()
-    assert t1.hidden and t1.number == 2
+    assert t1.hidden and t1.number is None  # takes no place in the order
+    assert str(t1) == "T1"
     assert [t.name for t in series.tasks.all()] == ["T2"]
     assert len(series_results(series).rows[0].cells) == 1
     # adding its checkpoint again shows the hidden task, with its values

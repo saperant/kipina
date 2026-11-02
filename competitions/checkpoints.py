@@ -13,7 +13,8 @@ with their inputs. A series may use its own scoring for a checkpoint
 follow the checkpoint.
 
 The order of a series' tasks (``Task.number``) comes from ``arrange``. Tasks
-with entered results are never deleted there, only hidden (``Task.hidden``).
+with entered results are never deleted there, only hidden (``Task.hidden``);
+a hidden task has no number, so it takes no place in the order.
 """
 
 from collections import Counter, defaultdict
@@ -79,7 +80,7 @@ def create_checkpoint(competition, number=None, **fields):
     checkpoint = Checkpoint.objects.create(
         competition=competition, number=number or next_number(competition)
     )
-    template = Task.all_objects.create(checkpoint=checkpoint, series=None, number=0, **fields)
+    template = Task.all_objects.create(checkpoint=checkpoint, series=None, number=None, **fields)
     checkpoint._template = template
     return checkpoint
 
@@ -231,7 +232,7 @@ def _copy_definition(task, checkpoint):
     template = Task.all_objects.create(
         checkpoint=checkpoint,
         series=None,
-        number=0,
+        number=None,
         name=task.name,
         short_name=task.short_name,
         formula=task.formula,
@@ -388,10 +389,7 @@ def arrange(series, items, hide=()):
             task.delete()
             counts["deleted"] += 1
 
-    # Numbers: shown tasks 1..n in order, hidden ones after them. Numbers are
-    # first moved out of the way, as a task may take another's number.
-    offset = max([t.number for t in all_tasks] + [0]) + 1000
-    Task.all_objects.filter(series=series).update(number=offset)
+    # Numbers: shown tasks 1..n in order; hidden ones have none.
     new_numbers = {}
     number = 0
     for item in wanted:
@@ -408,8 +406,7 @@ def arrange(series, items, hide=()):
     shown = number
     for task in removed:
         if task.pk in with_results:
-            number += 1
-            task.number = number
+            task.number = None
             task.save(update_fields=["number", "hidden"])
 
     # Old numbers → tasks → new numbers.

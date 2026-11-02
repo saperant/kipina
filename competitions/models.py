@@ -323,7 +323,10 @@ class Task(models.Model):
     hidden = models.BooleanField(
         _("hidden"), default=False, help_text=_("Kept with its results but not used.")
     )
-    number = models.IntegerField(_("number"), help_text=_("Order on the course."))
+    # None for hidden tasks and checkpoint templates: they have no place in the order
+    number = models.IntegerField(
+        _("number"), null=True, blank=True, help_text=_("Order on the course.")
+    )
     name = models.CharField(_("name"), max_length=200)
     short_name = models.CharField(_("short name"), max_length=50, blank=True)
     formula = models.CharField(
@@ -353,7 +356,7 @@ class Task(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.number}. {self.name}"
+        return self.name if self.number is None else f"{self.number}. {self.name}"
 
     @property
     def label(self):

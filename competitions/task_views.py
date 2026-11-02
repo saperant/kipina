@@ -5,7 +5,7 @@ import re
 from django import forms
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import F, Max
+from django.db.models import Max
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -543,12 +543,10 @@ def _save(task_form, series, prepared, checkpoint=None):
     task = task_form.save(commit=False)
     if task.pk is None:
         if checkpoint is not None:
-            task.series, task.checkpoint, task.number = None, checkpoint, 0
+            task.series, task.checkpoint, task.number = None, checkpoint, None
         else:
-            # after the tasks in use; hidden ones stay last
             task.series = series
-            task.number = _next_number(series)
-            Task.all_objects.filter(series=series, hidden=True).update(number=F("number") + 1)
+            task.number = _next_number(series)  # after the tasks in use
     task.save()
     kept = []
     for _block, old, stored, params, name in prepared:
@@ -772,7 +770,6 @@ def copy_task(task, target):
     task.hidden = False
     task.legacy_id = None
     task.save()  # a checkpoint's task stays linked to the checkpoint (sources are copied)
-    Task.all_objects.filter(series=target, hidden=True).update(number=F("number") + 1)
     for subtask in subtasks:
         parameters = list(subtask.parameters.all())
         inputs = list(subtask.inputs.all())

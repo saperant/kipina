@@ -182,7 +182,8 @@ their own administrative numbers, and series visit them in different orders
   changes; `Task.all_objects` sees everything (planner, editor, backups).
 * `checkpoints.arrange(series, items)` sets a series' tasks in order: adds
   checkpoints, deletes or hides removed tasks, numbers the shown tasks
-  1..n (hidden ones after them), and moves the patrols' `dropped_out_from` /
+  1..n (hidden tasks and templates have no number, `NULL`; backups number
+  hidden tasks after the others for old Kipa), and moves the patrols' `dropped_out_from` /
   `outside_from` and the series' tie-break positions along with their tasks,
   so the order can change during the competition.
 * `from_existing_tasks` turns existing (e.g. imported) series tasks into

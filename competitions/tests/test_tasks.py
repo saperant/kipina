@@ -300,7 +300,7 @@ def test_task_with_results_is_hidden_not_deleted(client, user, kisa_a):
     assert client.get(url).context["fields"] == {"hidden": "1"}  # offers hiding
     assert client.post(url).status_code == 302
     task.refresh_from_db()
-    assert task.hidden
+    assert task.hidden and task.number is None
     assert task not in series.tasks.all()  # not in results or entry
     assert InputValue.objects.filter(definition__subtask__task=task).count() == values
     assert series.tasks.first().number == 1  # the others moved up
