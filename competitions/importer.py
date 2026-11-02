@@ -10,6 +10,7 @@
    imported.
 """
 
+import json
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -19,9 +20,11 @@ from django.utils.translation import gettext as _
 
 from scoring import golden, legacy_xml
 
+from . import checkpoints
 from .cache import bump_data_version
 from .models import (
     AccessCode,
+    Checkpoint,
     Competition,
     InputDefinition,
     InputValue,
@@ -168,6 +171,8 @@ def replace_from_backup(competition, source):
         if tasks:
             limited[code.pk] = tasks
     competition.series.all().delete()
+    Task.all_objects.filter(checkpoint__competition=competition, series=None).delete()
+    competition.checkpoints.all().delete()
     competition.date_text = model.date_text or ""
     competition.place = model.place or ""
     competition.save(update_fields=["date_text", "place"])
@@ -266,6 +271,7 @@ def _load(model, competition, warnings):
         for st, t in subtasks
     )
     by_subtask = {st.id: obj for (st, _t), obj in zip(subtasks, subtask_objs, strict=True)}
+    ids["subtask"] = by_subtask
 
     # Parameters have no legacy id in the model; their list order is creation order.
     Parameter.objects.bulk_create(
@@ -329,8 +335,9 @@ def _load(model, competition, warnings):
         )
 
     _load_trials(model, competition, ids)
+    hidden = _load_checkpoints(model, competition, ids)
     bump_data_version(competition)
-    _verify(model, competition)
+    _verify(model, competition, hidden)
     return ImportReport(
         competition=competition,
         counts={
@@ -376,6 +383,90 @@ def _load_trials(model, competition, ids):
     )
 
 
+def _load_checkpoints(model, competition, ids):
+    """Kipinä's checkpoints and the tasks' links to them; returns hidden task ids."""
+    checkpoint_ids = {}
+    for pk, f in model.extras.get("kipina.rasti", []):
+        try:
+            definition = json.loads(f.get("maaritys") or "{}")
+        except ValueError:
+            continue
+        number = _int(f.get("nro")) or checkpoints.next_number(competition)
+        if Checkpoint.objects.filter(competition=competition, number=number).exists():
+            number = checkpoints.next_number(competition)
+        checkpoint = checkpoints.create_checkpoint(
+            competition,
+            number,
+            name=str(definition.get("name", ""))[:200],
+            short_name=str(definition.get("short_name", ""))[:50],
+            formula=str(definition.get("formula", "ss"))[:255],
+            max_points=str(definition.get("max_points", ""))[:32],
+            instructions_url=str(definition.get("instructions_url", ""))[:500],
+        )
+        parts = []
+        for st in definition.get("subtasks", []):
+            subtask = SubTask.objects.create(
+                task=checkpoint.template,
+                name=str(st.get("name", ""))[:20],
+                kind=str(st.get("kind", ""))[:10],
+                formula=str(st.get("formula", "")),
+            )
+            Parameter.objects.bulk_create(
+                Parameter(subtask=subtask, name=str(n)[:100], value=str(v))
+                for n, v in st.get("parameters", [])
+            )
+            inputs = InputDefinition.objects.bulk_create(
+                InputDefinition(
+                    subtask=subtask,
+                    name=str(n)[:20],
+                    kind=k if k in ("piste", "aika") else "piste",
+                    label=str(label)[:255],
+                )
+                for n, k, label in st.get("inputs", [])
+            )
+            parts.append((subtask, inputs))
+        checkpoint_ids[pk] = (checkpoint, parts)
+
+    hidden = set()
+    for _pk, f in model.extras.get("kipina.tehtavatiedot", []):
+        legacy_task = _int(f.get("tehtava"))
+        task = ids["task"].get(legacy_task)
+        if task is None:
+            continue
+        task.hidden = f.get("piilotettu") == "True"
+        if task.hidden:
+            hidden.add(legacy_task)
+        linked = checkpoint_ids.get(_int(f.get("rasti")))
+        if linked is not None:
+            task.checkpoint = linked[0]
+            task.own_scoring = f.get("oma_arvostelu") == "True"
+        task.save(update_fields=["hidden", "checkpoint", "own_scoring"])
+        if linked is None:
+            continue
+        try:
+            sources = json.loads(f.get("lahteet") or "{}")
+        except ValueError:
+            sources = {}
+        parts = linked[1]
+
+        def source(index, parts=parts):
+            try:
+                subtask, inputs = parts[index[0]]
+                return inputs[index[1]] if len(index) > 1 else subtask
+            except (IndexError, TypeError, KeyError):
+                return None
+
+        for legacy_id, index in sources.get("subtasks", {}).items():
+            obj = ids["subtask"].get(_int(legacy_id))
+            if obj is not None:
+                SubTask.objects.filter(pk=obj.pk).update(source=source(index))
+        for legacy_id, index in sources.get("inputs", {}).items():
+            obj = ids["input"].get(_int(legacy_id))
+            if obj is not None:
+                InputDefinition.objects.filter(pk=obj.pk).update(source=source(index))
+    return hidden
+
+
 def _int(value):
     try:
         return int(value)
@@ -383,8 +474,12 @@ def _int(value):
         return None
 
 
-def _verify(model, competition):
-    """The imported data must give exactly the results of the backup."""
+def _verify(model, competition, hidden=frozenset()):
+    """The imported data must give exactly the results of the backup.
+
+    Hidden tasks (Kipinä only) are left out of the backup's results too."""
+    for series in model.series:
+        series.tasks = [t for t in series.tasks if t.id not in hidden]
     expected = golden.snapshot(model)
     actual = golden.snapshot(scoring_model(competition))
     # Series may be renamed later, but right after import they are identical.

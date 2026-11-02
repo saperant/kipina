@@ -16,7 +16,7 @@ from .access import Perm
 from .decorators import competition_view
 from .forms import ImportForm
 from .importer import ImportError_, import_backup
-from .models import InputValue, Patrol
+from .models import InputValue, Patrol, Task
 from .results import series_results
 
 
@@ -158,9 +158,13 @@ def patrol_detail(request, competition, access, patrol_pk):
 @competition_view(Perm.VIEW_RESULTS)
 def series_tasks(request, competition, access, series_pk):
     context = _series_context(competition, access, series_pk, "tasks")
-    context["tasks"] = context["series"].tasks.prefetch_related(
-        "subtasks__parameters", "subtasks__inputs"
+    context["tasks"] = (
+        context["series"]
+        .tasks.select_related("checkpoint")
+        .prefetch_related("subtasks__parameters", "subtasks__inputs")
     )
+    if access.can(Perm.EDIT_SETUP):
+        context["hidden_tasks"] = Task.all_objects.filter(series=context["series"], hidden=True)
     return render(request, "competitions/series_tasks.html", context)
 
 

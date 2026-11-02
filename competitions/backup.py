@@ -1,19 +1,23 @@
 """Competition backups in old Kipa's XML format (legacy/kipa-spec/05).
 
 The file is Django's XML serialisation of old Kipa's ``tupa`` models, so it
-can be restored in Kipinä *and* in old Kipa. Kipinä-only data (test patrols)
-is added as ``<kipina-object model="kipina.…">`` elements: Django's XML
-deserializer (old Kipa's importer) reads only ``<object>`` elements and would
-reject unknown model names, but skips other elements.
+can be restored in Kipinä *and* in old Kipa. Kipinä-only data (test patrols,
+checkpoints, links of tasks to checkpoints, hidden tasks) is added as
+``<kipina-object model="kipina.…">`` elements: Django's XML deserializer
+(old Kipa's importer) reads only ``<object>`` elements and would reject
+unknown model names, but skips other elements. Hidden tasks are written as
+normal tasks, so old Kipa shows them.
 
 Objects are written in the order the reader needs for identical results:
 series in their order, everything else by primary key (= creation order),
 which breaks ties in the legacy orderings the same way.
 """
 
+import json
 from xml.sax.saxutils import XMLGenerator
 
 from .models import (
+    Checkpoint,
     InputDefinition,
     InputValue,
     JuryOverride,
@@ -68,6 +72,84 @@ def _int_or_none(value):
     return None if value is None else int(value)
 
 
+def template_json(template):
+    """A checkpoint's definition (its template task) as JSON."""
+    subtasks = []
+    for st in template.subtasks.order_by("name", "pk").prefetch_related("parameters", "inputs"):
+        subtasks.append(
+            {
+                "name": st.name,
+                "kind": st.kind,
+                "formula": st.formula,
+                "parameters": [[p.name, p.value] for p in st.parameters.order_by("pk")],
+                "inputs": [[i.name, i.kind, i.label] for i in st.inputs.order_by("name", "pk")],
+            }
+        )
+    return json.dumps(
+        {
+            "name": template.name,
+            "short_name": template.short_name,
+            "formula": template.formula,
+            "max_points": template.max_points,
+            "instructions_url": template.instructions_url,
+            "subtasks": subtasks,
+        },
+        ensure_ascii=False,
+    )
+
+
+def _sources(task, subtask_index, input_index):
+    """Which template sub-task and input each of the task's copies follows."""
+    subtasks, inputs = {}, {}
+    for st in task.subtasks.all():
+        if st.source_id in subtask_index:
+            subtasks[str(st.pk)] = subtask_index[st.source_id]
+        for i in st.inputs.all():
+            if i.source_id in input_index:
+                inputs[str(i.pk)] = input_index[i.source_id]
+    return json.dumps({"subtasks": subtasks, "inputs": inputs})
+
+
+def _write_checkpoints(w, competition, series_ids):
+    """Checkpoints and the series tasks' links to them (and hidden tasks)."""
+    # template sub-task pk → [index], input pk → [sub-task index, input index]
+    subtask_index, input_index = {}, {}
+    for checkpoint in Checkpoint.objects.filter(competition=competition).order_by("pk"):
+        template = checkpoint.template
+        for s_index, st in enumerate(template.subtasks.order_by("name", "pk")):
+            subtask_index[st.pk] = [s_index]
+            for i_index, i in enumerate(st.inputs.order_by("name", "pk")):
+                input_index[i.pk] = [s_index, i_index]
+        w.object(
+            "kipina.rasti",
+            checkpoint.pk,
+            [
+                ("nro", "IntegerField", checkpoint.number),
+                ("maaritys", "TextField", template_json(template)),
+            ],
+            element="kipina-object",
+        )
+    tasks = (
+        Task.all_objects.filter(series__in=series_ids)
+        .exclude(checkpoint=None, hidden=False)
+        .prefetch_related("subtasks__inputs")
+        .order_by("pk")
+    )
+    for t in tasks:
+        w.object(
+            "kipina.tehtavatiedot",
+            t.pk,
+            [
+                ("tehtava", "FK:tupa.tehtava", t.pk),
+                ("rasti", "FK:kipina.rasti", t.checkpoint_id),
+                ("oma_arvostelu", "BooleanField", t.own_scoring),
+                ("piilotettu", "BooleanField", t.hidden),
+                ("lahteet", "TextField", _sources(t, subtask_index, input_index)),
+            ],
+            element="kipina-object",
+        )
+
+
 def export_xml(competition, stream):
     """Write the competition's backup to a binary ``stream``."""
     w = _Writer(stream)
@@ -115,7 +197,9 @@ def export_xml(competition, stream):
                 ("ulkopuolella", "IntegerField", p.outside_from),
             ],
         )
-    for t in Task.objects.filter(series__in=series_ids).order_by("pk"):
+    # Hidden tasks too: old Kipa doesn't know them and shows them (see
+    # kipina.tehtavatiedot); Kipinä restores them hidden.
+    for t in Task.all_objects.filter(series__in=series_ids).order_by("pk"):
         w.object(
             "tupa.tehtava",
             t.pk,
@@ -220,6 +304,7 @@ def export_xml(competition, stream):
             ],
             element="kipina-object",
         )
+    _write_checkpoints(w, competition, series_ids)
     w.text("\n")
     w.end("django-objects")
     w.xml.endDocument()

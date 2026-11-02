@@ -164,7 +164,7 @@ def test_preview_does_not_save(client, user, kisa_a):
     data = new_task_data() | {"action": "preview"}
     response = client.post(create_url(kisa_a, series), data)
     assert response.status_code == 200
-    assert len(response.context["preview_rows"]) == series.patrols.count()
+    assert len(response.context["previews"][0]["rows"]) == series.patrols.count()
     assert not series.tasks.filter(name="Uusi tehtava").exists()
 
 
@@ -181,7 +181,7 @@ def test_preview_shows_changed_points(client, user, kisa_a):
         pytest.fail("no task to test with")
     data[f"s{standard[0]}-points"] = "100"
     data["action"] = "preview"
-    rows = client.post(edit_url(kisa_a, task), data).context["preview_rows"]
+    rows = client.post(edit_url(kisa_a, task), data).context["previews"][0]["rows"]
     assert any(current != new for _patrol, current, new in rows)
 
 
@@ -279,13 +279,40 @@ def test_copy_tasks_to_another_series(client, user, kisa_a):
     assert not InputValue.objects.filter(definition__subtask__task=new).exists()
 
 
-def test_delete_task(client, user, kisa_a):
-    task = Task.objects.filter(series__competition=kisa_a).first()
+def test_delete_task_without_results(client, user, kisa_a):
+    series = kisa_a.series.first()
     client.force_login(user)
+    client.post(create_url(kisa_a, series), new_task_data())
+    task = series.tasks.get(name="Uusi tehtava")
     url = reverse("competitions:task_delete", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
     assert client.get(url).status_code == 200
     assert client.post(url).status_code == 302
-    assert not Task.objects.filter(pk=task.pk).exists()
+    assert not Task.all_objects.filter(pk=task.pk).exists()
+
+
+def test_task_with_results_is_hidden_not_deleted(client, user, kisa_a):
+    series = kisa_a.series.first()
+    task, last = series.tasks.first(), series.tasks.last()
+    values = InputValue.objects.filter(definition__subtask__task=task).count()
+    assert values
+    client.force_login(user)
+    url = reverse("competitions:task_delete", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
+    assert client.get(url).context["fields"] == {"hidden": "1"}  # offers hiding
+    assert client.post(url).status_code == 302
+    task.refresh_from_db()
+    assert task.hidden
+    assert task not in series.tasks.all()  # not in results or entry
+    assert InputValue.objects.filter(definition__subtask__task=task).count() == values
+    assert series.tasks.first().number == 1  # the others moved up
+    assert series.tasks.get(pk=last.pk).number == last.number - 1
+    # taken into use again as the last task
+    hidden_url = reverse(
+        "competitions:task_hidden", kwargs={"slug": kisa_a.slug, "task_pk": task.pk}
+    )
+    client.post(hidden_url, {"hidden": "0"})
+    task.refresh_from_db()
+    assert not task.hidden
+    assert task.number == last.number
 
 
 def test_custom_type_round_trips_parameters_exactly():

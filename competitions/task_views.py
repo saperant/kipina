@@ -5,18 +5,19 @@ import re
 from django import forms
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import F, Max
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from . import entry, trials
+from . import checkpoints, entry, trials
 from . import task_editor as te
 from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
 from .models import (
+    Checkpoint,
     InputDefinition,
     InputValue,
     Parameter,
@@ -32,7 +33,7 @@ from .trial_views import task_trials_context
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["number", "name", "short_name", "max_points", "formula", "instructions_url"]
+        fields = ["name", "short_name", "max_points", "formula", "instructions_url"]
         help_texts = {
             "name": gettext_lazy("Letters, numbers, spaces and _."),
             "short_name": gettext_lazy("Shown as the column heading in results, if given."),
@@ -48,10 +49,16 @@ class TaskForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, series, **kwargs):
+    def __init__(self, *args, series=None, checkpoint=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.series = series
+        self.checkpoint = checkpoint
         self.fields["formula"].required = False
+        if self.instance.series_id and self.instance.checkpoint_id:
+            # a checkpoint's task with own scoring: the rest follows the checkpoint
+            for name in checkpoints.FOLLOWED:
+                self.fields[name].disabled = True
+                self.fields[name].help_text = _("Set on the checkpoint.")
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
@@ -60,9 +67,23 @@ class TaskForm(forms.ModelForm):
             raise forms.ValidationError(_("Use letters, numbers, spaces and _."))
         if name == self.instance.name:
             return name  # old competitions may have duplicates; don't block other edits
-        key = name.replace(" ", "").lower()
+        key = checkpoints.name_key(name)
+        if self.checkpoint is not None:
+            others = Task.all_objects.filter(
+                checkpoint__competition=self.checkpoint.competition, series=None
+            ).exclude(pk=self.instance.pk)
+            if any(checkpoints.name_key(t.name) == key for t in others):
+                raise forms.ValidationError(_("Another checkpoint already has this name."))
+            if self.checkpoint.pk:
+                clash = checkpoints.name_conflicts(self.checkpoint, name)
+                if clash:
+                    raise forms.ValidationError(
+                        _("These series already have a task with this name: %(series)s")
+                        % {"series": ", ".join(clash)}
+                    )
+            return name
         others = self.series.tasks.exclude(pk=self.instance.pk)
-        if any(t.name.replace(" ", "").replace("!", "").lower() == key for t in others):
+        if any(checkpoints.name_key(t.name) == key for t in others):
             raise forms.ValidationError(_("The series already has a task with this name."))
         return name
 
@@ -89,6 +110,29 @@ class TaskForm(forms.ModelForm):
         if url and not url.startswith(("http://", "https://")):
             raise forms.ValidationError(_("The link must start with http:// or https://."))
         return url
+
+
+class TemplateForm(TaskForm):
+    """A checkpoint's definition: the task fields and the checkpoint number."""
+
+    checkpoint_number = forms.IntegerField(
+        label=gettext_lazy("Checkpoint number"),
+        min_value=1,
+        help_text=gettext_lazy("For planning and checkpoint papers. Series have their own order."),
+    )
+    field_order = ["checkpoint_number"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.checkpoint is not None and not self.is_bound:
+            self.initial.setdefault("checkpoint_number", self.checkpoint.number)
+
+    def clean_checkpoint_number(self):
+        number = self.cleaned_data["checkpoint_number"]
+        others = Checkpoint.objects.filter(competition=self.checkpoint.competition, number=number)
+        if others.exclude(pk=self.checkpoint.pk).exists():
+            raise forms.ValidationError(_("Another checkpoint has this number."))
+        return number
 
 
 class SubTaskForm(forms.Form):
@@ -256,9 +300,14 @@ def _post_items(blocks):
 
 
 def _render(request, competition, access, series, task, task_form, blocks, **extra):
-    if task is not None:
+    checkpoint = extra.get("checkpoint")
+    if task is not None and checkpoint is None:
         task.series.competition = competition
         extra.update(task_trials_context(task))
+    if checkpoint is not None and checkpoint.pk:
+        extra["linked_series"] = checkpoints.linked_tasks(checkpoint).order_by(
+            "series__position", "series__pk"
+        )
     return render(
         request,
         "competitions/task_form.html",
@@ -309,11 +358,50 @@ def _values_lost(task, keep_subtasks, keep_inputs):
     )
 
 
-def _process(request, competition, access, series, task):
+def _next_number(series):
+    return (series.tasks.aggregate(m=Max("number"))["m"] or 0) + 1
+
+
+def _mapped(prepared, mapping):
+    """``prepared`` with the template's input ids replaced by a linked task's."""
+    result = []
+    for block, old, stored, params, name in prepared:
+        inputs = [te.InputData(mapping.get(i.id), i.kind, i.label) for i in stored.inputs]
+        copy = te.Stored(stored.kind, stored.formula, stored.parameters, False, inputs)
+        result.append((block, old, copy, params, name))
+    return result
+
+
+def _checkpoint_previews(competition, checkpoint, fields, prepared):
+    """Points in each series following the checkpoint: [{series, rows}]."""
+    previews = []
+    if checkpoint.pk is None:
+        return previews
+    for linked in checkpoints.linked_tasks(checkpoint).filter(own_scoring=False, hidden=False):
+        mapping = dict(
+            InputDefinition.objects.filter(subtask__task=linked).values_list("source", "pk")
+        )
+        model_task = te.model_task(
+            fields | {"number": linked.number},
+            [(name, stored, params) for _b, _o, stored, params, name in _mapped(prepared, mapping)],
+            task_id=linked.pk,
+        )
+        model = scoring_model(competition, [linked.series])
+        rows = te.preview(model, 0, model_task, replace_id=linked.pk)
+        previews.append({"series": linked.series, "rows": rows, "task": linked})
+    previews.sort(key=lambda p: (p["series"].position, p["series"].pk))
+    return previews
+
+
+def _process(request, competition, access, series, task, checkpoint=None):
     post = request.POST
     action = post.get("action", "save")
-    task_form = TaskForm(post, instance=task, series=series)
+    if checkpoint is not None:
+        task_form = TemplateForm(post, instance=task, checkpoint=checkpoint)
+    else:
+        task_form = TaskForm(post, instance=task, series=series)
     blocks = _blocks_from_post(post)
+    extra_context = {"checkpoint": checkpoint} if checkpoint is not None else {}
 
     if action == "add-subtask" or action.startswith("add-inputs-"):
         items, removed = _post_items(blocks)
@@ -325,7 +413,9 @@ def _process(request, competition, access, series, task):
             if suffix.isdigit():
                 extra[int(suffix)] = 3
         blocks = _blocks_from_data(items, removed, extra)
-        return _render(request, competition, access, series, task, task_form, blocks)
+        return _render(
+            request, competition, access, series, task, task_form, blocks, **extra_context
+        )
 
     valid = task_form.is_valid()
     existing = {}
@@ -370,11 +460,12 @@ def _process(request, competition, access, series, task):
         valid = False
         messages.error(request, _("A task needs at least one sub-task."))
 
-    rows = None
-    trial_rows = None
+    previews = None
     full_formula = ""
     if valid:
-        fields = task_form.cleaned_data
+        fields = task_form.cleaned_data | {
+            "number": task.number if task else (_next_number(series) if series else 0)
+        }
         model_task = te.model_task(
             fields,
             [(name, stored, params) for _b, _o, stored, params, name in prepared],
@@ -384,17 +475,24 @@ def _process(request, competition, access, series, task):
         if error:
             valid = False
             task_form.add_error(None, _("The formula has an error: %(error)s") % {"error": error})
+        elif checkpoint is not None:
+            full_formula = te.task_formula(model_task)
+            previews = _checkpoint_previews(competition, checkpoint, fields, prepared)
         else:
             model = scoring_model(competition, [series])
             rows = te.preview(model, 0, model_task, replace_id=task.pk if task else None)
             full_formula = te.task_formula(model_task)
             trial_rows = _trial_preview(series, model_task, task)
+            previews = [{"series": None, "rows": rows, "trial_rows": trial_rows, "task": task}]
 
     lost = 0
     if valid and task is not None:
         keep_subtasks = [old.pk for _b, old, *_ in prepared if old is not None]
         keep_inputs = [i.id for _b, _o, stored, *_ in prepared for i in stored.inputs if i.id]
-        lost = _values_lost(task, keep_subtasks, keep_inputs)
+        if checkpoint is not None:
+            lost = checkpoints.values_lost(checkpoint, keep_inputs)
+        else:
+            lost = _values_lost(task, keep_subtasks, keep_inputs)
 
     if not valid or action == "preview" or (lost and not post.get("confirm_delete")):
         if valid and lost and action != "preview":
@@ -414,24 +512,43 @@ def _process(request, competition, access, series, task):
             task,
             task_form,
             blocks,
-            preview_rows=rows,
+            previews=previews,
             full_formula=full_formula,
-            trial_rows=trial_rows,
             lost=lost,
+            **extra_context,
         )
 
     with transaction.atomic():
-        task = _save(task_form, series, prepared)
+        if checkpoint is not None:
+            checkpoint.number = task_form.cleaned_data["checkpoint_number"]
+            checkpoint.save()
+        task = _save(task_form, series, prepared, checkpoint)
+        if checkpoint is not None:
+            checkpoints.sync_all(checkpoint)
     bump_data_version(competition)
+    if checkpoint is not None:
+        messages.success(request, _("Checkpoint %(name)s saved.") % {"name": task.name})
+        if action == "save-new":
+            return redirect("competitions:checkpoint_create", slug=competition.slug)
+        return redirect(
+            "competitions:checkpoint_edit", slug=competition.slug, checkpoint_pk=checkpoint.pk
+        )
     messages.success(request, _("Task %(name)s saved.") % {"name": task.name})
     if action == "save-new":
         return redirect("competitions:task_create", slug=competition.slug, series_pk=series.pk)
     return redirect("competitions:task_edit", slug=competition.slug, task_pk=task.pk)
 
 
-def _save(task_form, series, prepared):
+def _save(task_form, series, prepared, checkpoint=None):
     task = task_form.save(commit=False)
-    task.series = series
+    if task.pk is None:
+        if checkpoint is not None:
+            task.series, task.checkpoint, task.number = None, checkpoint, 0
+        else:
+            # after the tasks in use; hidden ones stay last
+            task.series = series
+            task.number = _next_number(series)
+            Task.all_objects.filter(series=series, hidden=True).update(number=F("number") + 1)
     task.save()
     kept = []
     for _block, old, stored, params, name in prepared:
@@ -468,17 +585,18 @@ def task_create(request, competition, access, series_pk):
     series.competition = competition
     if request.method == "POST":
         return _process(request, competition, access, series, None)
-    number = (series.tasks.aggregate(m=Max("number"))["m"] or 0) + 1
-    task_form = TaskForm(initial={"number": number, "formula": "ss"}, series=series)
+    task_form = TaskForm(initial={"formula": "ss"}, series=series)
     blocks = _blocks_from_data([te.SubTaskData()])
     return _render(request, competition, access, series, None, task_form, blocks)
 
 
 @competition_view(Perm.EDIT_SETUP)
 def task_edit(request, competition, access, task_pk):
-    task = get_object_or_404(Task, pk=task_pk, series__competition=competition)
+    task = get_object_or_404(Task.all_objects, pk=task_pk, series__competition=competition)
     series = task.series
     series.competition = competition
+    if task.checkpoint_id and not task.own_scoring:
+        return _linked_task(request, competition, access, task)
     if request.method == "POST":
         return _process(request, competition, access, series, task)
     task_form = TaskForm(instance=task, series=series)
@@ -487,9 +605,121 @@ def task_edit(request, competition, access, task_pk):
     return _render(request, competition, access, series, task, task_form, blocks)
 
 
+def _linked_task(request, competition, access, task):
+    """A task following its checkpoint: shown, edited on the checkpoint."""
+    if request.method == "POST":
+        return redirect("competitions:task_edit", slug=competition.slug, task_pk=task.pk)
+    task.series.competition = competition
+    context = {
+        "competition": competition,
+        "access": access,
+        "series": task.series,
+        "task": task,
+        "checkpoint": task.checkpoint,
+        "subtasks": task.subtasks.prefetch_related("parameters", "inputs"),
+    }
+    context.update(task_trials_context(task))
+    return render(request, "competitions/task_linked.html", context)
+
+
+@competition_view(Perm.EDIT_SETUP)
+def task_scoring(request, competition, access, task_pk):
+    """Turn a checkpoint task's own scoring on (copy to edit) or off (follow again)."""
+    task = get_object_or_404(
+        Task.all_objects, pk=task_pk, series__competition=competition, checkpoint__isnull=False
+    )
+    own = request.POST.get("own") == "1"
+    if request.method != "POST" or own == task.own_scoring:
+        return redirect("competitions:task_edit", slug=competition.slug, task_pk=task.pk)
+    if not own:
+        lost = checkpoints.values_lost_on_relink(task)
+        if lost and not request.POST.get("confirm_delete"):
+            return render(
+                request,
+                "competitions/setup_delete.html",
+                {
+                    "competition": competition,
+                    "access": access,
+                    "object": task,
+                    "heading": _("Use the checkpoint's scoring again?"),
+                    "warning": _(
+                        "This deletes %(count)s entered values of inputs the checkpoint "
+                        "does not have."
+                    )
+                    % {"count": lost},
+                    "button": _("Delete the values and use the checkpoint's scoring"),
+                    "fields": {"own": "0", "confirm_delete": "1"},
+                },
+            )
+    with transaction.atomic():
+        task.own_scoring = own
+        task.save(update_fields=["own_scoring"])
+        if not own:
+            checkpoints.sync(task)
+    bump_data_version(competition)
+    if own:
+        messages.success(request, _("The task now has its own scoring in this series."))
+    else:
+        messages.success(request, _("The task follows the checkpoint's scoring again."))
+    return redirect("competitions:task_edit", slug=competition.slug, task_pk=task.pk)
+
+
+@competition_view(Perm.EDIT_SETUP)
+def task_hidden(request, competition, access, task_pk):
+    """Hide a task (kept with its results) or show it again (as the last task)."""
+    task = get_object_or_404(Task.all_objects, pk=task_pk, series__competition=competition)
+    if request.method == "POST":
+        _set_hidden(request, competition, task, request.POST.get("hidden") == "1")
+    return redirect("competitions:task_edit", slug=competition.slug, task_pk=task.pk)
+
+
+def _set_hidden(request, competition, task, hide):
+    """Hide the task (kept with its results), or show it again as the last task."""
+    series = task.series
+    series.competition = competition
+    items = [("task", t.pk) for t in series.tasks.all() if t.pk != task.pk]
+    if not hide:
+        items.append(("task", task.pk))
+    try:
+        checkpoints.arrange(series, items, hide=[task.pk] if hide else [])
+    except checkpoints.Conflict as exc:
+        messages.error(request, str(exc))
+        return
+    bump_data_version(competition)
+    task.refresh_from_db()
+    if task.hidden:
+        messages.success(request, _("Task %(name)s hidden.") % {"name": task.name})
+    else:
+        messages.success(request, _("Task %(name)s is in use again.") % {"name": task.name})
+
+
 @competition_view(Perm.EDIT_SETUP)
 def task_delete(request, competition, access, task_pk):
-    task = get_object_or_404(Task, pk=task_pk, series__competition=competition)
+    task = get_object_or_404(Task.all_objects, pk=task_pk, series__competition=competition)
+    if checkpoints.has_results(task):
+        # Results are never deleted with a task: it can only be hidden.
+        if request.method == "POST":
+            _set_hidden(request, competition, task, hide=True)
+            return redirect(
+                "competitions:series_tasks", slug=competition.slug, series_pk=task.series_id
+            )
+        return render(
+            request,
+            "competitions/setup_delete.html",
+            {
+                "competition": competition,
+                "access": access,
+                "object": task,
+                "heading": _("Hide task %(name)s?") % {"name": task},
+                "warning": _(
+                    "The task has results, so it can't be deleted. A hidden task is left out "
+                    "of results and result entry, and its results are kept. You can take it "
+                    "into use again later."
+                ),
+                "button": _("Hide"),
+                "fields": {"hidden": "1"},
+            },
+        )
     values = InputValue.objects.filter(definition__subtask__task=task).count()
     if request.method == "POST":
         series = task.series
@@ -537,9 +767,12 @@ def copy_task(task, target):
     subtasks = list(task.subtasks.prefetch_related("parameters", "inputs"))
     task.pk = None
     task.series = target
+    task.number = _next_number(target)
     task.verified = False
+    task.hidden = False
     task.legacy_id = None
-    task.save()
+    task.save()  # a checkpoint's task stays linked to the checkpoint (sources are copied)
+    Task.all_objects.filter(series=target, hidden=True).update(number=F("number") + 1)
     for subtask in subtasks:
         parameters = list(subtask.parameters.all())
         inputs = list(subtask.inputs.all())
@@ -552,7 +785,9 @@ def copy_task(task, target):
         )
         InputDefinition.objects.bulk_create(
             [
-                InputDefinition(subtask=subtask, name=i.name, kind=i.kind, label=i.label)
+                InputDefinition(
+                    subtask=subtask, name=i.name, kind=i.kind, label=i.label, source_id=i.source_id
+                )
                 for i in inputs
             ]
         )

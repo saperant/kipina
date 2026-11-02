@@ -164,6 +164,37 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   expected to have values from the task they dropped out at), refreshed by
   htmx every 30 s. The entry index uses the same counts.
 
+## Route planner — `static/js/plan.js`
+
+`/c/<slug>/plan/` (`checkpoint_views.plan`, `edit_setup`): the checkpoints are
+a palette column, each series a column of its tasks in order.
+
+* Drag and drop with SortableJS (`static/vendor/Sortable.min.js`, MIT,
+  vendored: native HTML5 drag and drop has no touch support and can't clone
+  from a palette). The palette clones into series columns; a series column
+  accepts only palette cards and its own hidden tasks; dropping a task on
+  the palette removes it. Touch: a short press starts dragging, a swipe
+  scrolls.
+* Every change posts the whole order of the changed series (`series`,
+  `item` = `t<task pk>` / `c<checkpoint pk>`) through the column's hidden
+  form with htmx; the server (`checkpoints.arrange`) saves and the board is
+  redrawn, with any message (hidden tasks, name conflicts).
+* Without JavaScript, and for keyboard users, each card has ↑ ↓ ✕ buttons
+  (shown on hover/focus with a mouse, always on touch screens) and each
+  column a menu to add a checkpoint; hidden tasks have ↺. These are normal
+  forms posting `move` / `add`.
+* ● marks a task with results (removing hides it), * own scoring, a dashed
+  card a series task that is not a checkpoint's. The palette shows in how
+  many series each checkpoint is.
+* The board takes the full window width on wide screens and scrolls
+  sideways; the palette stays in view.
+
+Checkpoints are listed at `/c/<slug>/checkpoints/` and edited with the task
+editor. A linked series task shows its definition read-only
+(`task_linked.html`) with links to the checkpoint and to own scoring; the
+task number in the series is shown, not edited (it comes from the order).
+Browser tests: `e2e/test_plan.py`.
+
 ## Formula highlighting — `static/js/formula.js`
 
 * Spreadsheet-style: bracket pairs (`()` and `[]`) and the function name

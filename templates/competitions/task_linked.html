@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load i18n guide static %}
+{% block title %}{{ task }} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "checkpoints" %}{% endblock %}
+{% block content %}
+<script src="{% static 'js/formula.js' %}" defer></script>
+<hgroup>
+  <h1>{{ task }}</h1>
+  <p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>
+</hgroup>
+{% include "competitions/_task_status.html" %}
+{% if task.short_name %}<p>{% translate "Short name" %}: {{ task.short_name }}</p>{% endif %}
+{% include "competitions/_task_definition.html" %}
+<p><a href="{% url 'competitions:task_trace' slug=competition.slug task_pk=task.pk %}">{% translate "Calculation steps" %}</a>
+  {% if not task.hidden %} · <a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}</p>
+{% include "competitions/_trials.html" %}
+{% endblock %}

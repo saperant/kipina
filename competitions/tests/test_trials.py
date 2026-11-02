@@ -155,7 +155,7 @@ def test_task_editor_shows_test_patrols_and_previews_them(client, user, kisa_a, 
 
     data = form_data(page) | {"action": "preview"}
     data["s0-points"] = "50"
-    rows = client.post(edit, data).context["trial_rows"]
+    rows = client.post(edit, data).context["previews"][0]["trial_rows"]
     (row,) = rows
     assert row[0].name == "Yliaika"
     assert row[1] != row[2]  # current vs with the edited points

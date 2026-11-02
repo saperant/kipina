@@ -12,8 +12,9 @@ or as a **hosted service** in a container behind a reverse proxy.
 > help, maintenance tools and deployment; the scoring engine (reproduces old
 > Kipa's results exactly); importing old Kipa backups; results pages; and
 > keyboard-first result entry with double entry; editing series, patrols and
-> tasks (with a points preview); projector screens and a static export for
-> spectators; a progress page for the results office.
+> tasks (with a points preview); checkpoints defined once and a drag and drop
+> route planner for the series' task order; projector screens and a static
+> export for spectators; a progress page for the results office.
 
 ## Quick start (development)
 

@@ -1,0 +1,16 @@
+{% load i18n %}<p>{% translate "Task formula" %}: <code class="formula">{{ task.formula }}</code>{% if task.max_points %} · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}{% endif %}{% if edit_url %} · <a href="{{ edit_url }}">{{ edit_label }}</a>{% endif %}</p>
+<table>
+  <thead><tr><th>{% translate "Sub-task" %}</th><th>{% translate "Inputs" %}</th><th>{% translate "Formula" %}</th></tr></thead>
+  <tbody>
+  {% for subtask in task.subtasks.all %}
+    <tr>
+      <td>{{ subtask.name }}{% if subtask.kind %} <small class="muted">({{ subtask.kind }})</small>{% endif %}</td>
+      <td>{% for input in subtask.inputs.all %}<div><code>{{ input.name }}</code> {{ input.label }} <small class="muted">({{ input.get_kind_display }})</small></div>{% endfor %}</td>
+      <td><code class="formula" data-parameters="{% for p in subtask.parameters.all %}{{ p.name }} {% endfor %}">{{ subtask.formula }}</code>
+        {% if subtask.parameters.all %}<details><summary><small>{% translate "Parameters" %}</small></summary>
+          {% for p in subtask.parameters.all %}<div><small><code class="formula" data-parameter-list>{{ p.name }} = {{ p.value }}</code></small></div>{% endfor %}
+        </details>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

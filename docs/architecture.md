@@ -21,7 +21,7 @@ decision changes, update it here in the same commit.
 | Language | Python 3.12+ | |
 | Framework | Django 5.2 LTS | Supported until April 2028. Upgrade between LTS releases only. |
 | Templates | Server-rendered Django templates | No SPA, works without JS for viewing. |
-| Interactivity | htmx 2 + a few small vanilla JS files, vendored in `static/` | No npm and no build step. Works offline. |
+| Interactivity | htmx 2 + a few small vanilla JS files, SortableJS for drag and drop; vendored in `static/` | No npm and no build step. Works offline. |
 | CSS | Pico.css 2 (vendored) + `static/css/kipina.css` | Good defaults with little CSS of our own. |
 | Database | SQLite (WAL) by default, PostgreSQL in hosted installs | One file is easy to back up and move. Any Django database works through `KIPINA_DATABASE_URL`. CI runs the tests on both. |
 | App server | waitress (laptop mode, works on Windows), gunicorn (container) | |
@@ -146,12 +146,54 @@ See [deployment.md](deployment.md).
 Competition backups use old Kipa's XML format (Django serializer, `tupa.*`
 models), so a backup opens in Kipinä and in old Kipa; restoring a Kipinä
 export in old Kipa was checked to give identical results. Kipinä-only data
-(test patrols) is written as `<kipina-object>` elements: Django's
+(test patrols, checkpoints, hidden tasks) is written as `<kipina-object>` elements: Django's
 deserializer, which old Kipa uses, reads only `<object>` elements and rejects
 unknown model names, so those must not be `<object>`s. *Replace from a
 backup* imports into the existing competition in one transaction and keeps
 its members and access codes (task-limited codes are relinked by series and
 task name, or revoked).
+
+## Checkpoints and routes (`competitions/checkpoints.py`)
+
+Old Kipa has only series tasks: each series defines its own copy of every
+task, and the order number (`jarjestysnro`) is the only numbering. In a real
+competition the checkpoints (*rastit*) are the same for all series, have
+their own administrative numbers, and series visit them in different orders
+(to avoid queues), not all series visiting every checkpoint.
+
+* `Checkpoint` (competition, `number`). Its definition is a **template
+  task**: a `Task` with `series = NULL` and `checkpoint` set (one per
+  checkpoint, a partial unique constraint), edited with the normal task
+  editor (`TemplateForm`).
+* Series tasks stay as they were, so the scoring engine, result entry,
+  backups and the old Kipa format are unchanged. A series task linked to a
+  checkpoint (`Task.checkpoint`) is kept as a **copy** of the template by
+  `checkpoints.sync`: `SubTask.source` and `InputDefinition.source` point to
+  the template's rows, so editing the template updates the copies in place
+  and entered values stay with their inputs. Removing a template input that
+  has values in some series asks for confirmation first (`values_lost`).
+* `Task.own_scoring`: the series keeps its own scoring (formula, max
+  points, sub-tasks, inputs, edited in the series' task editor); name, short
+  name and instructions link still follow the checkpoint. Turning it off
+  syncs again (with the same lost-values confirmation).
+* `Task.hidden`: a task with results is never deleted from a series, only
+  hidden. `Task.objects` (and so `series.tasks`) leaves out hidden tasks and
+  templates, so results, entry, screens, progress, jump and CSV need no
+  changes; `Task.all_objects` sees everything (planner, editor, backups).
+* `checkpoints.arrange(series, items)` sets a series' tasks in order: adds
+  checkpoints, deletes or hides removed tasks, numbers the shown tasks
+  1..n (hidden ones after them), and moves the patrols' `dropped_out_from` /
+  `outside_from` and the series' tie-break positions along with their tasks,
+  so the order can change during the competition.
+* `from_existing_tasks` turns existing (e.g. imported) series tasks into
+  checkpoints: the same name key = one checkpoint, defined as most series
+  define it; differing series get `own_scoring`. Results are unchanged
+  (tested on old Kipa fixtures).
+* Backups: `kipina.rasti` (number and the template as JSON) and
+  `kipina.tehtavatiedot` (per series task: checkpoint, own scoring, hidden,
+  and which template sub-task/input each copy follows). Hidden tasks are
+  written as normal tasks, so old Kipa shows them; the import's results
+  check leaves them out.
 
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 

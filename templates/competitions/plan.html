@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load i18n guide static %}
+{% block title %}{% translate "Route planner" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "checkpoints" %}{% endblock %}
+{% block content %}
+<script src="{% static 'vendor/Sortable.min.js' %}" defer></script>
+<script src="{% static 'js/plan.js' %}" defer></script>
+<hgroup>
+  <h1>{% translate "Route planner" %}</h1>
+  <p>{% translate "Drag checkpoints into the series in the order the patrols do them. The order gives the task numbers." %}</p>
+</hgroup>
+<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "Checkpoints" %}</a> · <a href="{% url 'competitions:checkpoint_create' slug=competition.slug %}">{% translate "New checkpoint" %}</a></p>
+{% include "competitions/_plan_board.html" %}
+{% endblock %}

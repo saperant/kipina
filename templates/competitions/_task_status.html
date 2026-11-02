@@ -1,0 +1,24 @@
+{% load i18n %}<div class="task-status">
+  <p class="muted">{% if task.hidden %}{% translate "Hidden" %}{% else %}{% blocktranslate with number=task.number %}Task {{ number }} in the series' order{% endblocktranslate %}{% endif %} · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Change the order in the route planner" %}</a></p>
+  {% if task.hidden %}
+  <form method="post" action="{% url 'competitions:task_hidden' slug=competition.slug task_pk=task.pk %}" class="message message-warning">
+    {% csrf_token %}<input type="hidden" name="hidden" value="0">
+    {% translate "This task is hidden: it is not in the results or result entry. Its results are kept." %}
+    <button type="submit" class="secondary small">{% translate "Take into use again" %}</button>
+  </form>
+  {% endif %}
+  {% if task.checkpoint %}
+  <form method="post" action="{% url 'competitions:task_scoring' slug=competition.slug task_pk=task.pk %}" class="message">
+    {% csrf_token %}
+    {% if task.own_scoring %}<input type="hidden" name="own" value="0">
+      {% blocktranslate with number=task.checkpoint.number %}The task of checkpoint {{ number }}, with its own scoring in this series. The name, short name and instructions link come from the checkpoint.{% endblocktranslate %}
+      <a href="{% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=task.checkpoint_id %}">{% translate "Edit the checkpoint" %}</a>
+      <button type="submit" class="secondary outline small">{% translate "Use the checkpoint's scoring" %}</button>
+    {% else %}<input type="hidden" name="own" value="1">
+      {% blocktranslate with number=task.checkpoint.number %}The task follows checkpoint {{ number }}: it is edited on the checkpoint, and changes apply to every series that visits it.{% endblocktranslate %}
+      <a href="{% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=task.checkpoint_id %}" role="button" class="small">{% translate "Edit the checkpoint" %}</a>
+      <button type="submit" class="secondary outline small">{% translate "Own scoring in this series" %}</button>
+    {% endif %}
+  </form>
+  {% endif %}
+</div>

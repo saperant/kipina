@@ -23,15 +23,23 @@ from .models import (
 )
 
 
+def _task_competition(task):
+    if task.series_id is None:  # a checkpoint's template: not in any results
+        return None
+    return task.series.competition
+
+
 def competition_of(instance):
     if isinstance(instance, Series):
         return instance.competition
-    if isinstance(instance, Patrol | Task):
+    if isinstance(instance, Patrol):
         return instance.series.competition
+    if isinstance(instance, Task):
+        return _task_competition(instance)
     if isinstance(instance, SubTask):
-        return instance.task.series.competition
+        return _task_competition(instance.task)
     if isinstance(instance, Parameter | InputDefinition):
-        return instance.subtask.task.series.competition
+        return _task_competition(instance.subtask.task)
     if isinstance(instance, InputValue | JuryOverride):
         return instance.patrol.series.competition
     return None

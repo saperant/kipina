@@ -44,7 +44,7 @@ competitions/    Competition, Membership, AccessCode, access.py (permissions),
 guide/           built-in help: topics.py, views, {% help_button %} tag
 maintenance/     admin site with maintenance page, backup/cleanup/serve commands
 templates/       base layout, per-app templates, guide/<lang>/<topic>.html help
-static/          css/kipina.css, js/{kipina,grid,jump}.js, img/, vendor/ (htmx, Pico)
+static/          css/kipina.css, js/*.js, img/, vendor/ (htmx, Pico, SortableJS)
 locale/          translations (fi)
 e2e/             Playwright browser tests (marker: e2e)
 deploy/          entrypoint, gunicorn config, Caddyfile, env example

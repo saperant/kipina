@@ -1,20 +1,26 @@
 {% extends "base.html" %}{% load i18n guide static results %}
-{% block title %}{% if task %}{{ task }}{% else %}{% translate "New task" %}{% endif %} – {{ competition.name }}{% endblock %}
+{% block title %}{% if checkpoint %}{% if task %}{% blocktranslate with number=checkpoint.number name=task.name %}Checkpoint {{ number }}. {{ name }}{% endblocktranslate %}{% else %}{% translate "New checkpoint" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %} – {{ competition.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "tasks" %}{% endblock %}
 {% block content %}
 <script src="{% static 'js/task_editor.js' %}" defer></script>
 <script src="{% static 'js/formula.js' %}" defer></script>
 <hgroup>
-  <h1>{% if task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
-  <p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>
+  <h1>{% if checkpoint %}{% if task %}{% blocktranslate with number=checkpoint.number name=task.name %}Checkpoint {{ number }}. {{ name }}{% endblocktranslate %}{% else %}{% translate "New checkpoint" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
+  {% if checkpoint %}<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "Checkpoints" %}</a> · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Route planner" %}</a></p>
+  {% else %}<p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>{% endif %}
 </hgroup>
+{% if checkpoint and task %}
+  <p class="muted">{% if linked_series %}{% translate "Changes are made in all series that visit this checkpoint" %}: {% for t in linked_series %}{{ t.series.name }}{% if t.own_scoring %} ({% translate "own scoring" %}){% endif %}{% if t.hidden %} ({% translate "hidden" %}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}{% translate "No series visits this checkpoint yet: add it to series in the route planner." %}{% endif %}</p>
+{% elif task %}
+  {% include "competitions/_task_status.html" %}
+{% endif %}
 <form method="post" action="#preview" class="task-editor" novalidate>
   {% csrf_token %}
   <button type="submit" name="action" value="preview" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
   {% if form.non_field_errors %}<p class="message message-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
   <div class="task-fields">
-    {% with field=form.number %}{% include "competitions/_field.html" %}{% endwith %}
+    {% if checkpoint %}{% with field=form.checkpoint_number %}{% include "competitions/_field.html" %}{% endwith %}{% endif %}
     {% with field=form.name %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.short_name %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.max_points %}{% include "competitions/_field.html" %}{% endwith %}
@@ -90,23 +96,26 @@
     <button type="submit" name="action" value="save">{% translate "Save" %}</button>
     <button type="submit" name="action" value="save-new" class="secondary">{% translate "Save and add another" %}</button>
     <button type="submit" name="action" value="preview" class="secondary outline">{% translate "Preview points" %}</button>
-    {% if task %}<a href="{% url 'competitions:task_trace' slug=competition.slug task_pk=task.pk %}">{% translate "Calculation steps" %}</a>
-    <a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}
+    {% if checkpoint %}{% if task %}<a href="{% url 'competitions:checkpoint_delete' slug=competition.slug checkpoint_pk=checkpoint.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}
+    {% elif task %}<a href="{% url 'competitions:task_trace' slug=competition.slug task_pk=task.pk %}">{% translate "Calculation steps" %}</a>
+    {% if not task.hidden %}<a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}{% endif %}
   </div>
 </form>
 
-{% if preview_rows is not None %}
+{% if previews is not None %}
 <section id="preview">
   <h2>{% translate "Preview" %}</h2>
   <p class="muted">{% translate "Points with the entered results, as if the task were checked. Nothing has been saved yet." %}</p>
+  {% for preview in previews %}
+  {% if preview.series %}<h3>{{ preview.series.name }}</h3>{% endif %}
   <div class="table-scroll">
   <table class="results">
-    <thead><tr><th>{% translate "Patrol" %}</th>{% if task %}<th class="num">{% translate "Now" %}</th>{% endif %}<th class="num">{% translate "With these settings" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Patrol" %}</th>{% if preview.task %}<th class="num">{% translate "Now" %}</th>{% endif %}<th class="num">{% translate "With these settings" %}</th></tr></thead>
     <tbody>
-    {% for patrol, current, new in preview_rows %}
-      <tr{% if task and current != new %} class="changed"{% endif %}>
+    {% for patrol, current, new in preview.rows %}
+      <tr{% if preview.task and current != new %} class="changed"{% endif %}>
         <th scope="row"><span class="patrol-number">{{ patrol.number }}</span> {{ patrol.name }}</th>
-        {% if task %}<td class="num">{{ current|cell }}</td>{% endif %}
+        {% if preview.task %}<td class="num">{{ current|cell }}</td>{% endif %}
         <td class="num">{{ new|cell }}</td>
       </tr>
     {% empty %}
@@ -115,16 +124,16 @@
     </tbody>
   </table>
   </div>
-  {% if trial_rows %}
+  {% if preview.trial_rows %}
   <h3>{% translate "Test patrols" %}</h3>
   <div class="table-scroll">
   <table class="results">
-    <thead><tr><th>{% translate "Test patrol" %}</th>{% if task %}<th class="num">{% translate "Now" %}</th>{% endif %}<th class="num">{% translate "With these settings" %}</th><th class="num">{% translate "Expected" %}</th><th></th></tr></thead>
+    <thead><tr><th>{% translate "Test patrol" %}</th>{% if preview.task %}<th class="num">{% translate "Now" %}</th>{% endif %}<th class="num">{% translate "With these settings" %}</th><th class="num">{% translate "Expected" %}</th><th></th></tr></thead>
     <tbody>
-    {% for patrol, current, new, expected, check in trial_rows %}
-      <tr{% if task and current != new %} class="changed"{% endif %}>
+    {% for patrol, current, new, expected, check in preview.trial_rows %}
+      <tr{% if preview.task and current != new %} class="changed"{% endif %}>
         <th scope="row">{{ patrol.name }}</th>
-        {% if task %}<td class="num">{{ current|cell }}</td>{% endif %}
+        {% if preview.task %}<td class="num">{{ current|cell }}</td>{% endif %}
         <td class="num">{{ new|cell }}</td>
         <td class="num">{{ expected }}</td>
         <td>{% if check is True %}<span class="badge badge-ok">✓</span>{% elif check is False %}<span class="badge badge-error">✗</span>{% endif %}</td>
@@ -134,8 +143,11 @@
   </table>
   </div>
   {% endif %}
+  {% empty %}
+  <p class="muted">{% translate "No series visits this checkpoint yet, so there are no points to show." %}</p>
+  {% endfor %}
   <details><summary><small>{% translate "Complete formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre></details>
 </section>
 {% endif %}
-{% if task %}{% include "competitions/_trials.html" %}{% endif %}
+{% if task and not checkpoint %}{% include "competitions/_trials.html" %}{% endif %}
 {% endblock %}

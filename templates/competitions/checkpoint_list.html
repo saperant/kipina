@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load i18n guide static %}
+{% block title %}{% translate "Checkpoints" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "checkpoints" %}{% endblock %}
+{% block content %}
+<script src="{% static 'js/formula.js' %}" defer></script>
+<hgroup>
+  <h1>{% translate "Checkpoints" %}</h1>
+  <p>{% translate "Each checkpoint's task is defined once here. The route planner puts the checkpoints in each series' order." %}</p>
+</hgroup>
+<p><a href="{% url 'competitions:checkpoint_create' slug=competition.slug %}" role="button">{% translate "New checkpoint" %}</a>
+  {% if has_series %}<a href="{% url 'competitions:plan' slug=competition.slug %}" role="button" class="secondary outline">{% translate "Route planner" %}</a>{% endif %}</p>
+{% if unlinked %}
+<form method="post" action="{% url 'competitions:checkpoints_from_tasks' slug=competition.slug %}" class="message">
+  {% csrf_token %}
+  {% blocktranslate count n=unlinked %}The series have {{ n }} task that is not a checkpoint's task.{% plural %}The series have {{ n }} tasks that are not a checkpoint's tasks.{% endblocktranslate %}
+  {% translate "Tasks with the same name in different series become one checkpoint; where their scoring differs, the series keeps its own scoring." %}
+  <button type="submit" class="secondary small">{% translate "Make checkpoints of the tasks" %}</button>
+</form>
+{% endif %}
+{% for checkpoint in checkpoints %}{% with task=checkpoint.template %}
+  <details class="task">
+    <summary><span class="cp-number">{{ checkpoint.number }}</span> <strong>{{ task.name }}</strong>{% if task.short_name %} ({{ task.short_name }}){% endif %}
+      <span class="muted"> · {% for t in checkpoint.linked %}{{ t.series.name }} {{ t.number }}.{% if t.own_scoring %}*{% endif %}{% if t.hidden %} ({% translate "hidden" %}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "not in any series" %}{% endfor %}</span></summary>
+    {% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=checkpoint.pk as edit_url %}{% translate "Edit checkpoint" as edit_label %}
+    {% include "competitions/_task_definition.html" %}
+  </details>
+{% endwith %}{% empty %}
+  <p class="muted">{% translate "No checkpoints yet." %}</p>
+{% endfor %}
+{% if checkpoints %}<p class="muted"><small>{% translate "* own scoring in that series" %}</small></p>{% endif %}
+{% endblock %}

@@ -7,33 +7,25 @@
 <h1>{{ series.name }}</h1>
 {% include "competitions/_series_nav.html" %}
 {% if "edit_setup" in access.permissions %}
-<p><a href="{% url 'competitions:task_create' slug=competition.slug series_pk=series.pk %}" role="button">{% translate "Add task" %}</a>
+<p><a href="{% url 'competitions:plan' slug=competition.slug %}" role="button">{% translate "Route planner" %}</a>
+   <a href="{% url 'competitions:task_create' slug=competition.slug series_pk=series.pk %}" role="button" class="secondary outline">{% translate "Add task" %}</a>
    <a href="{% url 'competitions:task_copy' slug=competition.slug series_pk=series.pk %}" role="button" class="secondary outline">{% translate "Copy tasks from other series" %}</a></p>
 {% endif %}
 {% for task in tasks %}
   <details class="task">
     <summary><strong>{{ task.number }}. {{ task.name }}</strong>{% if task.short_name %} ({{ task.short_name }}){% endif %}
       {% if task.max_points %}<span class="muted"> · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}</span>{% endif %}
+      {% if task.checkpoint %} <span class="badge" title="{% translate 'Checkpoint' %}">{% blocktranslate with number=task.checkpoint.number %}checkpoint {{ number }}{% endblocktranslate %}{% if task.own_scoring %} · {% translate "own scoring" %}{% endif %}</span>{% endif %}
       {% if not task.verified %} <span class="badge">{% translate "not checked" %}</span>{% endif %}</summary>
-    <p>{% translate "Task formula" %}: <code class="formula">{{ task.formula }}</code>
-      {% if "edit_setup" in access.permissions %} · <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{% translate "Edit task" %}</a>{% endif %}</p>
-    <table>
-      <thead><tr><th>{% translate "Sub-task" %}</th><th>{% translate "Inputs" %}</th><th>{% translate "Formula" %}</th></tr></thead>
-      <tbody>
-      {% for subtask in task.subtasks.all %}
-        <tr>
-          <td>{{ subtask.name }}{% if subtask.kind %} <small class="muted">({{ subtask.kind }})</small>{% endif %}</td>
-          <td>{% for input in subtask.inputs.all %}<div><code>{{ input.name }}</code> {{ input.label }} <small class="muted">({{ input.get_kind_display }})</small></div>{% endfor %}</td>
-          <td><code class="formula" data-parameters="{% for p in subtask.parameters.all %}{{ p.name }} {% endfor %}">{{ subtask.formula }}</code>
-            {% if subtask.parameters.all %}<details><summary><small>{% translate "Parameters" %}</small></summary>
-              {% for p in subtask.parameters.all %}<div><small><code class="formula" data-parameter-list>{{ p.name }} = {{ p.value }}</code></small></div>{% endfor %}
-            </details>{% endif %}</td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
+    {% if "edit_setup" in access.permissions %}{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk as edit_url %}{% translate "Edit task" as edit_label %}{% endif %}
+    {% include "competitions/_task_definition.html" %}
   </details>
 {% empty %}
   <p class="muted">{% translate "No tasks in this series yet." %}</p>
 {% endfor %}
+{% if hidden_tasks %}
+  <h2>{% translate "Hidden tasks" %}</h2>
+  <p class="muted">{% translate "Not in the results or result entry. Their results are kept." %}</p>
+  <ul>{% for task in hidden_tasks %}<li><a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{{ task.name }}</a></li>{% endfor %}</ul>
+{% endif %}
 {% endblock %}

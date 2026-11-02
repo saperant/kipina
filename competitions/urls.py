@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import (
     backup_views,
+    checkpoint_views,
     entry_views,
     jury_views,
     screen_views,
@@ -80,6 +81,32 @@ urlpatterns = [
     path("c/<slug:slug>/tasks/<int:task_pk>/edit/", task_views.task_edit, name="task_edit"),
     path("c/<slug:slug>/tasks/<int:task_pk>/steps/", trace_views.task_trace, name="task_trace"),
     path("c/<slug:slug>/tasks/<int:task_pk>/delete/", task_views.task_delete, name="task_delete"),
+    path(
+        "c/<slug:slug>/tasks/<int:task_pk>/scoring/", task_views.task_scoring, name="task_scoring"
+    ),
+    path("c/<slug:slug>/tasks/<int:task_pk>/hidden/", task_views.task_hidden, name="task_hidden"),
+    path("c/<slug:slug>/checkpoints/", checkpoint_views.checkpoint_list, name="checkpoint_list"),
+    path(
+        "c/<slug:slug>/checkpoints/new/",
+        checkpoint_views.checkpoint_create,
+        name="checkpoint_create",
+    ),
+    path(
+        "c/<slug:slug>/checkpoints/from-tasks/",
+        checkpoint_views.checkpoints_from_tasks,
+        name="checkpoints_from_tasks",
+    ),
+    path(
+        "c/<slug:slug>/checkpoints/<int:checkpoint_pk>/",
+        checkpoint_views.checkpoint_edit,
+        name="checkpoint_edit",
+    ),
+    path(
+        "c/<slug:slug>/checkpoints/<int:checkpoint_pk>/delete/",
+        checkpoint_views.checkpoint_delete,
+        name="checkpoint_delete",
+    ),
+    path("c/<slug:slug>/plan/", checkpoint_views.plan, name="plan"),
     path(
         "c/<slug:slug>/series/<int:series_pk>/trials/",
         trial_views.series_trials,

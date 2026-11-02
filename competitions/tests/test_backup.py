@@ -5,10 +5,17 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from competitions import trials
+from competitions import checkpoints, trials
 from competitions.backup import export_xml
 from competitions.importer import ImportError_, import_backup, replace_from_backup
-from competitions.models import AccessCode, Membership, Role, Task, TrialExpectation
+from competitions.models import (
+    AccessCode,
+    InputDefinition,
+    Membership,
+    Role,
+    Task,
+    TrialExpectation,
+)
 from competitions.results import scoring_model
 from scoring import golden
 
@@ -117,3 +124,56 @@ def test_backup_and_replace_views(client, user, kisa_a, make_user):
     assert client.get(url).status_code == 403  # replacing needs the owner
     backup = reverse("competitions:backup", kwargs={"slug": kisa_a.slug})
     assert client.get(backup).status_code == 200
+
+
+def _plan(competition):
+    """Checkpoints, links and hidden tasks, by name: comparable across copies."""
+    result = []
+    for task in Task.all_objects.filter(series__competition=competition).order_by(
+        "series__position", "number", "name"
+    ):
+        sources = sorted(
+            (i.subtask.name, i.name, i.source.subtask.name if i.source else None)
+            for i in InputDefinition.objects.filter(subtask__task=task).select_related(
+                "source__subtask", "subtask"
+            )
+        )
+        result.append(
+            (
+                task.series.name,
+                task.number,
+                task.name,
+                task.checkpoint.number if task.checkpoint else None,
+                task.own_scoring,
+                task.hidden,
+                tuple(sources),
+            )
+        )
+    templates = sorted(
+        (c.number, checkpoints.signature(c.template), c.template.name)
+        for c in competition.checkpoints.all()
+    )
+    return result, templates
+
+
+def test_checkpoints_and_hidden_tasks_are_in_the_backup(user, kisa_a):
+    checkpoints.from_existing_tasks(kisa_a)
+    series = kisa_a.series.first()
+    first, *rest = series.tasks.all()
+    checkpoints.arrange(series, [("task", t.pk) for t in rest])  # hides the first
+    first.refresh_from_db()
+    assert first.hidden
+    other = Task.objects.filter(series__competition=kisa_a).exclude(series=series).first()
+    Task.all_objects.filter(pk=other.pk).update(own_scoring=True)
+    extra = checkpoints.create_checkpoint(kisa_a, name="Ei vielä käytössä")
+    before = _plan(kisa_a)
+    data = exported(kisa_a)
+    assert b"kipina.rasti" in data and b"kipina.tehtavatiedot" in data
+    copy = import_backup(data, name="Copy", slug="copy", owner=user).competition
+    assert _plan(copy) == before
+    assert golden.snapshot(scoring_model(copy)) == golden.snapshot(scoring_model(kisa_a))
+    assert copy.checkpoints.filter(number=extra.number).exists()
+    # replacing from the backup replaces the checkpoints too
+    report = replace_from_backup(kisa_a, data)
+    assert report.competition == kisa_a
+    assert _plan(kisa_a) == before

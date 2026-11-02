@@ -249,10 +249,80 @@ class Patrol(models.Model):
         return f"{self.number} {self.name}"
 
 
-class Task(models.Model):
-    """A task (tehtävä) done by every patrol of the series."""
+class Checkpoint(models.Model):
+    """A checkpoint (rasti): a task defined once for the whole competition.
 
-    series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="tasks")
+    The definition (name, formula, sub-tasks, inputs) is a *template* task
+    without a series. Series tasks linked to the checkpoint are kept as
+    copies of it (checkpoints.sync), so results, entry and backups work on
+    series tasks as before. The number is administrative (planning, sheets);
+    each series has its own order of tasks.
+    """
+
+    competition = models.ForeignKey(
+        Competition,
+        on_delete=models.CASCADE,
+        related_name="checkpoints",
+        verbose_name=_("competition"),
+    )
+    number = models.PositiveIntegerField(_("checkpoint number"))
+
+    class Meta:
+        verbose_name = _("checkpoint")
+        verbose_name_plural = _("checkpoints")
+        ordering = ["number", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["competition", "number"], name="checkpoint_number_unique"
+            ),
+        ]
+
+    def __str__(self):
+        template = self.template
+        return f"{self.number}. {template.name if template else ''}"
+
+    @property
+    def template(self):
+        if not hasattr(self, "_template"):
+            self._template = Task.all_objects.filter(checkpoint=self, series=None).first()
+        return self._template
+
+
+class TaskManager(models.Manager):
+    """Series tasks in use: no checkpoint templates, no hidden tasks."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(series__isnull=False, hidden=False)
+
+
+class Task(models.Model):
+    """A task (tehtävä) done by every patrol of the series.
+
+    A task without a series is a checkpoint's template. Hidden tasks keep
+    their entered values but are left out of results and entry; the default
+    manager (``objects``, also ``series.tasks``) leaves both out, so use
+    ``all_objects`` to see them.
+    """
+
+    series = models.ForeignKey(
+        Series, on_delete=models.CASCADE, related_name="tasks", null=True, blank=True
+    )
+    checkpoint = models.ForeignKey(
+        Checkpoint,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="tasks",
+        verbose_name=_("checkpoint"),
+    )
+    own_scoring = models.BooleanField(
+        _("own scoring in this series"),
+        default=False,
+        help_text=_("The checkpoint's scoring is not used in this series."),
+    )
+    hidden = models.BooleanField(
+        _("hidden"), default=False, help_text=_("Kept with its results but not used.")
+    )
     number = models.IntegerField(_("number"), help_text=_("Order on the course."))
     name = models.CharField(_("name"), max_length=200)
     short_name = models.CharField(_("short name"), max_length=50, blank=True)
@@ -266,10 +336,21 @@ class Task(models.Model):
     instructions_url = models.CharField(_("instructions link"), max_length=500, blank=True)
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
 
+    objects = TaskManager()
+    all_objects = models.Manager()  # noqa: DJ012 - a manager, not a field
+
     class Meta:
         verbose_name = _("task")
         verbose_name_plural = _("tasks")
         ordering = ["number", "pk"]
+        base_manager_name = "all_objects"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["checkpoint"],
+                condition=models.Q(series__isnull=True),
+                name="one_template_per_checkpoint",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.number}. {self.name}"
@@ -286,6 +367,10 @@ class SubTask(models.Model):
     name = models.CharField(_("name"), max_length=20)
     kind = models.CharField(_("type"), max_length=10, blank=True)
     formula = models.TextField(_("formula"), blank=True)
+    # In a task linked to a checkpoint: the template's sub-task this copies.
+    source = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="copies"
+    )
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
 
     class Meta:
@@ -322,6 +407,10 @@ class InputDefinition(models.Model):
     name = models.CharField(_("name"), max_length=20)
     kind = models.CharField(_("type"), max_length=10, choices=KINDS, default="piste")
     label = models.CharField(_("description"), max_length=255, blank=True)
+    # In a task linked to a checkpoint: the template's input this copies.
+    source = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="copies"
+    )
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
 
     class Meta:
