@@ -8,7 +8,8 @@
     <li><a href="{% url 'competitions:series_results' slug=competition.slug series_pk=series.pk %}"{% if page == "results" %} aria-current="page"{% endif %}>{% translate "Results" %}</a></li>
     <li><a href="{% url 'competitions:series_patrols' slug=competition.slug series_pk=series.pk %}"{% if page == "patrols" %} aria-current="page"{% endif %}>{% translate "Patrols" %}</a></li>
     <li><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}"{% if page == "tasks" %} aria-current="page"{% endif %}>{% translate "Tasks" %}</a></li>
-    {% if "edit_setup" in access.permissions %}<li><a href="{% url 'competitions:series_trials' slug=competition.slug series_pk=series.pk %}"{% if page == "trials" %} aria-current="page"{% endif %}>{% translate "Test patrols" %}</a></li>{% endif %}
+    {% if "edit_setup" in access.permissions %}<li><a href="{% url 'competitions:series_trials' slug=competition.slug series_pk=series.pk %}"{% if page == "trials" %} aria-current="page"{% endif %}>{% translate "Test patrols" %}</a></li>
+    <li><a href="{% url 'competitions:series_jury' slug=competition.slug series_pk=series.pk %}"{% if page == "jury" %} aria-current="page"{% endif %}>{% translate "Jury" %}</a></li>{% endif %}
   </ul>
   {% if previous_series %}<a hidden data-shortcut="prev-group" href="{% url 'competitions:series_'|add:page slug=competition.slug series_pk=previous_series.pk %}"></a>{% endif %}
   {% if next_series %}<a hidden data-shortcut="next-group" href="{% url 'competitions:series_'|add:page slug=competition.slug series_pk=next_series.pk %}"></a>{% endif %}

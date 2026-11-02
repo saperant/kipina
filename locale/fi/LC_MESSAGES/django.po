@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 07:50+0200\n"
+"POT-Creation-Date: 2026-11-02 07:52+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -838,6 +838,9 @@ msgstr "Sarjat ja vartiot"
 msgid "Tasks and formulas"
 msgstr "Tehtävät ja kaavat"
 
+msgid "Jury decisions"
+msgstr "Tuomarineuvoston päätökset"
+
 msgid "Importing from old Kipa"
 msgstr "Tuonti vanhasta Kipasta"
 
@@ -1107,6 +1110,9 @@ msgstr "Joku muu muutti arvoa"
 msgid "The first and second entries differ"
 msgstr "Ensimmäinen ja toinen syöttö eroavat"
 
+msgid "Calculated"
+msgstr "Laskettu"
+
 msgid "Task"
 msgstr "Tehtävä"
 
@@ -1168,6 +1174,9 @@ msgstr "Tehtävät"
 
 msgid "Test patrols"
 msgstr "Testivartiot"
+
+msgid "Jury"
+msgstr "Tuomarineuvosto"
 
 msgid "Name of the test patrol"
 msgstr "Testivartion nimi"
@@ -1406,6 +1415,21 @@ msgstr "Näytä kaikki sarjat vuorotellen"
 
 msgid "All series on one page (for printing)"
 msgstr "Kaikki sarjat yhdellä sivulla (tulostukseen)"
+
+msgid ""
+"The jury's decisions replace a task's calculated points (shown in grey). Any "
+"text is shown as the result as such; numbers count in the total. Empty a "
+"cell to remove a decision. Saved when you move to the next cell."
+msgstr "Tuomarineuvoston päätökset korvaavat tehtävästä lasketut pisteet (näkyvät harmaana). Teksti näytetään tuloksena sellaisenaan; luvut lasketaan yhteispisteisiin. Tyhjennä solu poistaaksesi päätöksen. Tallentuu, kun siirryt seuraavaan soluun."
+
+#, python-format
+msgid "%(n)s decision in this series."
+msgid_plural "%(n)s decisions in this series."
+msgstr[0] "%(n)s päätös tässä sarjassa."
+msgstr[1] "%(n)s päätöstä tässä sarjassa."
+
+msgid "The series needs patrols and tasks first."
+msgstr "Sarjaan tarvitaan ensin vartiot ja tehtävät."
 
 msgid "Add patrol"
 msgstr "Lisää vartio"

@@ -364,3 +364,4 @@ table.trial-matrix td.pass { background: #dcefd9; }
 .theme-switch { font-size: 1.1rem; line-height: 1; }
 .entry-grid td.num { text-align: right; padding: 0 0.6rem; }
 .entry-grid td.cell-dropped > input { color: var(--pico-muted-color); font-style: italic; background: var(--pico-card-sectioning-background-color); }
+.jury-grid td > input { min-width: 4.5rem; } .jury-grid td.jury-set > input { background: #fff3c4; color: #5c4400; font-weight: 700; }

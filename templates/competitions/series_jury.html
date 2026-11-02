@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load i18n guide results %}
+{% block title %}{% translate "Jury" %} – {{ series.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "jury" %}{% endblock %}
+{% block content %}
+<h1>{{ series.name }}</h1>
+{% include "competitions/_series_nav.html" %}
+<p class="muted">{% blocktranslate %}The jury's decisions replace a task's calculated points (shown in grey). Any text is shown as the result as such; numbers count in the total. Empty a cell to remove a decision. Saved when you move to the next cell.{% endblocktranslate %}</p>
+{% if count %}<p>{% blocktranslate count n=count %}{{ n }} decision in this series.{% plural %}{{ n }} decisions in this series.{% endblocktranslate %}</p>{% endif %}
+{% if rows and tasks %}
+<div class="table-scroll wide">
+<table data-grid class="entry-grid jury-grid">
+  <thead><tr><th scope="col">{% translate "Patrol" %}</th>
+    {% for task in tasks %}<th scope="col" class="num" title="{{ task.number }}. {{ task.name }}">{{ task.label }}</th>{% endfor %}
+    <th scope="col" class="num">{% translate "Total" %}</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
+      {% for cell in row.cells %}{% include "competitions/_jury_cell.html" with saved=False %}{% endfor %}
+      {% include "competitions/_jury_total.html" with oob=False %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="muted">{% translate "The series needs patrols and tasks first." %}</p>
+{% endif %}
+{% endblock %}

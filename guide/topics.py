@@ -21,6 +21,7 @@ TOPICS = {
     "progress": _("Progress of result entry"),
     "setup": _("Series and patrols"),
     "tasks": _("Tasks and formulas"),
+    "jury": _("Jury decisions"),
     "import": _("Importing from old Kipa"),
     "keyboard": _("Keyboard shortcuts"),
 }

@@ -1,6 +1,15 @@
 from django.urls import path
 
-from . import entry_views, screen_views, series_views, setup_views, task_views, trial_views, views
+from . import (
+    entry_views,
+    jury_views,
+    screen_views,
+    series_views,
+    setup_views,
+    task_views,
+    trial_views,
+    views,
+)
 
 app_name = "competitions"
 
@@ -83,6 +92,12 @@ urlpatterns = [
         "c/<slug:slug>/tasks/<int:task_pk>/trials/<int:patrol_pk>/expected/",
         trial_views.save_expected,
         name="trial_expected",
+    ),
+    path("c/<slug:slug>/series/<int:series_pk>/jury/", jury_views.series_jury, name="series_jury"),
+    path(
+        "c/<slug:slug>/jury/<int:patrol_pk>/<int:task_pk>/",
+        jury_views.save_jury,
+        name="save_jury",
     ),
     path("c/<slug:slug>/enter/", entry_views.entry_index, name="entry_index"),
     path("c/<slug:slug>/progress/", screen_views.progress, name="progress"),

@@ -1,0 +1,6 @@
+{% load i18n results %}<td class="{% if cell.value %}jury-set{% endif %}{% if saved %} cell-saved{% endif %}"><input name="points" value="{{ cell.value }}"
+  placeholder="{{ cell.calculated|cell|striptags }}"
+  aria-label="{{ cell.patrol.number }} {{ cell.patrol.name }}, {{ cell.task.number }}. {{ cell.task.name }}" autocomplete="off" spellcheck="false"
+  title="{% translate 'Calculated' %}: {{ cell.calculated|cell|striptags }}"
+  hx-post="{% url 'competitions:save_jury' slug=competition.slug patrol_pk=cell.patrol.pk task_pk=cell.task.pk %}"
+  hx-trigger="change" hx-target="closest td" hx-swap="outerHTML" hx-sync="this:queue last"></td>
