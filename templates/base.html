@@ -1,12 +1,12 @@
 {% load static i18n guide %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
-<html lang="{{ LANGUAGE_CODE }}">
+<html lang="{{ LANGUAGE_CODE }}"{% if SEASON %} data-season="{{ SEASON }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} – Kipinä</title>
   <script>try{var t=localStorage.getItem("kipina-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-  <link rel="icon" href="{% static 'img/kipina.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static LOGO|default:'img/kipina.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'vendor/pico.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/kipina.css' %}">
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
@@ -18,7 +18,7 @@
   <header class="site-header">
     <nav class="container">
       <ul>
-        <li><a href="{% url 'competitions:list' %}" class="brand"><img src="{% static 'img/kipina.svg' %}" alt="">Kipinä</a></li>
+        <li><a href="{% url 'competitions:list' %}" class="brand"><img src="{% static LOGO|default:'img/kipina.svg' %}" alt="">Kipinä</a></li>
         {% block nav_context %}{% endblock %}
       </ul>
       <ul>

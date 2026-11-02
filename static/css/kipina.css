@@ -410,3 +410,43 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
 }
 .formula-edit > .formula-field:focus { background: transparent; }
 .formula-edit > .formula-field::placeholder { color: var(--pico-muted-color); }
+
+/* --- Seasons (data-season on <html>, KIPINA_SEASON): header colours and
+   decoration in both themes; the logo changes with them (img/kipina-*.svg). */
+[data-season] .site-header { background-color: var(--kipina-header-bg); }
+:root[data-season="summer"] {
+  --kipina-header-bg: light-dark(#2f7a3a, #10261a);
+  --kipina-season-accent: #f8c537;
+}
+[data-season="summer"] .site-header {
+  background-image: radial-gradient(circle at 94% -30%, rgba(248, 197, 55, 0.6), rgba(248, 197, 55, 0.15) 5rem, transparent 9rem);
+}
+:root[data-season="winter"] {
+  --kipina-header-bg: light-dark(#2d4f6a, #0f1a26);
+  --kipina-season-accent: #9cc3e6;
+}
+[data-season="winter"] .site-header {
+  background-image: url("../img/snow.svg");
+  background-size: 240px 64px;
+}
+:root[data-season="autumn"] {
+  --kipina-header-bg: light-dark(#7a3b1c, #24130b);
+  --kipina-season-accent: #e0a020;
+}
+[data-season="autumn"] .site-header {
+  background-image: linear-gradient(100deg, transparent 55%, rgba(224, 160, 32, 0.18) 75%, rgba(200, 64, 42, 0.25));
+}
+:root[data-season="spring"] {
+  --kipina-header-bg: light-dark(#3f7d34, #132317);
+  --kipina-season-accent: #f2a7c3;
+}
+[data-season="spring"] .site-header {
+  background-image: url("../img/petals.svg");
+  background-size: 300px 64px;
+}
+[data-season] .site-header { box-shadow: 0 3px 0 var(--kipina-season-accent); }
+[data-season="winter"] .site-footer {
+  background:
+    linear-gradient(transparent 2.6rem, light-dark(#ffffff, #c9d8e6) 2.6rem, transparent 3.1rem) top / 100% 3rem no-repeat,
+    url("../img/treeline.svg") repeat-x top / auto 3rem;
+}

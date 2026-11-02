@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kipinä">
+  <!-- crossed logs -->
+  <rect x="10" y="46" width="44" height="8" rx="4" fill="#7a4a2a" transform="rotate(-14 32 50)"/>
+  <rect x="10" y="46" width="44" height="8" rx="4" fill="#94603a" transform="rotate(14 32 50)"/>
+  <!-- flame -->
+  <path d="M32 6c3 9 13 14 13 26a13 13 0 0 1-26 0c0-7 4-10 6-15 1 4 3 6 5 7-1-7 0-12 2-18z" fill="#e8712f"/>
+  <path d="M32 24c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-5 0-8z" fill="#f8c537"/>
+  <!-- autumn (ruska): falling leaves -->
+  <g transform="translate(50 12) rotate(-30)">
+    <path d="M0-8C5-6 6 0 0 8-6 0-5-6 0-8z" fill="#c8402a"/>
+    <path d="M0-7V10" stroke="#7a2a1a" stroke-width="1"/>
+  </g>
+  <g transform="translate(12 18) rotate(40) scale(.7)">
+    <path d="M0-8C5-6 6 0 0 8-6 0-5-6 0-8z" fill="#e0a020"/>
+    <path d="M0-7V10" stroke="#8a5a10" stroke-width="1.2"/>
+  </g>
+</svg>

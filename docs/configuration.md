@@ -31,6 +31,7 @@ timeout, which handles a results office of 10+ concurrent users well.
 | Variable | Default | Meaning |
 |---|---|---|
 | `KIPINA_SIGNUP_MODE` | `open` in development, `invite` in production | `open`: anyone can sign up (on-site). `invite`: accounts only through invitations (Internet). `scripts/start.sh` sets `open`. |
+| `KIPINA_SEASON` | `auto` | Seasonal look of the header and logo. `auto`: by the server's date (winter Dec–Feb, spring Mar–May, summer Jun–Aug, autumn Sep–Nov). `off`: the plain look. `winter`, `spring`, `summer` or `autumn`: always that season. |
 | `KIPINA_INVITATION_MAX_AGE_DAYS` | `14` | How long invitation links are valid. |
 | `KIPINA_EMAIL_HOST` | empty | SMTP server. Without it, email is printed to the console in development and not sent in production; invitation links are then shown to the inviter. |
 | `KIPINA_EMAIL_PORT` | `587` | |

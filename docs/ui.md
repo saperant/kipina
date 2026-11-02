@@ -19,6 +19,19 @@ Print styles hide navigation, forms and help, so result lists print cleanly.
 * **Text size** is fixed at the browser default (Pico would grow it to 131 %
   on wide screens, too big for laptops in the results office).
 
+### Seasons
+
+The header and logo follow the Finnish seasons (`accounts/seasons.py`,
+`KIPINA_SEASON`, see configuration.md): winter (Dec–Feb, blue with snow,
+snow on the logs and a snowflake), spring (Mar–May, fresh green with
+petals, a sprout), summer (Jun–Aug, green with the midnight sun glow, sun
+and grass), autumn (Sep–Nov, ruska red-brown, falling leaves). The context
+processor sets `SEASON` and `LOGO`; `<html data-season>` selects the CSS at
+the end of `kipina.css`, which uses `light-dark()` so one rule covers both
+themes. Only the header, footer and logo change: content colours stay the
+same, so contrast and status colours are never affected. Projector screens
+and printouts are not seasonal.
+
 ## Built-in help
 
 There is no separate user manual. Help lives in the app:

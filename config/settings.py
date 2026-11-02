@@ -172,6 +172,12 @@ SIGNUP_MODE = env("SIGNUP_MODE", "open" if IS_DEVELOPMENT else "invite")
 if SIGNUP_MODE not in {"open", "invite"}:
     raise ImproperlyConfigured("KIPINA_SIGNUP_MODE must be 'open' or 'invite'")
 
+# Seasonal look (header colours and logo): auto = by the date (Finnish
+# seasons), off, or one of winter / spring / summer / autumn.
+SEASON = env("SEASON", "auto")
+if SEASON not in {"auto", "off", "winter", "spring", "summer", "autumn"}:
+    raise ImproperlyConfigured("KIPINA_SEASON must be auto, off, winter, spring, summer or autumn")
+
 INVITATION_MAX_AGE_DAYS = int(env("INVITATION_MAX_AGE_DAYS", "14"))
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # one day
 
