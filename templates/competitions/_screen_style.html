@@ -1,4 +1,4 @@
-<style>
+{% load i18n results %}<style>
   :root {
     --bg: #fbf7ee; --fg: #2b2a26; --muted: #6d675b; --line: #e3dccb; --stripe: #f3ecdc;
     --head: #24452f; --head-fg: #fbf7ee; --accent: #e07a1f; --total: #24452f;
@@ -47,8 +47,12 @@
     th.patrol, td.patrol { position: sticky; left: 0; background: var(--bg); min-width: 8rem; }
     tbody tr:nth-child(even) td.patrol { background: var(--stripe); }
   }
-  .no-print { }
-  @page { size: A4 landscape; margin: 10mm; }
+  tr.print-head { display: none; }
+  @page {
+    size: A4 landscape; margin: 10mm 10mm 12mm;
+    @bottom-left { content: "{{ competition.name|css_string }}"; font: 8pt system-ui, sans-serif; color: #444; }
+    @bottom-right { content: "{% translate 'Page' as page %}{{ page|css_string }} " counter(page) " / " counter(pages); font: 8pt system-ui, sans-serif; color: #444; }
+  }
   @media print {
     :root:root:root {
       --bg: #fff; --fg: #000; --muted: #444; --line: #bbb; --stripe: #f1f1f1;
@@ -64,8 +68,21 @@
     .scroll { overflow: visible; }
     thead { display: table-header-group; }
     tr { break-inside: avoid; }
+    tr.group { break-after: avoid; }
+    tr.print-head { display: table-row; }
+    tr.print-head th { text-align: left; font-size: 11pt; font-weight: 400; color: #000; padding: 0 0 3pt; border-bottom: 1.5pt solid #000; white-space: normal; }
+    tr.print-head strong { font-size: 13pt; }
+    /* all columns on one page width: smaller type for many tasks, headers wrap */
+    th, td { padding: 1.5pt 3pt; }
+    thead th { white-space: normal; }
+    th.patrol, td.patrol { min-width: 0; width: 22%; }
+    td.place, td.total { font-size: 1.1em; }
+    table.cols-m { font-size: 8pt; }
+    table.cols-l { font-size: 7pt; }
+    table.cols-xl { font-size: 6pt; }
+    table.cols-l th, table.cols-l td, table.cols-xl th, table.cols-xl td { padding: 1pt 2pt; }
     section.series + section.series { break-before: page; }
     th.patrol, td.patrol { position: static; }
-    .no-print { display: none; }
+    .no-print { display: none !important; }
   }
 </style>

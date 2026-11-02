@@ -123,8 +123,14 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   slowly and get one interval per screenful; a `<noscript>` meta refresh
   keeps rotation working without JavaScript). `?theme=light|dark` forces
   colours.
-* Screens print as black on white, A4 landscape, one series per page;
-  `screen/all/` has every series on one page for printing them at once.
+* Screens print as black on white, A4 landscape. All columns fit the page
+  width (font steps down at 13/19/27 tasks, headings wrap at spaces); rows
+  page naturally and never split. The series header is a print-only first
+  row of `<thead>`, so browsers repeat it on every page along with the
+  column headings; `@page` margin boxes add the competition name and
+  "page n / N" (Chromium; Firefox ignores margin boxes and uses its own
+  header/footer). `screen/all/` prints every series, each from a new page.
+  Tested with the 28-patrol, 24-task series of `kisa_b` (e2e/test_print.py).
 * `manage.py export_screens <slug> <dir> [--every N] [--after CMD]` writes
   the same pages as static files (`index.html`, `<series-slug>/index.html`,
   written atomically) for a public web server; `--after` runs e.g. rsync

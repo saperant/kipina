@@ -3,6 +3,7 @@ from decimal import Decimal
 from django import template
 from django.utils.formats import localize
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
 register = template.Library()
@@ -36,6 +37,22 @@ def cell(value):
             text,
         )
     return text
+
+
+@register.filter
+def css_string(value):
+    """Escape text for inside a double-quoted CSS string (e.g. ``content: "…"``).
+
+    Characters HTML-escaping would touch are CSS-escaped instead, because
+    text inside ``<style>`` is not HTML-decoded.
+    """
+    out = []
+    for char in str(value):
+        if char in "\"'\\<>&" or ord(char) < 32:
+            out.append(f"\\{ord(char):x} ")
+        else:
+            out.append(char)
+    return mark_safe("".join(out))  # noqa: S308 – every special character is escaped
 
 
 @register.filter

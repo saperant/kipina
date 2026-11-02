@@ -225,3 +225,19 @@ def test_instructions_links_on_screens(client, user, imported):
     client.force_login(user)
     content = client.get(url("screen_series", imported, series_pk=series.pk)).content.decode()
     assert 'href="https://example.org/rasti1"' in content
+
+
+def test_print_repeats_series_header_and_numbers_pages(client, user, imported):
+    client.force_login(user)
+    series = imported.series.first()
+    content = client.get(url("screen_series", imported, series_pk=series.pk)).content.decode()
+    assert '<tr class="print-head">' in content  # inside <thead>: repeated on every page
+    assert "counter(page)" in content
+
+
+def test_css_string_escapes_everything_html_would():
+    from competitions.templatetags.results import css_string
+
+    assert css_string("Kisa \"A\" & <b> 'x' \\") == (
+        "Kisa \\22 A\\22  \\26  \\3c b\\3e  \\27 x\\27  \\5c "
+    )
