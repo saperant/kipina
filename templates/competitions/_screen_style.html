@@ -50,6 +50,12 @@
   tr.print-head { display: none; }
   @page {
     size: A4 landscape; margin: 10mm 10mm 12mm;
+    /* Claiming every margin box keeps Chrome from printing its own header and
+       footer (date, page title, URL - often an on-premise IP address) there. */
+    @top-left { content: ""; }
+    @top-center { content: ""; }
+    @top-right { content: ""; }
+    @bottom-center { content: ""; }
     @bottom-left { content: "{{ competition.name|css_string }}"; font: 8pt system-ui, sans-serif; color: #444; }
     @bottom-right { content: "{% translate 'Page' as page %}{{ page|css_string }} " counter(page) " / " counter(pages); font: 8pt system-ui, sans-serif; color: #444; }
   }

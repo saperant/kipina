@@ -233,6 +233,8 @@ def test_print_repeats_series_header_and_numbers_pages(client, user, imported):
     content = client.get(url("screen_series", imported, series_pk=series.pk)).content.decode()
     assert '<tr class="print-head">' in content  # inside <thead>: repeated on every page
     assert "counter(page)" in content
+    for box in ("top-left", "top-center", "top-right", "bottom-center"):  # no browser header
+        assert f'@{box} {{ content: ""; }}' in content
 
 
 def test_css_string_escapes_everything_html_would():

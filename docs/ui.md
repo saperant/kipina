@@ -128,8 +128,11 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   page naturally and never split. The series header is a print-only first
   row of `<thead>`, so browsers repeat it on every page along with the
   column headings; `@page` margin boxes add the competition name and
-  "page n / N" (Chromium; Firefox ignores margin boxes and uses its own
-  header/footer). `screen/all/` prints every series, each from a new page.
+  "page n / N". The other margin boxes are claimed with empty content:
+  Chromium then leaves out its own header/footer (date, title, URL - an IP
+  address on-premise). Verified with `chrome --headless --print-to-pdf`,
+  which prints the browser header/footer by default. Firefox ignores margin
+  boxes; there, turn headers and footers off in the print dialog. `screen/all/` prints every series, each from a new page.
   Tested with the 28-patrol, 24-task series of `kisa_b` (e2e/test_print.py).
 * `manage.py export_screens <slug> <dir> [--every N] [--after CMD]` writes
   the same pages as static files (`index.html`, `<series-slug>/index.html`,
