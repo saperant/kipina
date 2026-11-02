@@ -158,7 +158,7 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   its font, padding and border metrics and follows its scroll and size.
   The parameters textarea is matched line by line.
 * Read-only `pre.formula` / `code.formula` (complete formula, calculation
-  steps) are highlighted in place. Without JavaScript formulas are plain.
+  steps, the series Tasks tab) are highlighted in place. Without JavaScript formulas are plain.
 
 ## Translations
 

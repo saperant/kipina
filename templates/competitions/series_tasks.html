@@ -1,8 +1,9 @@
-{% extends "base.html" %}{% load i18n guide %}
+{% extends "base.html" %}{% load i18n guide static %}
 {% block title %}{{ series.name }} – {{ competition.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "results" %}{% endblock %}
 {% block content %}
+<script src="{% static 'js/formula.js' %}" defer></script>
 <h1>{{ series.name }}</h1>
 {% include "competitions/_series_nav.html" %}
 {% if "edit_setup" in access.permissions %}
@@ -14,7 +15,7 @@
     <summary><strong>{{ task.number }}. {{ task.name }}</strong>{% if task.short_name %} ({{ task.short_name }}){% endif %}
       {% if task.max_points %}<span class="muted"> · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}</span>{% endif %}
       {% if not task.verified %} <span class="badge">{% translate "not checked" %}</span>{% endif %}</summary>
-    <p>{% translate "Task formula" %}: <code>{{ task.formula }}</code>
+    <p>{% translate "Task formula" %}: <code class="formula">{{ task.formula }}</code>
       {% if "edit_setup" in access.permissions %} · <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}">{% translate "Edit task" %}</a>{% endif %}</p>
     <table>
       <thead><tr><th>{% translate "Sub-task" %}</th><th>{% translate "Inputs" %}</th><th>{% translate "Formula" %}</th></tr></thead>
@@ -23,9 +24,9 @@
         <tr>
           <td>{{ subtask.name }}{% if subtask.kind %} <small class="muted">({{ subtask.kind }})</small>{% endif %}</td>
           <td>{% for input in subtask.inputs.all %}<div><code>{{ input.name }}</code> {{ input.label }} <small class="muted">({{ input.get_kind_display }})</small></div>{% endfor %}</td>
-          <td><code class="formula">{{ subtask.formula }}</code>
+          <td><code class="formula" data-parameters="{% for p in subtask.parameters.all %}{{ p.name }} {% endfor %}">{{ subtask.formula }}</code>
             {% if subtask.parameters.all %}<details><summary><small>{% translate "Parameters" %}</small></summary>
-              {% for p in subtask.parameters.all %}<div><small><code>{{ p.name }} = {{ p.value }}</code></small></div>{% endfor %}
+              {% for p in subtask.parameters.all %}<div><small><code class="formula" data-parameter-list>{{ p.name }} = {{ p.value }}</code></small></div>{% endfor %}
             </details>{% endif %}</td>
         </tr>
       {% endfor %}

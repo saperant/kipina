@@ -5,7 +5,7 @@ from django.core.management import call_command
 from django.urls import reverse
 
 from competitions.importer import import_backup
-from competitions.models import AccessCode, InputValue, Role
+from competitions.models import AccessCode, InputValue, Role, SubTask
 from competitions.progress import competition_progress
 
 pytestmark = pytest.mark.django_db
@@ -243,3 +243,13 @@ def test_css_string_escapes_everything_html_would():
     assert css_string("Kisa \"A\" & <b> 'x' \\") == (
         "Kisa \\22 A\\22  \\26  \\3c b\\3e  \\27 x\\27  \\5c "
     )
+
+
+def test_series_tasks_page_highlights_formulas(client, user, imported):
+    client.force_login(user)
+    series = imported.series.first()
+    content = client.get(url("series_tasks", imported, series_pk=series.pk)).content.decode()
+    assert "js/formula.js" in content
+    subtask = SubTask.objects.filter(task__series=series, parameters__isnull=False).first()
+    names = " ".join(p.name for p in subtask.parameters.all())
+    assert f'data-parameters="{names} "' in content
