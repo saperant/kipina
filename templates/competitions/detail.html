@@ -20,7 +20,7 @@
 {% else %}
 <p class="muted">{% translate "This competition has no series yet. Add one, or import a competition from old Kipa." %}</p>
 {% endif %}
-<nav>
+<nav class="actions-bar">
   <ul>
     {% if "enter_results" in access.permissions %}
       <li><a href="{% url 'competitions:entry_index' slug=competition.slug %}" role="button">{% translate "Enter results" %}</a></li>

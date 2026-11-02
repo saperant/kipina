@@ -361,7 +361,6 @@ table.trial-matrix td.pass { background: #dcefd9; }
 @media (min-width: 1536px) { :root { --pico-font-size: 100%; } }
 
 /* Theme switch */
-.theme-switch { font-size: 1.1rem; line-height: 1; }
 .entry-grid td.num { text-align: right; padding: 0 0.6rem; }
 .entry-grid td.cell-dropped > input { color: var(--pico-muted-color); font-style: italic; background: var(--pico-card-sectioning-background-color); }
 .jury-grid td > input { min-width: 4.5rem; } .jury-grid td.jury-set > input { background: #fff3c4; color: #5c4400; font-weight: 700; }
@@ -450,3 +449,54 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
     linear-gradient(transparent 2.6rem, light-dark(#ffffff, #c9d8e6) 2.6rem, transparent 3.1rem) top / 100% 3rem no-repeat,
     url("../img/treeline.svg") repeat-x top / auto 3rem;
 }
+
+/* --- Header icons (static/img/icons.svg, {% icon %}) --- */
+.icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
+.site-header nav a, .site-header nav button.link { display: inline-flex; align-items: center; gap: 0.35rem; }
+.site-header nav button.link { text-decoration: none; }
+.site-header .help-button span { color: var(--kipina-ink); }
+/* Narrow screens: icons only; labels stay for screen readers. */
+@media (max-width: 60rem) {
+  .site-header .nav-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .site-header kbd { display: none; }
+  .site-header .icon { width: 1.4em; height: 1.4em; }
+}
+.site-header form.inline button.link { padding: 0; line-height: inherit; }
+.site-header .crumb a { white-space: nowrap; }
+
+/* Light/dark toggle: the knob sits on the mode in use. Positioned by CSS
+   (data-theme or the system setting), so it is right before JS runs. */
+.theme-toggle {
+  background: none; border: none; padding: 0; margin: 0; cursor: pointer;
+  color: var(--kipina-header-fg); display: inline-flex;
+}
+.theme-track {
+  position: relative; display: inline-flex; align-items: center; justify-content: space-between;
+  width: 3.3rem; height: 1.7rem; padding: 0 0.3rem; border-radius: 1rem;
+  background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.theme-track .icon { position: relative; z-index: 1; width: 1rem; height: 1rem; transition: color 0.2s; }
+.theme-knob {
+  position: absolute; top: 0.12rem; left: 0.12rem; width: 1.35rem; height: 1.35rem;
+  border-radius: 50%; background: var(--kipina-gold); transition: transform 0.2s;
+}
+.theme-track .icon:first-child { color: var(--kipina-ink); }
+:root[data-theme="dark"] .theme-knob { transform: translateX(1.6rem); }
+:root[data-theme="dark"] .theme-track .icon:first-child { color: inherit; }
+:root[data-theme="dark"] .theme-track .icon:nth-child(2) { color: var(--kipina-ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-knob { transform: translateX(1.6rem); }
+  :root:not([data-theme="light"]) .theme-track .icon:first-child { color: inherit; }
+  :root:not([data-theme="light"]) .theme-track .icon:nth-child(2) { color: var(--kipina-ink); }
+}
+.theme-toggle:focus-visible .theme-track { outline: 2px solid var(--kipina-gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .theme-knob, .theme-track .icon { transition: none; } }
+@media (max-width: 60rem) {
+  .site-header nav { flex-wrap: wrap; }
+}
+.site-header nav li { display: inline-flex; align-items: center; }
+/* Action link rows (e.g. the competition page) wrap on narrow screens. */
+nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }

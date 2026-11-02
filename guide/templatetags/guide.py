@@ -1,4 +1,5 @@
 from django import template
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
@@ -25,4 +26,20 @@ def help_button(topic="index"):
         url=url,
         title=_("Help (shortcut: ?)"),
         label=_("Help"),
+    )
+
+
+ICONS = {"search", "admin", "user", "logout", "login", "signup", "key", "sun", "moon", "language"}
+ICONS |= {"competition"}
+
+
+@register.simple_tag
+def icon(name):
+    """A small line icon from static/img/icons.svg (decorative: aria-hidden)."""
+    if name not in ICONS:
+        raise template.TemplateSyntaxError(f"Unknown icon {name!r}")
+    return format_html(
+        '<svg class="icon" aria-hidden="true" focusable="false"><use href="{}#{}"></use></svg>',
+        static("img/icons.svg"),
+        name,
     )

@@ -22,30 +22,30 @@
         {% block nav_context %}{% endblock %}
       </ul>
       <ul>
-        <li><a href="#" data-open-jump title="{% translate 'Jump to… (Ctrl+K)' %}" aria-keyshortcuts="Control+K">{% translate "Jump to…" %} <kbd>Ctrl K</kbd></a></li>
+        <li><a href="#" data-open-jump title="{% translate 'Jump to… (Ctrl+K)' %}" aria-keyshortcuts="Control+K">{% icon "search" %}<span class="nav-label">{% translate "Jump to…" %}</span> <kbd>Ctrl K</kbd></a></li>
         <li>{% block help %}{% help_button "index" %}{% endblock %}</li>
         {% if user.is_authenticated %}
           {% if user.is_staff %}
-            <li><a href="{% url 'admin:index' %}">{% translate "Administration" %}</a></li>
+            <li><a href="{% url 'admin:index' %}" title="{% translate 'Administration' %}">{% icon "admin" %}<span class="nav-label">{% translate "Administration" %}</span></a></li>
           {% endif %}
-          <li><a href="{% url 'accounts:profile' %}">{{ user }}</a></li>
+          <li><a href="{% url 'accounts:profile' %}" title="{% translate 'Your account' %}">{% icon "user" %}<span class="nav-label">{{ user }}</span></a></li>
           <li>
             <form method="post" action="{% url 'accounts:logout' %}" class="inline">
-              {% csrf_token %}<button type="submit" class="link">{% translate "Log out" %}</button>
+              {% csrf_token %}<button type="submit" class="link" title="{% translate 'Log out' %}">{% icon "logout" %}<span class="nav-label">{% translate "Log out" %}</span></button>
             </form>
           </li>
         {% else %}
-          <li><a href="{% url 'competitions:redeem_code' %}">{% translate "Access code" %}</a></li>
-          <li><a href="{% url 'accounts:login' %}">{% translate "Log in" %}</a></li>
-          {% if SIGNUP_OPEN %}<li><a href="{% url 'accounts:signup' %}">{% translate "Sign up" %}</a></li>{% endif %}
+          <li><a href="{% url 'competitions:redeem_code' %}" title="{% translate 'Access code' %}">{% icon "key" %}<span class="nav-label">{% translate "Access code" %}</span></a></li>
+          <li><a href="{% url 'accounts:login' %}" title="{% translate 'Log in' %}">{% icon "login" %}<span class="nav-label">{% translate "Log in" %}</span></a></li>
+          {% if SIGNUP_OPEN %}<li><a href="{% url 'accounts:signup' %}" title="{% translate 'Sign up' %}">{% icon "signup" %}<span class="nav-label">{% translate "Sign up" %}</span></a></li>{% endif %}
         {% endif %}
-        <li><button type="button" class="link theme-switch" data-theme-switch title="{% translate 'Light or dark theme' %}" aria-label="{% translate 'Light or dark theme' %}">◐</button></li>
+        <li><button type="button" class="theme-toggle" data-theme-switch role="switch" aria-checked="false" title="{% translate 'Light or dark theme' %}" aria-label="{% translate 'Dark theme' %}"><span class="theme-track">{% icon "sun" %}{% icon "moon" %}<span class="theme-knob"></span></span></button></li>
         {% get_available_languages as LANGUAGES %}{% if LANGUAGES|length > 1 %}
         <li>
           <form method="post" action="{% url 'set_language' %}" class="inline language-switch">
             {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
             {% for code, name in LANGUAGES %}{% if code != LANGUAGE_CODE %}
-              <button type="submit" name="language" value="{{ code }}" class="link" lang="{{ code }}">{{ code|language_name_local }}</button>
+              <button type="submit" name="language" value="{{ code }}" class="link" lang="{{ code }}" title="{{ code|language_name_local }}">{% icon "language" %}<span class="nav-label">{{ code|language_name_local }}</span></button>
             {% endif %}{% endfor %}
           </form>
         </li>{% endif %}

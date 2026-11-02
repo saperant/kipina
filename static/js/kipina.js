@@ -47,10 +47,23 @@
     if (chosen) return chosen;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
+  // The switch shows the mode in use (also when it comes from the system).
+  function show() {
+    document.querySelectorAll("[data-theme-switch]").forEach(function (button) {
+      button.setAttribute("aria-checked", current() === "dark" ? "true" : "false");
+    });
+  }
   document.addEventListener("click", function (event) {
     if (!event.target.closest("[data-theme-switch]")) return;
     var next = current() === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("kipina-theme", next); } catch (e) { /* private mode */ }
+    show();
   });
+  if (window.matchMedia) {
+    var query = window.matchMedia("(prefers-color-scheme: dark)");
+    if (query.addEventListener) query.addEventListener("change", show);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
+  else show();
 })();

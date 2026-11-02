@@ -11,7 +11,14 @@ of `static/css/kipina.css`; the admin uses the same colours
 
 Print styles hide navigation, forms and help, so result lists print cleanly.
 
-* **Theme switch** (◐ in the header): toggles light/dark and remembers the
+* **Header icons**: each header link has a small line icon from the sprite
+  `static/img/icons.svg` (`{% icon "name" %}` in `guide` template tags,
+  `currentColor`, `aria-hidden`). Below 60rem only the icons show; the
+  labels stay for screen readers and as `title` tooltips.
+* **Theme switch** (sun/moon toggle in the header, `role="switch"`,
+  `aria-checked` = dark): the knob sits on the mode in use, positioned by
+  CSS from `data-theme` or the system setting, so it is right before
+  JavaScript runs. Toggles light/dark and remembers the
   choice in `localStorage` (`kipina-theme`); an inline script in `<head>`
   sets `data-theme` before drawing, so there is no flash. Without a choice
   the operating system's setting is used. Dark colours are defined both for

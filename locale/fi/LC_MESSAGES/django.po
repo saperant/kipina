@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-02 10:05+0200\n"
+"POT-Creation-Date: 2026-11-02 10:46+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -379,7 +379,7 @@ msgstr "Asetukset"
 msgid "All competitions"
 msgstr "Kaikki kisat"
 
-#: competitions/jump.py:112 guide/templatetags/guide.py:27
+#: competitions/jump.py:112 guide/templatetags/guide.py:28
 #: templates/base.html:69 templates/base.html:80 templates/guide/page.html:3
 msgid "Help"
 msgstr "Ohje"
@@ -1216,15 +1216,15 @@ msgstr "Pääsykoodi hyväksytty: %(label)s."
 msgid "Access codes removed from this browser."
 msgstr "Pääsykoodit poistettu tästä selaimesta."
 
-#: config/settings.py:219
+#: config/settings.py:225
 msgid "Finnish"
 msgstr "suomi"
 
-#: config/settings.py:219
+#: config/settings.py:225
 msgid "English"
 msgstr "englanti"
 
-#: guide/templatetags/guide.py:26
+#: guide/templatetags/guide.py:27
 msgid "Help (shortcut: ?)"
 msgstr "Ohje (pikanäppäin: ?)"
 
@@ -1232,7 +1232,7 @@ msgstr "Ohje (pikanäppäin: ?)"
 msgid "Using Kipinä"
 msgstr "Kipinän käyttö"
 
-#: guide/topics.py:13
+#: guide/topics.py:13 templates/base.html:31
 msgid "Your account"
 msgstr "Oma tunnus"
 
@@ -1609,6 +1609,10 @@ msgstr "Rekisteröidy"
 #: templates/base.html:42
 msgid "Light or dark theme"
 msgstr "Vaalea tai tumma teema"
+
+#: templates/base.html:42
+msgid "Dark theme"
+msgstr "Tumma teema"
 
 #: templates/base.html:69
 msgid "results service for scout skill competitions"

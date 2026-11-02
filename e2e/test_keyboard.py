@@ -140,3 +140,16 @@ def test_theme_switch_toggles_and_is_remembered(live_server, page):
     assert html.get_attribute("data-theme") == "dark"
     page.click("[data-theme-switch]")
     assert html.get_attribute("data-theme") == "light"
+
+
+def test_theme_switch_shows_the_mode_in_use(live_server, page):
+    page.emulate_media(color_scheme="dark")  # no choice made: the system's mode
+    page.goto(f"{live_server.url}/accounts/login/")
+    switch = page.locator("[data-theme-switch]")
+    assert switch.get_attribute("aria-checked") == "true"
+    knob = page.locator(".theme-knob")
+    dark_x = knob.bounding_box()["x"]
+    switch.click()
+    assert switch.get_attribute("aria-checked") == "false"
+    page.wait_for_timeout(300)  # knob slides
+    assert knob.bounding_box()["x"] < dark_x
