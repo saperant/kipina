@@ -4,6 +4,12 @@
 #   docker compose exec app python manage.py createsuperuser
 # For SQLite instead of PostgreSQL, remove the db service and
 # KIPINA_DATABASE_URL; the database file then lives in the app-data volume.
+#
+# `name:` pins the compose project so it stays "kipina" no matter which
+# directory compose runs from (for example
+# from a symlink to the current release).
+
+name: kipina
 
 services:
   app:
