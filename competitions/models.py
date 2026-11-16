@@ -550,6 +550,7 @@ class AuditEntry(models.Model):
         JURY = "jury", _("jury decision")
         CHECKED = "checked", _("task checked")
         REPLACE = "replace", _("replaced from backup")
+        MOVE = "move", _("patrol moved to another series")
 
     competition = models.ForeignKey(
         Competition,

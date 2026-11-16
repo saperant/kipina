@@ -220,11 +220,25 @@ their own administrative numbers, and series visit them in different orders
   written as normal tasks, so old Kipa shows them; the import's results
   check leaves them out.
 
+## Moving a patrol to another series (`competitions/patrols.py`)
+
+Editing a patrol can change its series (same competition); the number is
+kept, so it must be free there. Values and jury decisions belong to the old
+series' tasks and are re-pointed: `plan_move` matches each task to the new
+series' task following the same checkpoint (else the same name key, when
+either side has no checkpoint), and each input by `source` (the same
+template input), else by sub-task and input name. `dropped_out_from` and
+`outside_from` follow their task to its new number. Unmatched values and
+decisions are deleted, so the view asks for confirmation when
+`MovePlan.lost` > 0. `move` does it in one transaction, records an
+`AuditEntry` (`MOVE`) and bumps the data version.
+
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 
 Every change to scores is appended to `AuditEntry`: first and second entry
-values (`entry_views._apply`), jury decisions, toggling a task checked, and
-replacing the competition from a backup. Each row has the time, the user or
+values (`entry_views._apply`), jury decisions, toggling a task checked,
+replacing the competition from a backup, and moving a patrol to another
+series (old and new series name; how many results moved or were deleted). Each row has the time, the user or
 access code (plus a `who` text snapshot), the patrol/task (nullable FKs) and
 a `target` text snapshot, and the old and new stored value. Snapshots keep
 rows readable after patrols, tasks, users or codes are deleted.

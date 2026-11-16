@@ -1,11 +1,13 @@
 """Editing a competition's series and patrols."""
 
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Max
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from . import patrols
 from .access import Perm
 from .decorators import competition_view
 from .forms import PatrolForm, SeriesForm
@@ -116,7 +118,34 @@ def patrol_create(request, competition, access, series_pk):
 @competition_view(Perm.EDIT_SETUP)
 def patrol_edit(request, competition, access, patrol_pk):
     patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
-    form = PatrolForm(request.POST or None, instance=patrol, series=patrol.series)
+    old_series = patrol.series
+    form = PatrolForm(request.POST or None, instance=patrol, series=old_series)
+    if form.is_valid():
+        target = form.target_series()
+        if target != old_series:
+            patrol.series = old_series  # the form may have set it; plan from the old one
+            plan = patrols.plan_move(patrol, target)
+            if plan.lost and not form.cleaned_data.get("confirm_move"):
+                form.ask_to_confirm_move(plan.lost)
+            else:
+                with transaction.atomic():
+                    patrol = form.save(commit=False)
+                    patrol.series = old_series
+                    patrols.move(plan, request, access)
+                for name in plan.unmapped:
+                    messages.warning(
+                        request,
+                        _("Check “%(field)s”: series %(series)s has no task matching it.")
+                        % {"field": Patrol._meta.get_field(name).verbose_name, "series": target},
+                    )
+                messages.success(
+                    request,
+                    _("Patrol %(patrol)s moved to series %(series)s.")
+                    % {"patrol": patrol, "series": target},
+                )
+                return redirect(
+                    "competitions:series_patrols", slug=competition.slug, series_pk=target.pk
+                )
     if form.is_valid():
         form.save()
         messages.success(request, _("Patrol %(patrol)s saved.") % {"patrol": patrol})

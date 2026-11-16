@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 
 from .models import AccessCode, Competition, Patrol, Role, Series, Task
 
@@ -165,15 +167,54 @@ class PatrolForm(forms.ModelForm):
     def __init__(self, *args, series, **kwargs):
         super().__init__(*args, **kwargs)
         self.series = series
+        if self.instance.pk:  # an existing patrol can move to another series
+            self.fields["series"] = forms.ModelChoiceField(
+                label=capfirst(_("series")),
+                queryset=series.competition.series.all(),
+                initial=series,
+                empty_label=None,
+                required=False,
+                help_text=_(
+                    "Moving keeps the number. Results move to the same checkpoints or "
+                    "tasks of the new series."
+                ),
+            )
+            self.fields["confirm_move"] = forms.BooleanField(
+                required=False, widget=forms.HiddenInput
+            )
+            self.order_fields(["series"])
 
-    def clean_number(self):
-        number = self.cleaned_data["number"]
-        clash = Patrol.objects.filter(series=self.series, number=number).exclude(
-            pk=self.instance.pk
-        )
+    def target_series(self):
+        return self.cleaned_data.get("series") or self.series
+
+    def clean(self):
+        cleaned = super().clean()
+        number = cleaned.get("number")
+        if number is None:
+            return cleaned
+        target = self.target_series()
+        clash = Patrol.objects.filter(series=target, number=number).exclude(pk=self.instance.pk)
         if clash.exists():
-            raise forms.ValidationError(_("This series already has a patrol with this number."))
-        return number
+            field = "series" if target != self.series else "number"
+            self.add_error(
+                field,
+                _("Series %(series)s already has a patrol with number %(number)s.")
+                % {"series": target.name, "number": number},
+            )
+        return cleaned
+
+    def ask_to_confirm_move(self, lost):
+        """Show the confirmation checkbox: moving would delete ``lost`` results."""
+        self.fields["confirm_move"].widget = forms.CheckboxInput()
+        self.fields["confirm_move"].label = ngettext(
+            "Delete %(count)s result that the new series has no task for",
+            "Delete %(count)s results that the new series has no tasks for",
+            lost,
+        ) % {"count": lost}
+        self.add_error(
+            "confirm_move",
+            _("Tick the confirmation to move the patrol anyway."),
+        )
 
 
 class ReplaceForm(forms.Form):

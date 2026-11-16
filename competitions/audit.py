@@ -4,6 +4,8 @@ Views call these helpers after a successful change, inside the same
 transaction, so an entry exists exactly when the change was saved.
 """
 
+from django.utils.translation import gettext as _
+
 from .models import AuditEntry
 
 
@@ -60,6 +62,20 @@ def record_checked(request, access, task):
         target=_task_text(task),
         old=str(not task.verified),
         new=str(task.verified),
+        **_who(request, access),
+    )
+
+
+def record_move(request, access, patrol, old_series, new_series, moved, lost):
+    """``old``/``new`` are the series; ``target`` tells what happened to the results."""
+    return AuditEntry.objects.create(
+        competition_id=new_series.competition_id,
+        kind=AuditEntry.Kind.MOVE,
+        patrol=patrol,
+        target=_("%(patrol)s: %(moved)s results moved, %(lost)s deleted")
+        % {"patrol": _patrol_text(patrol), "moved": moved, "lost": lost},
+        old=old_series.name,
+        new=new_series.name,
         **_who(request, access),
     )
 

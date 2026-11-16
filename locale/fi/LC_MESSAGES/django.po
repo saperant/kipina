@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 21:08+0200\n"
+"POT-Creation-Date: 2026-11-16 21:36+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -84,6 +84,10 @@ msgstr "Kutsu peruttu."
 
 msgid "Competitions"
 msgstr "Kisat"
+
+#, python-format
+msgid "%(patrol)s: %(moved)s results moved, %(lost)s deleted"
+msgstr "%(patrol)s: %(moved)s tulosta siirretty, %(lost)s poistettu"
 
 #, python-format
 msgid ""
@@ -227,8 +231,28 @@ msgstr ""
 "Tasapisteissä järjestys ratkaistaan näiden tehtävien pisteillä tässä "
 "järjestyksessä."
 
-msgid "This series already has a patrol with this number."
-msgstr "Sarjassa on jo vartio tällä numerolla."
+msgid "series"
+msgstr "sarja"
+
+msgid ""
+"Moving keeps the number. Results move to the same checkpoints or tasks of "
+"the new series."
+msgstr ""
+"Siirrettäessä vartio säilyttää numeronsa. Tulokset siirtyvät uuden sarjan "
+"samoille rasteille tai tehtäville."
+
+#, python-format
+msgid "Series %(series)s already has a patrol with number %(number)s."
+msgstr "Sarjassa %(series)s on jo vartio numerolla %(number)s."
+
+#, python-format
+msgid "Delete %(count)s result that the new series has no task for"
+msgid_plural "Delete %(count)s results that the new series has no tasks for"
+msgstr[0] "Poista %(count)s tulos, jolle uudessa sarjassa ei ole tehtävää"
+msgstr[1] "Poista %(count)s tulosta, joille uudessa sarjassa ei ole tehtävää"
+
+msgid "Tick the confirmation to move the patrol anyway."
+msgstr "Rastita vahvistus, jos haluat siirtää vartion silti."
 
 msgid "Backup file"
 msgstr "Varmuuskopiotiedosto"
@@ -424,9 +448,6 @@ msgstr "tasapistetehtävä 2"
 msgid "tie-break 3"
 msgstr "tasapistetehtävä 3"
 
-msgid "series"
-msgstr "sarja"
-
 msgid "number"
 msgstr "numero"
 
@@ -563,6 +584,9 @@ msgstr "tehtävä tarkistettu"
 msgid "replaced from backup"
 msgstr "korvattu varmuuskopiosta"
 
+msgid "patrol moved to another series"
+msgstr "vartio siirretty toiseen sarjaan"
+
 msgid "kind"
 msgstr "laji"
 
@@ -661,6 +685,14 @@ msgstr "Vartio %(patrol)s lisätty."
 #, python-format
 msgid "New patrol in %(series)s"
 msgstr "Uusi vartio sarjaan %(series)s"
+
+#, python-format
+msgid "Check “%(field)s”: series %(series)s has no task matching it."
+msgstr "Tarkista ”%(field)s”: sarjassa %(series)s ei ole vastaavaa tehtävää."
+
+#, python-format
+msgid "Patrol %(patrol)s moved to series %(series)s."
+msgstr "Vartio %(patrol)s siirretty sarjaan %(series)s."
 
 #, python-format
 msgid "Patrol %(patrol)s saved."
