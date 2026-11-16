@@ -1,0 +1,3 @@
+<div id="entry-sync" hidden
+  hx-get="{% url 'competitions:entry_changes' slug=competition.slug task_pk=task.pk %}?mode={{ mode }}&amp;since={{ competition.data_version }}"
+  hx-trigger="every 5s [document.visibilityState === 'visible']" hx-swap="outerHTML"></div>

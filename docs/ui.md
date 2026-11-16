@@ -110,6 +110,14 @@ with the patrol's current points at the end of the row.
   the marker, and imports keep that so their results match). Time inputs use
   `inputmode="text"`: a numeric keypad has neither `:` nor letters.
   Clearing both entries deletes the row.
+* **Several people at once.** `#entry-sync` polls `entry_changes` every 5 s
+  while the tab is visible (htmx `every 5s [document.visibilityState …]`).
+  The response is 204 while `competition.data_version` equals `since`;
+  otherwise every cell and score of the grid as out-of-band swaps (wrapped in
+  `<template>`, which table elements need) and a new `#entry-sync` with the
+  current version. `static/js/entry_sync.js` cancels the swap
+  (`htmx:oobBeforeSwap`) for the focused cell and for one with unsaved typing
+  (`value != defaultValue`).
 * **Without JavaScript** the grid is a form with a Save button that saves
   all cells (same conflict checks).
 * Who saved a value is recorded (`entered_by` user or `entered_with_code`).

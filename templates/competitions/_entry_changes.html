@@ -1,0 +1,3 @@
+{% load results %}{% include "competitions/_entry_sync.html" %}
+{% for row in grid %}<template>{% for cell in row.cells %}{% include "competitions/_entry_grid_cell.html" with oob=True %}{% endfor %}<td id="score-{{ row.patrol.pk }}" class="num score" hx-swap-oob="true">{{ row.score|cell }}</td></template>
+{% endfor %}

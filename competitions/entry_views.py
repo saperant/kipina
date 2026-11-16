@@ -94,23 +94,7 @@ def task_entry(request, competition, access, task_pk):
         return _save_form(request, competition, access, task, mode)
 
     columns = _columns(task)
-    patrols = list(task.series.patrols.all())
-    rows_by_key = {
-        (v.patrol_id, v.definition_id): v
-        for v in InputValue.objects.filter(definition__subtask__task=task)
-    }
-    scores = _score_cells(competition, task)
-    grid = [
-        {
-            "patrol": patrol,
-            "cells": [
-                _cell(patrol, d, rows_by_key.get((patrol.pk, d.pk)), mode) for _, d in columns
-            ],
-            "score": scores.get(patrol.pk),
-            "dropped": not expected(patrol, task),
-        }
-        for patrol in patrols
-    ]
+    grid = _grid(competition, task, columns, mode)
     tasks = [t for t in task.series.tasks.all() if access.can_enter_task(t)]
     index = [t.pk for t in tasks].index(task.pk)
     all_series = list(competition.series.all())
@@ -145,6 +129,47 @@ def task_entry(request, competition, access, task_pk):
             "mismatches": sum(c["mismatch"] for row in grid for c in row["cells"]),
         },
     )
+
+
+def _grid(competition, task, columns, mode):
+    """Rows of the entry grid: the patrol, its cells, its score and whether it dropped out."""
+    rows_by_key = {
+        (v.patrol_id, v.definition_id): v
+        for v in InputValue.objects.filter(definition__subtask__task=task)
+    }
+    scores = _score_cells(competition, task)
+    return [
+        {
+            "patrol": patrol,
+            "cells": [
+                _cell(patrol, d, rows_by_key.get((patrol.pk, d.pk)), mode) for _, d in columns
+            ],
+            "score": scores.get(patrol.pk),
+            "dropped": not expected(patrol, task),
+        }
+        for patrol in task.series.patrols.all()
+    ]
+
+
+@competition_view(Perm.ENTER_RESULTS)
+def entry_changes(request, competition, access, task_pk):
+    """The grid's cells and scores if anything changed since ``since`` (polled by the grid).
+
+    Nothing (204) while the competition's data version is the same, so that
+    polling costs one query. The cells come as out-of-band swaps; the page
+    keeps the cell being edited (static/js/entry_sync.js)."""
+    task = _task(competition, task_pk, access)
+    if request.GET.get("since") == str(competition.data_version):
+        return HttpResponse(status=204)
+    mode = _mode(request)
+    columns = _columns(task)
+    context = {
+        "competition": competition,
+        "task": task,
+        "mode": mode,
+        "grid": _grid(competition, task, columns, mode),
+    }
+    return HttpResponse(render_to_string("competitions/_entry_changes.html", context, request))
 
 
 def _author(request, access):

@@ -152,6 +152,11 @@ urlpatterns = [
     path("c/<slug:slug>/screen/<int:series_pk>/", screen_views.screen_series, name="screen_series"),
     path("c/<slug:slug>/enter/<int:task_pk>/", entry_views.task_entry, name="task_entry"),
     path(
+        "c/<slug:slug>/enter/<int:task_pk>/changes/",
+        entry_views.entry_changes,
+        name="entry_changes",
+    ),
+    path(
         "c/<slug:slug>/enter/<int:task_pk>/cell/<int:patrol_pk>/<int:definition_pk>/",
         entry_views.save_cell,
         name="save_cell",

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n guide results %}
+{% extends "base.html" %}{% load i18n guide results static %}
 {% block title %}{{ task.number }}. {{ task.name }} – {{ series.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}<li class="crumb"><a href="{% url 'competitions:entry_index' slug=competition.slug %}">{% translate "Enter results" %}</a></li>{% endblock %}
 {% block help %}{% help_button "entry" %}{% endblock %}
@@ -43,8 +43,7 @@
       {% for row in grid %}
         <tr>
           <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
-          {% if row.dropped %}{% for cell in row.cells %}<td class="cell-dropped"><input value="kesk" disabled aria-label="{{ row.patrol.number }} {{ row.patrol.name }}: {% translate 'dropped out' %}" title="{% translate 'The patrol dropped out before this task.' %}"></td>{% endfor %}
-          {% else %}{% for cell in row.cells %}{% include "competitions/_entry_cell.html" %}{% endfor %}{% endif %}
+          {% for cell in row.cells %}{% include "competitions/_entry_grid_cell.html" %}{% endfor %}
           <td id="score-{{ row.patrol.pk }}" class="num score">{{ row.score|cell }}</td>
         </tr>
       {% empty %}
@@ -54,6 +53,8 @@
   </table>
   </div>
   <p id="entry-status" class="entry-status" role="status"></p>
+  {% include "competitions/_entry_sync.html" %}
+  <script src="{% static 'js/entry_sync.js' %}" defer></script>
   <noscript><button type="submit">{% translate "Save" %}</button></noscript>
 </form>
 <p class="muted"><small>{% translate "Values are saved as you move to the next cell. Type numbers with a comma or a dot, times as h:mm:ss, and h = disqualified, e = not done." %}</small></p>

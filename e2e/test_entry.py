@@ -75,3 +75,22 @@ def test_navigation_continues_after_save(entry_page):
     expect(
         page.locator("table[data-grid] tbody tr").nth(0).locator("input:not([type=hidden])").first
     ).to_be_focused()
+
+
+def test_values_saved_by_others_appear_but_not_over_my_typing(entry_page):
+    page, task = entry_page
+    patrols = list(task.series.patrols.all())
+    definition = task.subtasks.first().inputs.first()
+    inputs = grid_inputs(page)
+    # I am typing in the second patrol's cell
+    mine = inputs.nth(len(task.subtasks.first().inputs.all()))
+    mine.focus()
+    page.keyboard.type("4")
+    # meanwhile someone else saves both patrols' values
+    for patrol, value in ((patrols[0], "8"), (patrols[1], "9")):
+        InputValue.objects.update_or_create(
+            patrol=patrol, definition=definition, defaults={"value": value}
+        )
+    expect(inputs.nth(0)).to_have_value("8", timeout=10000)
+    expect(mine).to_have_value("4")
+    expect(mine).to_be_focused()

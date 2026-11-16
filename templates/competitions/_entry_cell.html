@@ -1,1 +1,1 @@
-<td class="{% if cell.error %}cell-invalid{% elif cell.conflict %}cell-conflict{% elif cell.mismatch %}cell-mismatch{% endif %}{% if saved %} cell-saved{% endif %}">{% include "competitions/_entry_input.html" %}</td>
+<td id="cell-{{ cell.patrol.pk }}-{{ cell.definition.pk }}"{% if oob %} hx-swap-oob="true"{% endif %} class="{% if cell.error %}cell-invalid{% elif cell.conflict %}cell-conflict{% elif cell.mismatch %}cell-mismatch{% endif %}{% if saved %} cell-saved{% endif %}">{% include "competitions/_entry_input.html" %}</td>

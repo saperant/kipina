@@ -406,3 +406,40 @@ def test_grid_save_with_a_row_of_kesk(client, user, kisa_a):
     assert patrol.dropped_out_from == 5
     levels = [m.level_tag for m in response.context["messages"]]
     assert "error" not in levels and "warning" in levels
+
+
+def changes_url(competition, task, since, mode="value"):
+    kwargs = {"slug": competition.slug, "task_pk": task.pk}
+    url = reverse("competitions:entry_changes", kwargs=kwargs)
+    return f"{url}?mode={mode}&since={since}"
+
+
+@pytest.mark.django_db
+def test_changes_are_empty_until_the_data_changes(client, user, setup):
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    competition.refresh_from_db()
+    assert client.get(changes_url(competition, task, competition.data_version)).status_code == 204
+    since = competition.data_version
+    InputValue.objects.update_or_create(
+        patrol=patrol, definition=definition, defaults={"value": "7"}
+    )  # someone else saves (signals bump the version)
+    response = client.get(changes_url(competition, task, since))
+    assert response.status_code == 200
+    html = response.content.decode()
+    competition.refresh_from_db()
+    assert f"since={competition.data_version}" in html  # the next poll asks from here
+    cell = f'id="cell-{patrol.pk}-{definition.pk}" hx-swap-oob="true"'
+    assert cell in html
+    assert f'name="c-{patrol.pk}-{definition.pk}" value="7"' in html
+    assert f'id="score-{patrol.pk}"' in html
+
+
+@pytest.mark.django_db
+def test_entry_page_polls_for_changes(client, user, setup):
+    competition, task, *_ = setup
+    client.force_login(user)
+    page = client.get(
+        reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
+    ).content.decode()
+    assert 'id="entry-sync"' in page and "every 5s" in page
