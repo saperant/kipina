@@ -2,7 +2,7 @@
 <h3>Osatehtävien tyypit</h3>
 <table>
   <tr><th>Pisteet syötetään suoraan</th><td>Tuomari syöttää pisteet (yksi luku). Vanhassa Kipassa ”kisapiste”.</td></tr>
-  <tr><th>Tulos → pisteet</th><td>Yksi luku, esim. metrit tai oikeat vastaukset, muutetaan pisteiksi (ks. alla). ”Raakapiste”.</td></tr>
+  <tr><th>Raakapisteet → pisteet</th><td>Yksi luku (raakapisteet), esim. metrit tai oikeat vastaukset, muutetaan pisteiksi (ks. alla). Vanhassa Kipassa ”raakapisteitä”.</td></tr>
   <tr><th>Aika → pisteet</th><td>Yksi aika (h:mm:ss) muutetaan pisteiksi. ”Kokonaisaika”.</td></tr>
   <tr><th>Alku- ja loppuaika → pisteet</th><td>Kaksi aikaa; niiden erotus muutetaan pisteiksi. ”Aikaväli”.</td></tr>
   <tr><th>Oma suorituskaava → pisteet</th><td>Vapaat syötteet; kirjoitat, miten niistä tulee suoritus, esim. <code>a+b</code> tai <code>a*(1-b/1200)</code>, joka sitten muutetaan pisteiksi. ”Vapaa kaava”.</td></tr>
@@ -10,22 +10,22 @@
   <tr><th>Pohja ja parametrit</th><td>Vanhan Kipan kaavoille, jotka eivät sovi muihin tyyppeihin. Näytetään sellaisinaan, joten mikään ei muutu, jos et muokkaa niitä.</td></tr>
 </table>
 <h3>Miten tuloksesta tulee pisteet</h3>
-<p>Valitse, mikä tulos saa <strong>täydet pisteet</strong> (vartioiden suurin tai pienin tulos tai kiinteä tulos) ja mikä <strong>nolla pistettä</strong> (kerroin × vartioiden mediaani tai kiinteä tulos). Pisteet interpoloidaan suoraviivaisesti näiden välillä, eivätkä ne mene alle nollan tai yli täysien pisteiden.</p>
+<p>Valitse, mikä tulos saa <strong>täydet pisteet</strong> (vartioiden suurin tai pienin tulos tai kiinteä tulos) ja mikä <strong>nolla pistettä</strong> (kerroin × vartioiden keskimmäinen tulos eli mediaani, tai kiinteä tulos). Pisteet interpoloidaan suoraviivaisesti näiden välillä, eivätkä ne mene alle nollan tai yli täysien pisteiden.</p>
 <ul>
   <li>Tietovisa, 30 kysymystä, 4 pistettä: täydet pisteet kiinteällä tuloksella <code>30</code>, nolla kiinteällä <code>0</code>, pisteet <code>4</code>.</li>
-  <li>Keihäs, pisin paras, 6 pistettä: täydet pisteet suurimmalle tulokselle, nolla 0,5 × mediaani.</li>
-  <li>Esterata, nopein paras: täydet pisteet pienimmälle ajalle, nolla 1,5 × mediaani.</li>
+  <li>Keihäs, pisin paras, 6 pistettä: täydet pisteet suurimmalle tulokselle, nolla 0,5 × keskimmäinen tulos.</li>
+  <li>Esterata, nopein paras: täydet pisteet pienimmälle ajalle, nolla 1,5 × keskimmäinen tulos.</li>
 </ul>
 <p><strong>Arviointi</strong>: ratkaisee etäisyys oikeasta vastauksesta (valitse täysille pisteille ”pienin tulos”).</p>
 <h3>Kaavat</h3>
-<p>Syötteisiin viitataan niiden nimillä: <code>a</code>, <code>b</code>… osatehtävän sisällä. Laskutoimitukset <code>+ - * /</code> ja sulut toimivat. Piste viittaa sarjan kaikkiin vartioihin: <code>.a</code> on kaikkien syöte a, joten <code>max(.a)</code> on niistä paras. Funktiot: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (mediaani), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(ehto, niin, muuten)</code>, <code>interpoloi(x, täydet, pisteet, nolla)</code>, <code>aikavali(alku, loppu)</code>.</p>
+<p>Syötteisiin viitataan niiden nimillä: <code>a</code>, <code>b</code>… osatehtävän sisällä. Laskutoimitukset <code>+ - * /</code> ja sulut toimivat. Piste viittaa sarjan kaikkiin vartioihin: <code>.a</code> on kaikkien syöte a, joten <code>max(.a)</code> on niistä paras. Funktiot: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (keskimmäinen tulos eli mediaani), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(ehto, niin, muuten)</code>, <code>interpoloi(x, täydet, pisteet, nolla)</code>, <code>aikavali(alku, loppu)</code>.</p>
 <p>Kaavat väritetään kirjoittaessa kuten taulukkolaskennassa: kukin sulkupari ja sen funktion nimi saavat oman värinsä sisäkkäisyyden mukaan, ja kursorin vieressä olevan sulun pari korostetaan. Sulku, jolla ei ole paria, näkyy punaisena. Syötteet ja muut muuttujat ovat <strong>lihavoituja</strong>, parametrien nimet <em>kursiivilla</em>. Samat värit näkyvät myös sarjan Tehtävät-välilehdellä ja laskennan vaiheissa.</p>
 <h3>Tarkista ennen tallennusta</h3>
 <p><strong>Esikatsele pisteet</strong> laskee jokaisen vartion pisteet tähän mennessä syötetyillä tuloksilla nykyisten pisteiden viereen tallentamatta mitään. Muuttuneet rivit korostetaan. Virheellistä kaavaa ei voi tallentaa.</p>
 <p>Osatehtävän tai syötteen poistaminen poistaa myös sen syötetyt arvot; tämä pitää ensin vahvistaa. Tehtävän tulokset näytetään vasta, kun se on merkitty tarkistetuksi sen syöttösivulla.</p>
 <h3>Testivartiot</h3>
 <p>Kaavoja voi kehittää ennen kisaa lisäämällä tehtävän muokkaussivulla (tai sarjan <strong>Testivartiot</strong>-välilehdellä) <strong>testivartioita</strong>. Ne nimetään Vartio 1, Vartio 2… — nimeä ne tapauksen mukaan, esim. ”Yliaika” tai ”Ei yhtään osumaa”. Syötä niiden arvot taulukkoon kuten tulosten syötössä; pisteet päivittyvät heti. Voit antaa myös <strong>odotetut</strong> pisteet: ✓ tai ✗ kertoo, antaako kaava ne.</p>
-<p>Testivartiot lasketaan ikään kuin ne olisivat sarjan ainoat vartiot: mediaanit ja parhaat tulokset lasketaan niistä. Kaikki tehtävät ovat niille tarkistettuja. Ne tallentuvat kisan mukana, mutta eivät koskaan näy tuloksissa. <strong>Esikatsele pisteet</strong> näyttää myös niiden pisteet tallentamattomilla muutoksilla. Testivartiot-välilehdeltä näet kaikkien tehtävien tulokset kerralla.</p>
+<p>Testivartiot lasketaan ikään kuin ne olisivat sarjan ainoat vartiot: keskimmäiset (mediaanit) ja parhaat tulokset lasketaan niistä. Kaikki tehtävät ovat niille tarkistettuja. Ne tallentuvat kisan mukana, mutta eivät koskaan näy tuloksissa. <strong>Esikatsele pisteet</strong> näyttää myös niiden pisteet tallentamattomilla muutoksilla. Testivartiot-välilehdeltä näet kaikkien tehtävien tulokset kerralla.</p>
 <h3>Laskennan vaiheet</h3>
 <p>Muokkaussivun <strong>Laskennan vaiheet</strong> näyttää, miten yhden vartion (tai testivartion) pisteet syntyvät: pohja, parametrit, kaava parametrit sijoitettuina ja jokainen funktiokutsu todellisine arvoineen, esim. <code>interpoloi([6.25, 0], 6.5, 6.5, 0) → [6.25, 0]</code>. Käytä tätä, kun pisteet näyttävät väärältä.</p>
 <h3>Rastit: sama tehtävä monessa sarjassa</h3>

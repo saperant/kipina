@@ -163,7 +163,7 @@ class SubTaskForm(forms.Form):
     zero_mode = forms.ChoiceField(
         label=gettext_lazy("Zero points for"),
         choices=[
-            ("median", gettext_lazy("factor × median of the patrols' results")),
+            ("median", gettext_lazy("factor × the patrols' middle result (median)")),
             ("fixed", gettext_lazy("a fixed result")),
         ],
         widget=forms.RadioSelect,

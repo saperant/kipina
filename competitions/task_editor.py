@@ -68,7 +68,7 @@ ALL = "suor*muk"
 
 KINDS = [
     ("kp", gettext_lazy("Points entered directly")),
-    ("rp", gettext_lazy("Result → points")),
+    ("rp", gettext_lazy("Raw points → points")),
     ("ka", gettext_lazy("Time → points")),
     ("ala", gettext_lazy("Start and end time → points")),
     ("vk", gettext_lazy("Own performance formula → points")),
@@ -372,7 +372,9 @@ def to_stored(data, existing=None):
     else:
         params["parhaan_kaava"] = _value(kind, data.best_value, _("Full points performance"))
     if data.zero_mode == "median":
-        params["nollan_kerroin"] = _number(data.zero_factor, _("Factor of the median"))
+        params["nollan_kerroin"] = _number(
+            data.zero_factor, _("Factor of the middle result (median)")
+        )
     else:
         params["tapa"] = ""
         params["nollan_kaava"] = _value(kind, data.zero_value, _("Zero points performance"))
