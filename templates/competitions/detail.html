@@ -27,7 +27,7 @@
       <li><a href="{% url 'competitions:progress' slug=competition.slug %}">{% translate "Progress" %}</a></li>
     {% endif %}
     {% if series_list %}
-      <li><a href="{% url 'competitions:screen_index' slug=competition.slug %}">{% translate "Projector screens" %}</a></li>
+      <li><a href="{% url 'competitions:result_views' slug=competition.slug %}">{% translate "Result views" %}</a></li>
     {% endif %}
     {% if "edit_setup" in access.permissions %}
       <li><a href="{% url 'competitions:series_create' slug=competition.slug %}">{% translate "New series" %}</a></li>

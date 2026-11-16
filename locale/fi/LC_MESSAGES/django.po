@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 23:20+0200\n"
+"POT-Creation-Date: 2026-11-16 23:45+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1793,8 +1793,8 @@ msgstr ""
 msgid "Progress"
 msgstr "Laskennan tilanne"
 
-msgid "Projector screens"
-msgstr "Heijastinnäkymät"
+msgid "Result views"
+msgstr "Tulosnäkymät"
 
 msgid "Download backup"
 msgstr "Lataa varmuuskopio"
@@ -1939,6 +1939,31 @@ msgstr ""
 msgid "Replace"
 msgstr "Korvaa"
 
+msgid "Patrols from other districts are left out and do not affect the points."
+msgstr ""
+"Piirin ulkopuoliset vartiot on jätetty pois, eivätkä ne vaikuta pisteisiin."
+
+msgid ""
+"Only rover patrols, scored as if they were the only patrols of the series."
+msgstr ""
+"Vain vaeltajavartiot, pisteytettyinä ikään kuin ne olisivat sarjan ainoat "
+"vartiot."
+
+msgid "Print all series"
+msgstr "Tulosta kaikki sarjat"
+
+msgid "Projector: all series in turn"
+msgstr "Heijastin: kaikki sarjat vuorotellen"
+
+msgid "Projector screen"
+msgstr "Heijastinnäkymä"
+
+msgid "Print"
+msgstr "Tulosta"
+
+msgid "Projector screens' index page (for spectators)"
+msgstr "Heijastinnäkymien etusivu (yleisölle)"
+
 msgid "Results by series"
 msgstr "Tulokset sarjoittain"
 
@@ -1996,24 +2021,8 @@ msgstr "vaeltaja"
 msgid "other district"
 msgstr "piirin ulkopuolinen"
 
-msgid "Results view"
-msgstr "Tulosnäkymä"
-
 msgid "All patrols"
 msgstr "Kaikki vartiot"
-
-msgid "Patrols from other districts are left out and do not affect the points."
-msgstr ""
-"Piirin ulkopuoliset vartiot on jätetty pois, eivätkä ne vaikuta pisteisiin."
-
-msgid ""
-"Only rover patrols, scored as if they were the only patrols of the series."
-msgstr ""
-"Vain vaeltajavartiot, pisteytettyinä ikään kuin ne olisivat sarjan ainoat "
-"vartiot."
-
-msgid "Projector screen"
-msgstr "Heijastinnäkymä"
 
 msgid "CSV for spreadsheets"
 msgstr "CSV taulukkolaskentaan"

@@ -567,3 +567,8 @@ nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }
 .dropzone.dragging { border-color: var(--pico-primary); background: var(--pico-primary-focus); }
 .dropzone input[type=file] { margin: 0.5rem 0; }
 .dropzone-file { display: block; }
+
+/* Result views page */
+.result-view-group { margin-bottom: 2rem; }
+.actions-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.actions-row [role=button] { width: auto; margin: 0; }

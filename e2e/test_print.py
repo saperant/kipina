@@ -47,3 +47,20 @@ def test_wide_series_fits_page_width_and_repeats_header(screen):
     pdf = screen.pdf(prefer_css_page_size=True)
     pages = pdf.count(b"/Type /Page") - pdf.count(b"/Type /Pages")
     assert pages >= 2  # 28 patrols do not fit one sheet; rows continue on the next
+
+
+def test_too_wide_table_is_zoomed_to_the_page_width(screen):
+    # Bigger type than the print rules give: the table no longer fits by itself.
+    screen.evaluate(
+        "document.getElementById('print-style').textContent +="
+        " ' table { font-size: 16pt !important; }'"
+    )
+    screen.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    zoom = float(screen.evaluate("document.querySelector('table').style.zoom") or 1)
+    assert zoom < 1
+    screen.set_viewport_size({"width": A4_LANDSCAPE_CONTENT_WIDTH, "height": 700})
+    screen.emulate_media(media="print")
+    width = screen.evaluate("document.querySelector('table').getBoundingClientRect().width")
+    assert width <= A4_LANDSCAPE_CONTENT_WIDTH + 1
+    screen.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    assert screen.evaluate("document.querySelector('table').style.zoom") == ""

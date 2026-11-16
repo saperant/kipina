@@ -176,7 +176,7 @@ def test_all_series_on_one_page_for_printing(client, user, imported):
     assert response.status_code == 200
     for series in imported.series.all():
         assert series.name in content
-    assert "@media print" in content
+    assert '<style media="print" id="print-style">' in content
     assert content.count('<section class="series">') == imported.series.count()
 
 

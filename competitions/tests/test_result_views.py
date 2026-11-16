@@ -59,14 +59,17 @@ def test_views_are_offered_only_when_patrols_are_flagged(client, user, kisa_a):
     url = reverse(
         "competitions:series_results", kwargs={"slug": kisa_a.slug, "series_pk": series.pk}
     )
+    hub = reverse("competitions:result_views", kwargs={"slug": kisa_a.slug})
     assert available_views(series) == []
-    assert client.get(url).context["views"] == []
+    assert [g["view"] for g in client.get(hub).context["groups"]] == [None]
     assert client.get(url + "?view=rover").context["view"] is None
     Patrol.objects.filter(series=series, number=101).update(rover=True)
     Patrol.objects.filter(series=series, number=102).update(outside_district=True)
     bump_data_version(kisa_a)
+    groups = client.get(hub).context["groups"]
+    assert [g["view"] for g in groups] == [None, "district", "rover"]
+    assert [s.name for s in groups[2]["series"]] == ["Oranssi"]
     page = client.get(url + "?view=rover")
-    assert [key for key, _label in page.context["views"]] == ["district", "rover"]
     assert page.context["view"] == "rover"
     assert [row.patrol.number for row in page.context["result"].rows] == [101]
     page = client.get(url + "?view=district")
@@ -114,3 +117,21 @@ def test_patrol_form_and_backup_keep_the_flags(client, user, kisa_a):
     copied = Patrol.objects.get(series__competition=copy, number=101, series__name="Oranssi")
     assert copied.rover and copied.outside_district
     assert not Patrol.objects.filter(series__competition=copy, number=102, rover=True).exists()
+
+
+def test_result_views_page_links_printing(client, user, kisa_a):
+    client.force_login(user)
+    home = client.get(reverse("competitions:detail", kwargs={"slug": kisa_a.slug}))
+    hub = reverse("competitions:result_views", kwargs={"slug": kisa_a.slug})
+    assert hub in home.content.decode()
+    page = client.get(hub).content.decode()
+    assert "/screen/all/?print=1" in page
+    series = oranssi(kisa_a)
+    assert f"/screen/{series.pk}/?print=1" in page
+    # opened for printing: no reload or rotation that would interrupt the dialog
+    screen = client.get(
+        reverse("competitions:screen_series", kwargs={"slug": kisa_a.slug, "series_pk": series.pk})
+        + "?print=1&rotate=15"
+    ).content.decode()
+    assert 'http-equiv="refresh"' not in screen and "window.location.href" not in screen
+    assert 'id="print-style"' in screen

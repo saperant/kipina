@@ -59,7 +59,9 @@
     @bottom-left { content: "{{ competition.name|css_string }}"; font: 8pt system-ui, sans-serif; color: #444; }
     @bottom-right { content: "{% translate 'Page' as page %}{{ page|css_string }} " counter(page) " / " counter(pages); font: 8pt system-ui, sans-serif; color: #444; }
   }
-  @media print {
+</style>
+{# Print rules in their own element: js/print_fit.js applies them on screen for a moment to measure. #}
+<style media="print" id="print-style">
     :root:root:root {
       --bg: #fff; --fg: #000; --muted: #444; --line: #bbb; --stripe: #f1f1f1;
       --head: #fff; --head-fg: #000; --accent: #000; --total: #000;
@@ -90,5 +92,32 @@
     section.series + section.series { break-before: page; }
     th.patrol, td.patrol { position: static; }
     .no-print { display: none !important; }
-  }
-</style>
+  </style>
+<script>
+  // Fit every results table to the printed page's width (A4 landscape, 277 mm
+  // between the margins): measure with the print rules and zoom wider tables
+  // out. Runs on Ctrl+P too; ?print=1 opens the print dialog right away.
+  (function () {
+    var style = document.getElementById("print-style");
+    function fit() {
+      var body = document.body;
+      style.media = "all";
+      body.style.width = "277mm";
+      document.querySelectorAll("table").forEach(function (table) {
+        table.style.zoom = "";
+        var available = table.parentElement.clientWidth, needed = table.scrollWidth;
+        if (needed > available) table.style.zoom = String(available / needed);
+      });
+      body.style.width = "";
+      style.media = "print";
+    }
+    function unfit() {
+      document.querySelectorAll("table").forEach(function (table) { table.style.zoom = ""; });
+    }
+    window.addEventListener("beforeprint", fit);
+    window.addEventListener("afterprint", unfit);
+    if (new URLSearchParams(window.location.search).get("print") === "1") {
+      window.addEventListener("load", function () { fit(); window.print(); });
+    }
+  })();
+</script>

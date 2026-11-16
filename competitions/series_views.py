@@ -51,7 +51,6 @@ def series_results_view(request, competition, access, series_pk):
     context.update(
         view=view,
         view_label=view_label(view),
-        views=[(v, view_label(v)) for v in available_views(context["series"])],
         result=result,
         tasks=tasks,
         enterable={t.pk for t in tasks if access.can_enter_task(t)},

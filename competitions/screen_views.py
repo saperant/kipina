@@ -83,6 +83,23 @@ def screen_index_html(competition, links, *, request=None):
 
 
 @competition_view(Perm.VIEW_RESULTS)
+def result_views(request, competition, access):
+    """Result views: each series' results, projector screens and printing,
+    also for the district championship and rovers."""
+    all_series = list(competition.series.all())
+    groups = [{"view": None, "label": "", "series": all_series}]
+    for view in VIEWS:
+        with_view = [s for s in all_series if view in available_views(s)]
+        if with_view:
+            groups.append({"view": view, "label": view_label(view), "series": with_view})
+    return render(
+        request,
+        "competitions/result_views.html",
+        {"competition": competition, "access": access, "groups": groups},
+    )
+
+
+@competition_view(Perm.VIEW_RESULTS)
 def screen_index(request, competition, access):
     links = [(s, f"{s.pk}/") for s in competition.series.all()]
     return HttpResponse(screen_index_html(competition, links, request=request))
@@ -111,6 +128,8 @@ def screen_series(request, competition, access, series_pk):
         query = urlencode({**request.GET.dict(), "rotate": seconds})
         rotate = {"seconds": seconds, "href": f"../{following.pk}/?{query}"}
     refresh = _seconds(request, "refresh", DEFAULT_REFRESH)
+    if request.GET.get("print") == "1":  # opened for printing: stay put
+        refresh, rotate = 0, None
     html = screen_series_html(
         competition,
         series,
