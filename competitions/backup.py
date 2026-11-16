@@ -339,6 +339,20 @@ def export_xml(competition, stream):
         )
     _write_checkpoints(w, competition, series_ids)
     _write_instruction_files(w, competition, series_ids)
+    flagged = Patrol.objects.filter(series__in=series_ids).exclude(
+        rover=False, outside_district=False
+    )
+    for p in flagged.order_by("pk"):
+        w.object(
+            "kipina.vartiotiedot",
+            p.pk,
+            [
+                ("vartio", "FK:tupa.vartio", p.pk),
+                ("vaeltaja", "BooleanField", p.rover),
+                ("ulkopuolinen", "BooleanField", p.outside_district),
+            ],
+            element="kipina-object",
+        )
     w.text("\n")
     w.end("django-objects")
     w.xml.endDocument()

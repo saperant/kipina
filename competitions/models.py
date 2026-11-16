@@ -235,6 +235,19 @@ class Patrol(models.Model):
         blank=True,
         help_text=_("Number of the first task done outside the competition (1 = all)."),
     )
+    rover = models.BooleanField(
+        _("rover patrol"),
+        default=False,
+        help_text=_("The patrol is of rover age. Shown in the rovers' results."),
+    )
+    outside_district = models.BooleanField(
+        _("from another district"),
+        default=False,
+        help_text=_(
+            "Left out of the district championship results, where it does not affect "
+            "the others' points either."
+        ),
+    )
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
 
     class Meta:

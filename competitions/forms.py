@@ -162,7 +162,16 @@ class SeriesForm(forms.ModelForm):
 class PatrolForm(forms.ModelForm):
     class Meta:
         model = Patrol
-        fields = ["number", "name", "group", "district", "dropped_out_from", "outside_from"]
+        fields = [
+            "number",
+            "name",
+            "group",
+            "district",
+            "rover",
+            "outside_district",
+            "dropped_out_from",
+            "outside_from",
+        ]
 
     def __init__(self, *args, series, **kwargs):
         super().__init__(*args, **kwargs)

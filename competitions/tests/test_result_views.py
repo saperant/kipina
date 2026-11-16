@@ -1,0 +1,116 @@
+"""District championship and rover results: recalculated with only their patrols."""
+
+import io
+from pathlib import Path
+
+import pytest
+from django.urls import reverse
+
+from competitions.backup import export_xml
+from competitions.cache import bump_data_version
+from competitions.importer import import_backup
+from competitions.models import Patrol
+from competitions.results import available_views, series_results
+
+pytestmark = pytest.mark.django_db
+DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fixtures"
+
+
+@pytest.fixture
+def kisa_a(user):
+    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+
+
+def oranssi(competition):
+    series = competition.series.get(name="Oranssi")
+    series.competition = competition
+    return series
+
+
+def snapshot(result):
+    return [(r.patrol.id, r.placement, r.group, r.tie, r.total, r.cells) for r in result.rows]
+
+
+@pytest.mark.parametrize(
+    ("view", "flag", "leaves_out"),
+    [("district", "outside_district", True), ("rover", "rover", False)],
+)
+def test_view_scores_as_if_the_other_patrols_did_not_exist(kisa_a, view, flag, leaves_out):
+    series = oranssi(kisa_a)
+    numbers = [101, 104, 105, 111, 113]  # some patrols are flagged
+    Patrol.objects.filter(series=series, number__in=numbers).update(**{flag: True})
+    bump_data_version(kisa_a)
+    everybody = snapshot(series_results(series))
+    in_view = snapshot(series_results(series, view))
+    assert in_view != everybody  # relative scoring changes without the others
+    # the same as deleting the patrols outside the view
+    outside = Patrol.objects.filter(series=series)
+    outside = (
+        outside.filter(number__in=numbers) if leaves_out else outside.exclude(number__in=numbers)
+    )
+    outside.delete()
+    bump_data_version(kisa_a)
+    assert snapshot(series_results(series)) == in_view
+
+
+def test_views_are_offered_only_when_patrols_are_flagged(client, user, kisa_a):
+    series = oranssi(kisa_a)
+    client.force_login(user)
+    url = reverse(
+        "competitions:series_results", kwargs={"slug": kisa_a.slug, "series_pk": series.pk}
+    )
+    assert available_views(series) == []
+    assert client.get(url).context["views"] == []
+    assert client.get(url + "?view=rover").context["view"] is None
+    Patrol.objects.filter(series=series, number=101).update(rover=True)
+    Patrol.objects.filter(series=series, number=102).update(outside_district=True)
+    bump_data_version(kisa_a)
+    page = client.get(url + "?view=rover")
+    assert [key for key, _label in page.context["views"]] == ["district", "rover"]
+    assert page.context["view"] == "rover"
+    assert [row.patrol.number for row in page.context["result"].rows] == [101]
+    page = client.get(url + "?view=district")
+    numbers = [row.patrol.number for row in page.context["result"].rows]
+    assert 102 not in numbers and 101 in numbers
+    csv = client.get(
+        reverse("competitions:series_csv", kwargs={"slug": kisa_a.slug, "series_pk": series.pk})
+        + "?view=rover"
+    )
+    assert "_rover.csv" in csv["Content-Disposition"]
+
+
+def test_screens_show_the_view(client, user, kisa_a):
+    series = oranssi(kisa_a)
+    Patrol.objects.filter(series=series, number=101).update(rover=True)
+    bump_data_version(kisa_a)
+    client.force_login(user)
+    kwargs = {"slug": kisa_a.slug}
+    page = client.get(
+        reverse("competitions:screen_series", kwargs=kwargs | {"series_pk": series.pk})
+        + "?view=rover"
+    ).content.decode()
+    title = page.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert title.count(" – ") == 2  # series – view – competition
+    assert "102" not in page.split("<tbody>", 1)[1]
+    index = client.get(reverse("competitions:screen_index", kwargs=kwargs)).content.decode()
+    assert "all/?view=rover" in index
+    every = client.get(reverse("competitions:screen_all", kwargs=kwargs) + "?view=rover")
+    assert [s["series"].name for s in every.context["sections"]] == ["Oranssi"]
+
+
+def test_patrol_form_and_backup_keep_the_flags(client, user, kisa_a):
+    series = oranssi(kisa_a)
+    patrol = series.patrols.get(number=101)
+    client.force_login(user)
+    client.post(
+        reverse("competitions:patrol_edit", kwargs={"slug": kisa_a.slug, "patrol_pk": patrol.pk}),
+        {"number": 101, "name": patrol.name, "rover": "on", "outside_district": "on"},
+    )
+    patrol.refresh_from_db()
+    assert patrol.rover and patrol.outside_district
+    stream = io.BytesIO()
+    export_xml(kisa_a, stream)
+    copy = import_backup(stream.getvalue(), name="Copy", slug="copy", owner=user).competition
+    copied = Patrol.objects.get(series__competition=copy, number=101, series__name="Oranssi")
+    assert copied.rover and copied.outside_district
+    assert not Patrol.objects.filter(series__competition=copy, number=102, rover=True).exists()

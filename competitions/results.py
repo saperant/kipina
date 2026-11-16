@@ -6,6 +6,8 @@ cached per series under keys that include the competition's data version
 (signals.py), so a cached result is never stale.
 """
 
+from django.utils.translation import gettext as _
+
 from scoring import model as sm
 from scoring.calculate import calculate_series
 
@@ -40,7 +42,31 @@ def close_gaps(series):
     series.tasks = tasks
 
 
-def scoring_model(competition, series_list=None, *, with_inputs=True):
+# Result views besides the series' own: (name, which patrols take part)
+VIEWS = {
+    "district": lambda patrol: not patrol.outside_district,
+    "rover": lambda patrol: patrol.rover,
+}
+
+
+def view_label(view):
+    return {"district": _("District championship"), "rover": _("Rovers")}.get(view, "")
+
+
+def available_views(series):
+    """The views worth showing for ``series`` (only when they differ from all patrols)."""
+    flags = series.patrols.values_list("outside_district", "rover")
+    views = []
+    if any(outside for outside, _rover in flags):
+        views.append("district")
+    if any(rover for _outside, rover in flags):
+        views.append("rover")
+    return views
+
+
+def scoring_model(competition, series_list=None, *, with_inputs=True, view=None):
+    """The scoring model; with a ``view``, only the patrols taking part in it,
+    calculated as if they were the only patrols of their series."""
     """Build the engine's model for the given series (default: all).
 
     ``with_inputs=False`` leaves out entered values and jury decisions
@@ -68,6 +94,8 @@ def scoring_model(competition, series_list=None, *, with_inputs=True):
             tie_break=(series.tie_break_1, series.tie_break_2, series.tie_break_3),
         )
         for p in sorted(series.patrols.all(), key=lambda p: (p.number, p.pk)):
+            if view is not None and not VIEWS[view](p):
+                continue
             model_series.patrols.append(
                 sm.Patrol(
                     id=p.pk,
@@ -129,12 +157,14 @@ def scoring_model(competition, series_list=None, *, with_inputs=True):
     return result
 
 
-def series_results(series):
-    """The calculated results of one series (cached)."""
+def series_results(series, view=None):
+    """The calculated results of one series (cached), or of one of its ``VIEWS``."""
     competition = series.competition
+    if view not in VIEWS:
+        view = None
 
     def compute():
-        model = scoring_model(competition, [series])
+        model = scoring_model(competition, [series], view=view)
         return calculate_series(model, model.series[0])
 
-    return cached(competition, "results", series.pk, compute=compute)
+    return cached(competition, "results", series.pk, view or "", compute=compute)

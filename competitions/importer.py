@@ -347,6 +347,12 @@ def _load(model, competition, warnings):
     _load_trials(model, competition, ids)
     hidden, checkpoint_ids = _load_checkpoints(model, competition, ids)
     _load_instruction_files(model, ids, checkpoint_ids)
+    for _pk, f in model.extras.get("kipina.vartiotiedot", []):
+        patrol = ids["patrol"].get(_int(f.get("vartio")))
+        if patrol is not None:
+            patrol.rover = f.get("vaeltaja") == "True"
+            patrol.outside_district = f.get("ulkopuolinen") == "True"
+            patrol.save(update_fields=["rover", "outside_district"])
     if not model.extras.get("kipina.rasti"):
         checkpoints.from_existing_tasks(competition)  # an old Kipa backup
     bump_data_version(competition)

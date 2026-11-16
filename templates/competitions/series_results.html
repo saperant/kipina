@@ -1,14 +1,22 @@
 {% extends "base.html" %}{% load i18n guide results %}
-{% block title %}{{ series.name }} – {{ competition.name }}{% endblock %}
+{% block title %}{{ series.name }}{% if view %} – {{ view_label }}{% endif %} – {{ competition.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "results" %}{% endblock %}
 {% block content %}
 <hgroup>
-  <h1>{{ series.name }}</h1>
+  <h1>{{ series.name }}{% if view %} – {{ view_label }}{% endif %}</h1>
   <p>{{ competition.name }}{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %}</p>
 </hgroup>
 {% include "competitions/_series_nav.html" %}
-<p class="screen-links"><small><a href="{% url 'competitions:screen_series' slug=competition.slug series_pk=series.pk %}">{% translate "Projector screen" %}</a> · <a href="{% url 'competitions:series_csv' slug=competition.slug series_pk=series.pk %}" download>{% translate "CSV for spreadsheets" %}</a></small></p>
+{% if views %}
+<nav aria-label="{% translate "Results view" %}" class="result-views"><ul>
+  <li>{% if view %}<a href="?">{% translate "All patrols" %}</a>{% else %}<strong aria-current="page">{% translate "All patrols" %}</strong>{% endif %}</li>
+  {% for key, label in views %}<li>{% if key == view %}<strong aria-current="page">{{ label }}</strong>{% else %}<a href="?view={{ key }}">{{ label }}</a>{% endif %}</li>{% endfor %}
+</ul></nav>
+{% if view == "district" %}<p class="muted"><small>{% translate "Patrols from other districts are left out and do not affect the points." %}</small></p>
+{% elif view == "rover" %}<p class="muted"><small>{% translate "Only rover patrols, scored as if they were the only patrols of the series." %}</small></p>{% endif %}
+{% endif %}
+<p class="screen-links"><small><a href="{% url 'competitions:screen_series' slug=competition.slug series_pk=series.pk %}{% if view %}?view={{ view }}{% endif %}">{% translate "Projector screen" %}</a> · <a href="{% url 'competitions:series_csv' slug=competition.slug series_pk=series.pk %}{% if view %}?view={{ view }}{% endif %}" download>{% translate "CSV for spreadsheets" %}</a></small></p>
 
 {% if not result.rows %}
   <p class="muted">{% translate "No patrols in this series yet." %}</p>

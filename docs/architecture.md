@@ -244,6 +244,17 @@ decisions are deleted, so the view asks for confirmation when
 `MovePlan.lost` > 0. `move` does it in one transaction, records an
 `AuditEntry` (`MOVE`) and bumps the data version.
 
+## Result views: district championship and rovers (`results.VIEWS`)
+
+`Patrol.rover` and `Patrol.outside_district` don't change a series' own
+results. A view (`?view=district` / `?view=rover` on the results page, CSV
+and screens) builds the scoring model with only the patrols taking part
+(`scoring_model(..., view=)`): the engine never sees the others, so relative
+scoring (best, middle result) is over the view's patrols only — the same as
+deleting the others. Cached separately per view. A view is offered for a
+series only when some patrol is flagged (`available_views`). Backups carry
+the flags as `kipina.vartiotiedot` (only for flagged patrols).
+
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 
 Every change to scores is appended to `AuditEntry`: first and second entry

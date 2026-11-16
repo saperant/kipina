@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 23:14+0200\n"
+"POT-Creation-Date: 2026-11-16 23:20+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -506,6 +506,22 @@ msgid "Number of the first task done outside the competition (1 = all)."
 msgstr ""
 "Ensimmäisen kilpailun ulkopuolella tehdyn tehtävän numero (1 = kaikki)."
 
+msgid "rover patrol"
+msgstr "vaeltajavartio"
+
+msgid "The patrol is of rover age. Shown in the rovers' results."
+msgstr "Vartio koostuu vaeltajaikäisistä. Näkyy vaeltajien tuloksissa."
+
+msgid "from another district"
+msgstr "piirin ulkopuolinen"
+
+msgid ""
+"Left out of the district championship results, where it does not affect the "
+"others' points either."
+msgstr ""
+"Toisesta piiristä tullut vartio. Jätetään pois piirinmestaruustuloksista, "
+"joissa se ei vaikuta muidenkaan pisteisiin."
+
 msgid "patrol"
 msgstr "vartio"
 
@@ -649,6 +665,12 @@ msgstr "muutosmerkintä"
 
 msgid "audit trail"
 msgstr "muutosloki"
+
+msgid "District championship"
+msgstr "Piirinmestaruus"
+
+msgid "Rovers"
+msgstr "Vaeltajat"
 
 msgid "error"
 msgstr "virhe"
@@ -1967,6 +1989,28 @@ msgstr "Keskeyttänyt tehtävästä %(n)s"
 #, python-format
 msgid "Outside the competition from task %(n)s"
 msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
+
+msgid "rover"
+msgstr "vaeltaja"
+
+msgid "other district"
+msgstr "piirin ulkopuolinen"
+
+msgid "Results view"
+msgstr "Tulosnäkymä"
+
+msgid "All patrols"
+msgstr "Kaikki vartiot"
+
+msgid "Patrols from other districts are left out and do not affect the points."
+msgstr ""
+"Piirin ulkopuoliset vartiot on jätetty pois, eivätkä ne vaikuta pisteisiin."
+
+msgid ""
+"Only rover patrols, scored as if they were the only patrols of the series."
+msgstr ""
+"Vain vaeltajavartiot, pisteytettyinä ikään kuin ne olisivat sarjan ainoat "
+"vartiot."
 
 msgid "Projector screen"
 msgstr "Heijastinnäkymä"

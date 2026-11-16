@@ -1,6 +1,6 @@
 {% load i18n results %}<section class="series">
 <header class="screen{% if inside or outside %} no-print{% endif %}">
-  <h1>{{ series.name }}</h1>
+  <h1>{{ series.name }}{% if view_label %} – {{ view_label }}{% endif %}</h1>
   <p><strong>{{ competition.name }}</strong>{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %}</p>
   <p>{% translate "Updated" %} {{ updated|date:"j.n.Y H:i" }}</p>
 </header>
@@ -9,7 +9,7 @@
 <div class="scroll">
 <table data-columns="{{ tasks|length }}" class="{% if tasks|length > 26 %}cols-xl{% elif tasks|length > 18 %}cols-l{% elif tasks|length > 12 %}cols-m{% endif %}">
   <thead>
-    <tr class="print-head"><th colspan="{{ tasks|length|add:4 }}"><strong>{{ series.name }}</strong> · {{ competition.name }}{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %} · {% translate "Updated" %} {{ updated|date:"j.n.Y H:i" }}</th></tr>
+    <tr class="print-head"><th colspan="{{ tasks|length|add:4 }}"><strong>{{ series.name }}{% if view_label %} – {{ view_label }}{% endif %}</strong> · {{ competition.name }}{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %} · {% translate "Updated" %} {{ updated|date:"j.n.Y H:i" }}</th></tr>
     <tr>
       <th scope="col">{% translate "Place" %}</th>
       <th scope="col">{% translate "No." %}</th>

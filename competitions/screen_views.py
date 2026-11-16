@@ -20,7 +20,7 @@ from django.utils.http import urlencode
 from .access import Perm
 from .decorators import competition_view
 from .progress import competition_progress
-from .results import series_results
+from .results import VIEWS, available_views, series_results, view_label
 
 DEFAULT_REFRESH = 60
 DEFAULT_ROTATE = 15
@@ -41,13 +41,17 @@ def _theme(request):
     return theme if theme in ("light", "dark") else None
 
 
-def screen_series_html(competition, series, *, refresh=DEFAULT_REFRESH, rotate=None, request=None):
+def screen_series_html(
+    competition, series, *, refresh=DEFAULT_REFRESH, rotate=None, request=None, view=None
+):
     """The HTML of one series' screen (also used by ``export_screens``)."""
     series.competition = competition
-    result = series_results(series)
+    view = view if view in available_views(series) else None
+    result = series_results(series, view)
     context = {
         "competition": competition,
         "series": series,
+        "view_label": view_label(view),
         "tasks": list(series.tasks.all()),
         "inside": [row for row in result.rows if row.group == "mukana"],
         "outside": [row for row in result.rows if row.group == "ulkona"],
@@ -67,6 +71,11 @@ def screen_index_html(competition, links, *, request=None):
             "competition": competition,
             "links": links,
             "live": request is not None,
+            "views": [
+                (v, view_label(v))
+                for v in VIEWS
+                if any(v in available_views(s) for s, _href in links)
+            ],
             "theme": _theme(request),
         },
         request=request,
@@ -102,7 +111,14 @@ def screen_series(request, competition, access, series_pk):
         query = urlencode({**request.GET.dict(), "rotate": seconds})
         rotate = {"seconds": seconds, "href": f"../{following.pk}/?{query}"}
     refresh = _seconds(request, "refresh", DEFAULT_REFRESH)
-    html = screen_series_html(competition, series, refresh=refresh, rotate=rotate, request=request)
+    html = screen_series_html(
+        competition,
+        series,
+        refresh=refresh,
+        rotate=rotate,
+        request=request,
+        view=request.GET.get("view"),
+    )
     return HttpResponse(html)
 
 
@@ -112,10 +128,15 @@ def screen_all(request, competition, access):
     sections = []
     for series in competition.series.all():
         series.competition = competition
-        result = series_results(series)
+        view = request.GET.get("view")
+        view = view if view in available_views(series) else None
+        if request.GET.get("view") and view is None:
+            continue  # a view of the competition: series without it are left out
+        result = series_results(series, view)
         sections.append(
             {
                 "series": series,
+                "view_label": view_label(view),
                 "tasks": list(series.tasks.all()),
                 "inside": [row for row in result.rows if row.group == "mukana"],
                 "outside": [row for row in result.rows if row.group == "ulkona"],

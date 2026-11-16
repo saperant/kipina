@@ -16,7 +16,9 @@
     <tr>
       <td>{{ patrol.number }}</td><td>{% if "edit_setup" in access.permissions %}<a href="{% url 'competitions:patrol_edit' slug=competition.slug patrol_pk=patrol.pk %}">{{ patrol.name }}</a>{% else %}{{ patrol.name }}{% endif %}</td><td>{{ patrol.group }}</td><td>{{ patrol.district }}</td>
       <td>{% if patrol.dropped_out_from is not None %}{% blocktranslate with n=patrol.dropped_out_from %}Dropped out from task {{ n }}{% endblocktranslate %}{% endif %}
-          {% if patrol.outside_from is not None %}{% blocktranslate with n=patrol.outside_from %}Outside the competition from task {{ n }}{% endblocktranslate %}{% endif %}</td>
+          {% if patrol.outside_from is not None %}{% blocktranslate with n=patrol.outside_from %}Outside the competition from task {{ n }}{% endblocktranslate %}{% endif %}
+          {% if patrol.rover %}<span class="badge">{% translate "rover" %}</span>{% endif %}
+          {% if patrol.outside_district %}<span class="badge">{% translate "other district" %}</span>{% endif %}</td>
     </tr>
   {% empty %}
     <tr><td colspan="5" class="muted">{% translate "No patrols in this series yet." %}</td></tr>

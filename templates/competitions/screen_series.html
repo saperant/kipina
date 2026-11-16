@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% if rotate %}<noscript><meta http-equiv="refresh" content="{{ rotate.seconds }};url={{ rotate.href }}"></noscript>
   {% elif refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
-  <title>{{ series.name }} – {{ competition.name }}</title>
+  <title>{{ series.name }}{% if view_label %} – {{ view_label }}{% endif %} – {{ competition.name }}</title>
   {% include "competitions/_screen_theme.html" %}
   {% include "competitions/_screen_style.html" %}
 </head>
