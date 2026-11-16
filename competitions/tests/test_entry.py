@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import translation
 
-from competitions import entry
+from competitions import entry, entry_views
 from competitions.importer import import_backup
 from competitions.models import AccessCode, InputDefinition, InputValue, Membership, Role
 from competitions.results import series_results
@@ -334,3 +334,75 @@ def test_time_cell_takes_h_and_opens_a_letter_keyboard(client, user, setup):
     name = f'name="c-{patrol.pk}-{definition.pk}"'
     cell = page[page.index(name) : page.index(name) + 400]
     assert 'inputmode="text"' in cell
+
+
+@pytest.fixture
+def kisa_a(db, user):
+    """Oranssi's patrols have values in all 16 tasks."""
+    competition = import_backup(DATA / "kisa_a.xml.gz", name="J", slug="j", owner=user).competition
+    series = competition.series.get(name="Oranssi")
+    patrol = series.patrols.get(number=101)
+    return competition, series, patrol
+
+
+def _task_input(series, number):
+    task = series.tasks.get(number=number)
+    return task, InputDefinition.objects.filter(subtask__task=task).order_by("pk").first()
+
+
+@pytest.mark.django_db
+def test_kesk_marks_the_patrol_dropped_out_from_that_task(client, user, kisa_a):
+    competition, series, patrol = kisa_a
+    later = InputValue.objects.filter(patrol=patrol, definition__subtask__task__number__gt=5)
+    later_values = list(later.values_list("pk", "value"))
+    assert later_values  # later tasks already have points
+    task, definition = _task_input(series, 5)
+    client.force_login(user)
+    response = post_cell(client, competition, task, patrol, definition, "kesk")
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from == 5
+    with translation.override(response.headers["Content-Language"]):
+        assert entry_views._dropped_out_text(patrol, task) in response.content.decode()
+    assert list(later.values_list("pk", "value")) == later_values  # kept, shown as K
+    competition.refresh_from_db()
+    row = next(r for r in series_results(series).rows if r.patrol.id == patrol.pk)
+    assert row.group == "ulkona"
+    assert [str(c) for c in row.cells[4:]] == ["K"] * (len(row.cells) - 4)
+
+
+@pytest.mark.django_db
+def test_kesk_moves_a_later_dropout_earlier_but_not_later(client, user, kisa_a):
+    competition, series, patrol = kisa_a
+    patrol.dropped_out_from = 8
+    patrol.save()
+    client.force_login(user)
+    task, definition = _task_input(series, 5)
+    post_cell(client, competition, task, patrol, definition, "kesk")
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from == 5
+    # a cell of an earlier task with kesk only moves it earlier
+    task, definition = _task_input(series, 3)
+    post_cell(client, competition, task, patrol, definition, "kesk")
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from == 3
+
+
+@pytest.mark.django_db
+def test_grid_save_with_a_row_of_kesk(client, user, kisa_a):
+    competition, series, patrol = kisa_a
+    task = series.tasks.get(number=5)
+    definitions = list(InputDefinition.objects.filter(subtask__task=task))
+    assert len(definitions) > 1
+    data = {}
+    for definition in definitions:
+        key = f"{patrol.pk}-{definition.pk}"
+        row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+        data[f"c-{key}"] = "kesk"
+        data[f"o-{key}"] = (row.value if row else None) or ""
+    client.force_login(user)
+    url = reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
+    response = client.post(url, data, follow=True)
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from == 5
+    levels = [m.level_tag for m in response.context["messages"]]
+    assert "error" not in levels and "warning" in levels

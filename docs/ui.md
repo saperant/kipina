@@ -104,7 +104,10 @@ with the patrol's current points at the end of the row.
   decimals) are yellow in both modes. Scores always use the first entry.
 * **Formats** (`competitions/entry.py`): numbers with comma or dot, times as
   `h:mm:ss`/`h:mm`/`h.mm.ss` (stored as seconds), markers `h`, `e`,
-  `kesk`, in number and time fields alike. Time inputs use
+  `kesk`, in number and time fields alike. Entering `kesk` also sets the
+  patrol's `dropped_out_from` to the task's number unless it is already
+  that or earlier (`entry_views._mark_dropped_out`; old Kipa only stored
+  the marker, and imports keep that so their results match). Time inputs use
   `inputmode="text"`: a numeric keypad has neither `:` nor letters.
   Clearing both entries deletes the row.
 * **Without JavaScript** the grid is a form with a Save button that saves

@@ -157,6 +157,8 @@ def _apply(request, access, patrol, definition, mode, typed, original):
     """Save one cell. Returns the cell dict to show."""
     row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
     if not expected(patrol, definition.subtask.task):
+        if typed.strip().lower() == "kesk":  # e.g. the rest of a row marked kesk in one go
+            return _cell(patrol, definition, row, mode), "unchanged"
         error = _("The patrol dropped out before this task.")
         return _cell(patrol, definition, row, mode, typed=typed, error=error), "error"
     current = getattr(row, mode) if row else None
@@ -181,7 +183,28 @@ def _apply(request, access, patrol, definition, mode, typed, original):
     elif row.value is not None or row.verification is not None:
         row.save()
     audit.record_input(request, access, patrol, definition, mode, current, new)
-    return _cell(patrol, definition, row, mode), "saved"
+    cell = _cell(patrol, definition, row, mode)
+    cell["dropped_out"] = new == "kesk" and _mark_dropped_out(patrol, definition.subtask.task)
+    return cell, "saved"
+
+
+def _mark_dropped_out(patrol, task):
+    """``kesk`` entered for ``task``: the patrol dropped out there, unless already earlier.
+
+    Old Kipa only stored the marker; the patrol's "dropped out from task" had
+    to be set separately. Imports keep that (results must match), entry doesn't.
+    """
+    if patrol.dropped_out_from is not None and patrol.dropped_out_from <= task.number:
+        return False
+    patrol.dropped_out_from = task.number
+    patrol.save(update_fields=["dropped_out_from"])
+    return True
+
+
+def _dropped_out_text(patrol, task):
+    return _(
+        "Patrol %(patrol)s marked as dropped out from task %(number)s. To undo, edit the patrol."
+    ) % {"patrol": patrol.number, "number": task.number}
 
 
 def _resolve(task, patrol_pk, definition_pk):
@@ -213,7 +236,9 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
     competition.refresh_from_db(fields=["data_version"])
     score = _score_cells(competition, task).get(patrol.pk)
     messages_by_outcome = {
-        "saved": _("Saved: patrol %(patrol)s.") % {"patrol": patrol.number},
+        "saved": _dropped_out_text(patrol, task)
+        if cell.get("dropped_out")
+        else _("Saved: patrol %(patrol)s.") % {"patrol": patrol.number},
         "unchanged": "",
         "error": cell["error"] or "",
         "conflict": _(
@@ -261,6 +286,8 @@ def _save_form(request, competition, access, task, mode):
                     request.POST.get(f"o-{key}", ""),
                 )
                 outcomes[outcome] += 1
+                if cell.get("dropped_out"):
+                    messages.warning(request, _dropped_out_text(patrol, task))
                 if outcome in ("error", "conflict"):
                     reason = cell["error"] or _("changed by someone else")
                     errors.append(f"{patrol.number} {definition.name}: {reason}")
