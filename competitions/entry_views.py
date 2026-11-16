@@ -20,7 +20,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import audit, entry
+from . import audit, entry, instructions
 from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
@@ -129,6 +129,7 @@ def task_entry(request, competition, access, task_pk):
             "access": access,
             "task": task,
             "series": task.series,
+            "instructions": instructions.link(competition, task),
             "columns": columns,
             "grid": grid,
             "mode": mode,

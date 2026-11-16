@@ -9,8 +9,9 @@ backups keep working on series tasks exactly as before.
 Copies remember what they copy (``SubTask.source``, ``InputDefinition.source``),
 so changing the template updates the copies in place and entered values stay
 with their inputs. A series may use its own scoring for a checkpoint
-(``Task.own_scoring``): then only the name, short name and instructions link
-follow the checkpoint.
+(``Task.own_scoring``): then only the name and short name follow the
+checkpoint. Instructions (link or PDF) are not copied: a series task's own
+override the checkpoint's (``competitions.instructions``).
 
 The order of a series' tasks (``Task.number``) comes from ``arrange``. Tasks
 with entered results are never deleted there, only hidden (``Task.hidden``);
@@ -34,7 +35,7 @@ from .models import (
     Task,
 )
 
-FOLLOWED = ("name", "short_name", "instructions_url")  # always from the checkpoint
+FOLLOWED = ("name", "short_name")  # always from the checkpoint
 SCORING = ("formula", "max_points")  # from the checkpoint unless own scoring
 
 
@@ -263,7 +264,9 @@ def _link_in_place(task, template, own):
     scoring off later keeps the values where the structure is the same."""
     task.checkpoint = template.checkpoint
     task.own_scoring = own
-    task.save(update_fields=["checkpoint", "own_scoring"])
+    if task.instructions_url == template.instructions_url:
+        task.instructions_url = ""  # empty = the checkpoint's
+    task.save(update_fields=["checkpoint", "own_scoring", "instructions_url"])
     sources = list(template.subtasks.prefetch_related("inputs"))
     for index, subtask in enumerate(task.subtasks.all()):
         source = sources[index] if index < len(sources) else None

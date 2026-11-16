@@ -200,20 +200,14 @@ def test_import_drops_links_that_are_not_web_links(user, kisa_a):
     assert "HTTPS://example.org/a" in links
 
 
-@pytest.mark.parametrize("own_task", [True, False], ids=["series-task", "checkpoint"])
-def test_task_form_refuses_script_links(client, user, kisa_a, own_task):
+@pytest.mark.parametrize("of_checkpoint", [False, True], ids=["series-task", "checkpoint"])
+def test_instructions_form_refuses_script_links(client, user, kisa_a, of_checkpoint):
     task = Task.objects.filter(series__competition=kisa_a).first()
+    if of_checkpoint:
+        task = task.checkpoint.template
     client.force_login(user)
-    if own_task:  # imported tasks are checkpoint tasks; make it the series' own
-        Task.objects.filter(pk=task.pk).update(checkpoint=None, own_scoring=False)
-        url = reverse("competitions:task_edit", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
-    else:
-        url = reverse(
-            "competitions:checkpoint_edit",
-            kwargs={"slug": kisa_a.slug, "checkpoint_pk": task.checkpoint_id},
-        )
-    from .test_tasks import form_data
-
-    data = form_data(client.get(url)) | {"instructions_url": "JAVASCRIPT:alert(1)"}
-    response = client.post(url, data | {"action": "save"})
-    assert "instructions_url" in response.context["form"].errors
+    url = reverse("competitions:task_instructions", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
+    for link in ("JAVASCRIPT:alert(1)", "/c/other/"):
+        client.post(url, {"url": link})
+        task.refresh_from_db()
+        assert task.instructions_url == ""

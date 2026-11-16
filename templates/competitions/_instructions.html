@@ -1,0 +1,26 @@
+{% load i18n static %}
+<section class="task-instructions" id="instructions">
+  <h2>{% translate "Task instructions" %}</h2>
+  {% if instructions_file %}
+  <p><a href="{{ instructions_pdf }}" target="_blank" rel="noopener">{{ instructions_file.name }}</a> <small class="muted">({{ instructions_file.size|filesizeformat }})</small></p>
+  {% elif instructions_task.instructions_url %}
+  <p><a href="{{ instructions_task.instructions_url }}" target="_blank" rel="noopener noreferrer">{{ instructions_task.instructions_url }}</a></p>
+  {% endif %}
+  {% if instructions_task.series_id and instructions_task.checkpoint_id %}
+  <p class="muted">{% if instructions_inherited %}{% translate "Leave empty to use the checkpoint's instructions:" %} <a href="{{ instructions_inherited }}" target="_blank" rel="noopener noreferrer">{% translate "checkpoint's instructions" %}</a>{% else %}{% translate "The checkpoint has no instructions. Instructions given here are for this series only." %}{% endif %}{% if instructions_file or instructions_task.instructions_url %} {% translate "This series uses its own instructions." %}{% endif %}</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'competitions:task_instructions' slug=competition.slug task_pk=instructions_task.pk %}">
+    {% csrf_token %}
+    {% with form=instructions_form %}
+    <label class="dropzone" data-dropzone>
+      <span>{{ form.file.label }}</span>
+      {{ form.file }}
+      <small>{{ form.file.help_text }}</small>
+    </label>
+    {% if instructions_file %}<label>{{ form.remove_file }} {{ form.remove_file.label }}</label>{% endif %}
+    {% with field=form.url %}{% include "competitions/_field.html" %}{% endwith %}
+    {% endwith %}
+    <button type="submit" class="secondary">{% translate "Save the instructions" %}</button>
+  </form>
+  <script src="{% static 'js/dropzone.js' %}" defer></script>
+</section>

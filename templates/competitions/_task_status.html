@@ -11,7 +11,7 @@
   <form method="post" action="{% url 'competitions:task_scoring' slug=competition.slug task_pk=task.pk %}" class="message">
     {% csrf_token %}
     {% if task.own_scoring %}<input type="hidden" name="own" value="0">
-      {% blocktranslate with number=task.checkpoint.number %}The task of checkpoint {{ number }}, with its own scoring in this series. The name, short name and instructions link come from the checkpoint.{% endblocktranslate %}
+      {% blocktranslate with number=task.checkpoint.number %}The task of checkpoint {{ number }}, with its own scoring in this series. The name and short name come from the checkpoint.{% endblocktranslate %}
       <a href="{% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=task.checkpoint_id %}">{% translate "Edit the checkpoint" %}</a>
       <button type="submit" class="secondary outline small">{% translate "Use the checkpoint's scoring" %}</button>
     {% else %}<input type="hidden" name="own" value="1">

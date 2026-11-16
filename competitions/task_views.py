@@ -16,6 +16,7 @@ from . import task_editor as te
 from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
+from .instruction_views import instructions_context
 from .models import (
     Checkpoint,
     InputDefinition,
@@ -33,7 +34,7 @@ from .trial_views import task_trials_context
 class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
-        fields = ["name", "short_name", "max_points", "formula", "instructions_url"]
+        fields = ["name", "short_name", "max_points", "formula"]
         help_texts = {
             "name": gettext_lazy("Letters, numbers, spaces and _."),
             "short_name": gettext_lazy("Shown as the column heading in results, if given."),
@@ -41,7 +42,6 @@ class TaskForm(forms.ModelForm):
             "formula": gettext_lazy(
                 "How the sub-tasks make the task's points: ss = their sum, or e.g. (a+b)*c."
             ),
-            "instructions_url": gettext_lazy("A link to the task instructions (optional)."),
         }
         widgets = {
             "formula": forms.TextInput(
@@ -104,12 +104,6 @@ class TaskForm(forms.ModelForm):
         if not re.fullmatch(r"[\w\s.+\-*/(),\[\]]+", formula):
             raise forms.ValidationError(_("The formula contains characters that are not allowed."))
         return formula
-
-    def clean_instructions_url(self):
-        url = self.cleaned_data["instructions_url"].strip()
-        if url and not entry.web_link(url):
-            raise forms.ValidationError(_("The link must start with http:// or https://."))
-        return url
 
 
 class TemplateForm(TaskForm):
@@ -319,6 +313,7 @@ def _render(request, competition, access, series, task, task_form, blocks, **ext
             "form": task_form,
             "blocks": blocks,
             "names": te.NAMES,
+            **(instructions_context(competition, task) if task is not None else {}),
             **extra,
         },
     )
@@ -616,6 +611,7 @@ def _linked_task(request, competition, access, task):
         "task": task,
         "checkpoint": task.checkpoint,
         "subtasks": task.subtasks.prefetch_related("parameters", "inputs"),
+        **instructions_context(competition, task),
     }
     context.update(task_trials_context(task))
     return render(request, "competitions/task_linked.html", context)

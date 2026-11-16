@@ -52,11 +52,11 @@ def parse(kind, text):
     return format(value.normalize() if value == value.to_integral() else value, "f")
 
 
-_WEB_LINK = re.compile(r"^https?://", re.IGNORECASE)
+_WEB_LINK = re.compile(r"^(https?://|/(?![/\\]))", re.IGNORECASE)  # or a path on this site
 
 
 def web_link(url):
-    """``url`` if it is an http(s) link, else "".
+    """``url`` if it is an http(s) link (or a path on this site), else "".
 
     Links shown to visitors must never be ``javascript:`` or ``data:`` URLs:
     the task editor allows only http(s), and imported backups are checked

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 23:02+0200\n"
+"POT-Creation-Date: 2026-11-16 23:14+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -325,6 +325,34 @@ msgstr ""
 msgid "The imported data does not give the same results as the backup."
 msgstr "Tuodut tiedot eivät anna samoja tuloksia kuin varmuuskopio."
 
+msgid "Link"
+msgstr "Linkki"
+
+msgid "A web address (http:// or https://), if there is no PDF."
+msgstr "Verkko-osoite (http:// tai https://), jos PDF:ää ei ole."
+
+msgid "PDF file"
+msgstr "PDF-tiedosto"
+
+msgid "Drag the file here or choose it. Only PDF files."
+msgstr "Raahaa tiedosto tähän tai valitse se. Vain PDF-tiedostot."
+
+msgid "Remove the PDF"
+msgstr "Poista PDF"
+
+msgid "The link must start with http:// or https://."
+msgstr "Linkin pitää alkaa http:// tai https://."
+
+msgid "Task instructions saved."
+msgstr "Tehtäväkäsky tallennettu."
+
+#, python-format
+msgid "The file is too large (at most %(mb)s MB)."
+msgstr "Tiedosto on liian suuri (enintään %(mb)s Mt)."
+
+msgid "Only PDF files can be uploaded."
+msgstr "Vain PDF-tiedostoja voi ladata."
+
 msgid "Competition home"
 msgstr "Kisan etusivu"
 
@@ -555,6 +583,12 @@ msgstr "syöte"
 
 msgid "inputs"
 msgstr "syötteet"
+
+msgid "file name"
+msgstr "tiedostonimi"
+
+msgid "instructions file"
+msgstr "tehtäväkäskytiedosto"
 
 msgid "second entry"
 msgstr "tarkistussyöte"
@@ -805,9 +839,6 @@ msgstr ""
 "Miten tehtävän pisteet lasketaan osatehtävistä: ss = summa, tai esim. "
 "(a+b)*c."
 
-msgid "A link to the task instructions (optional)."
-msgstr "Linkki tehtäväkäskyyn (vapaaehtoinen)."
-
 msgid "Set on the checkpoint."
 msgstr "Asetetaan rastilla."
 
@@ -829,9 +860,6 @@ msgstr "Anna luku."
 
 msgid "The formula contains characters that are not allowed."
 msgstr "Kaavassa on merkkejä, joita ei sallita."
-
-msgid "The link must start with http:// or https://."
-msgstr "Linkin pitää alkaa http:// tai https://."
 
 msgid "Checkpoint number"
 msgstr "Rastinumero"
@@ -1399,6 +1427,28 @@ msgstr "Joku muu muutti arvoa"
 msgid "The first and second entries differ"
 msgstr "Ensimmäinen ja toinen syöttö eroavat"
 
+msgid "Task instructions"
+msgstr "Tehtäväkäsky"
+
+msgid "Leave empty to use the checkpoint's instructions:"
+msgstr "Tyhjänä käytetään rastin tehtäväkäskyä:"
+
+msgid "checkpoint's instructions"
+msgstr "rastin tehtäväkäsky"
+
+msgid ""
+"The checkpoint has no instructions. Instructions given here are for this "
+"series only."
+msgstr ""
+"Rastilla ei ole tehtäväkäskyä. Tähän annettu tehtäväkäsky koskee vain tätä "
+"sarjaa."
+
+msgid "This series uses its own instructions."
+msgstr "Tämä sarja käyttää omaa tehtäväkäskyään."
+
+msgid "Save the instructions"
+msgstr "Tallenna tehtäväkäsky"
+
 msgid "Calculated"
 msgstr "Laskettu"
 
@@ -1544,10 +1594,10 @@ msgstr ""
 #, python-format
 msgid ""
 "The task of checkpoint %(number)s, with its own scoring in this series. The "
-"name, short name and instructions link come from the checkpoint."
+"name and short name come from the checkpoint."
 msgstr ""
-"Rastin %(number)s tehtävä, jolla on tässä sarjassa oma arvostelu. Nimi, "
-"lyhenne ja ohjelinkki tulevat rastilta."
+"Rastin %(number)s tehtävä, jolla on tässä sarjassa oma arvostelu. Nimi ja "
+"lyhenne tulevat rastilta."
 
 msgid "Edit the checkpoint"
 msgstr "Muokkaa rastia"

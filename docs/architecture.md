@@ -187,8 +187,16 @@ their own administrative numbers, and series visit them in different orders
   and entered values stay with their inputs. Removing a template input that
   has values in some series asks for confirmation first (`values_lost`).
 * `Task.own_scoring`: the series keeps its own scoring (formula, max
-  points, sub-tasks, inputs, edited in the series' task editor); name, short
-  name and instructions link still follow the checkpoint. Turning it off
+  points, sub-tasks, inputs, edited in the series' task editor); name and
+  short name still follow the checkpoint.
+* Task instructions (`competitions/instructions.py`): a link
+  (`Task.instructions_url`) or an uploaded PDF (`InstructionFile`, bytes in
+  the database so that backups include them and the server needs no file
+  storage; PDF magic checked, at most 20 MB). They are *not* copied to
+  series tasks: a series task's own link or PDF overrides, and empty means
+  the checkpoint's (`instructions.links`, used by results and entry). The
+  PDF is served (`task_instructions_pdf`) with the results' permission,
+  `application/pdf`, `nosniff`. Turning it off
   syncs again (with the same lost-values confirmation).
 * `Task.hidden`: a task with results is never deleted from a series, only
   hidden. `Task.objects` (and so `series.tasks`) leaves out hidden tasks and
@@ -214,6 +222,9 @@ their own administrative numbers, and series visit them in different orders
   Kipa fixtures and real competitions, also after saving every checkpoint).
   The importer runs it for every backup without `kipina.rasti` objects
   (old Kipa has no checkpoints), before the results check.
+* Backups: `kipina.tehtavakasky` (a PDF in base64, of a series task or a
+  checkpoint); a series task's `rastikasky` is its effective link so old
+  Kipa shows it, and the import clears it when it equals the checkpoint's.
 * Backups: `kipina.rasti` (number and the template as JSON) and
   `kipina.tehtavatiedot` (per series task: checkpoint, own scoring, hidden,
   and which template sub-task/input each copy follows). Hidden tasks are

@@ -560,3 +560,10 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
 .site-header nav li { display: inline-flex; align-items: center; }
 /* Action link rows (e.g. the competition page) wrap on narrow screens. */
 nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }
+
+/* Task instructions: a file input that also takes a dropped file (js/dropzone.js) */
+.task-instructions { margin-top: 2rem; }
+.dropzone { display: block; padding: 1rem; margin-bottom: 1rem; border: 2px dashed var(--pico-muted-border-color); border-radius: var(--pico-border-radius); }
+.dropzone.dragging { border-color: var(--pico-primary); background: var(--pico-primary-focus); }
+.dropzone input[type=file] { margin: 0.5rem 0; }
+.dropzone-file { display: block; }

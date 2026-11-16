@@ -337,6 +337,8 @@ class Task(models.Model):
         _("checked"), default=False, help_text=_("Results are shown only for checked tasks.")
     )
     instructions_url = models.CharField(_("instructions link"), max_length=500, blank=True)
+    # In a series task linked to a checkpoint, an empty link (and no
+    # InstructionFile) means the checkpoint's instructions.
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
 
     objects = TaskManager()
@@ -423,6 +425,28 @@ class InputDefinition(models.Model):
 
     def __str__(self):
         return f"{self.subtask}.{self.name}"
+
+
+class InstructionFile(models.Model):
+    """A task's instructions (tehtäväkäsky) as an uploaded PDF.
+
+    Kept in the database, so that backups (``manage.py backup`` and the XML
+    backup) include it and the server needs no file storage. Its own table
+    keeps the bytes out of every task query. A series task's file or link
+    overrides its checkpoint's (see ``competitions.instructions``).
+    """
+
+    task = models.OneToOneField(Task, on_delete=models.CASCADE, related_name="instruction_file")
+    name = models.CharField(_("file name"), max_length=200)
+    data = models.BinaryField()
+    size = models.PositiveIntegerField()
+    uploaded_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("instructions file")
+
+    def __str__(self):
+        return self.name
 
 
 class InputValue(models.Model):

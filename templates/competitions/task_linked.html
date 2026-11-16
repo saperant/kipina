@@ -13,5 +13,6 @@
 {% include "competitions/_task_definition.html" %}
 <p><a href="{% url 'competitions:task_trace' slug=competition.slug task_pk=task.pk %}">{% translate "Calculation steps" %}</a>
   {% if not task.hidden %} · <a href="{% url 'competitions:task_delete' slug=competition.slug task_pk=task.pk %}" class="secondary">{% translate "Delete…" %}</a>{% endif %}</p>
+{% include "competitions/_instructions.html" %}
 {% include "competitions/_trials.html" %}
 {% endblock %}

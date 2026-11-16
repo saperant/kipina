@@ -13,6 +13,7 @@
    imported.
 """
 
+import base64
 import json
 from collections import Counter
 from dataclasses import dataclass, field
@@ -23,7 +24,7 @@ from django.utils.translation import gettext as _
 
 from scoring import golden, legacy_xml
 
-from . import checkpoints, entry
+from . import checkpoints, entry, instructions
 from .cache import bump_data_version
 from .models import (
     AccessCode,
@@ -31,6 +32,7 @@ from .models import (
     Competition,
     InputDefinition,
     InputValue,
+    InstructionFile,
     JuryOverride,
     Membership,
     Parameter,
@@ -343,7 +345,8 @@ def _load(model, competition, warnings):
         )
 
     _load_trials(model, competition, ids)
-    hidden = _load_checkpoints(model, competition, ids)
+    hidden, checkpoint_ids = _load_checkpoints(model, competition, ids)
+    _load_instruction_files(model, ids, checkpoint_ids)
     if not model.extras.get("kipina.rasti"):
         checkpoints.from_existing_tasks(competition)  # an old Kipa backup
     bump_data_version(competition)
@@ -451,7 +454,9 @@ def _load_checkpoints(model, competition, ids):
         if linked is not None:
             task.checkpoint = linked[0]
             task.own_scoring = f.get("oma_arvostelu") == "True"
-        task.save(update_fields=["hidden", "checkpoint", "own_scoring"])
+            if task.instructions_url == linked[0].template.instructions_url:
+                task.instructions_url = ""  # written for old Kipa; empty = the checkpoint's
+        task.save(update_fields=["hidden", "checkpoint", "own_scoring", "instructions_url"])
         if linked is None:
             continue
         try:
@@ -475,7 +480,25 @@ def _load_checkpoints(model, competition, ids):
             obj = ids["input"].get(_int(legacy_id))
             if obj is not None:
                 InputDefinition.objects.filter(pk=obj.pk).update(source=source(index))
-    return hidden
+    return hidden, checkpoint_ids
+
+
+def _load_instruction_files(model, ids, checkpoint_ids):
+    """Uploaded PDFs (``kipina.tehtavakasky``, base64); anything else is skipped."""
+    for _pk, f in model.extras.get("kipina.tehtavakasky", []):
+        task = ids["task"].get(_int(f.get("tehtava")))
+        if task is None and _int(f.get("rasti")) in checkpoint_ids:
+            task = checkpoint_ids[_int(f.get("rasti"))][0].template
+        if task is None or InstructionFile.objects.filter(task=task).exists():
+            continue
+        try:
+            data = base64.b64decode(f.get("pdf") or "", validate=True)
+        except ValueError:
+            continue
+        if data.startswith(instructions.PDF_MAGIC) and len(data) <= instructions.MAX_SIZE:
+            InstructionFile.objects.create(
+                task=task, name=(f.get("nimi") or "")[:200], data=data, size=len(data)
+            )
 
 
 def _int(value):

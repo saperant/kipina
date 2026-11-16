@@ -9,6 +9,7 @@ cached per series under keys that include the competition's data version
 from scoring import model as sm
 from scoring.calculate import calculate_series
 
+from . import instructions
 from .cache import cached
 from .models import InputValue, JuryOverride, Series, Task
 
@@ -58,6 +59,8 @@ def scoring_model(competition, series_list=None, *, with_inputs=True):
         .prefetch_related("patrols", "tasks__subtasks__parameters", "tasks__subtasks__inputs")
         .order_by("position", "pk")
     )
+    full = list(full)
+    links = instructions.links(competition, [t for s in full for t in s.tasks.all()])
     for series in full:
         model_series = sm.Series(
             id=series.pk,
@@ -85,7 +88,7 @@ def scoring_model(competition, series_list=None, *, with_inputs=True):
                 short_name=t.short_name,
                 max_points=t.max_points,
                 verified=t.verified,
-                instructions_url=t.instructions_url,
+                instructions_url=links[t.pk],  # own, else the checkpoint's
             )
             for st in sorted(t.subtasks.all(), key=lambda s: (s.name, s.pk)):
                 task.subtasks.append(

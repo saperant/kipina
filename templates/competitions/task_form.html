@@ -25,7 +25,6 @@
     {% with field=form.short_name %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.max_points %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.formula %}{% include "competitions/_field.html" %}{% endwith %}
-    {% with field=form.instructions_url %}{% include "competitions/_field.html" %}{% endwith %}
   </div>
 
   <input type="hidden" name="subtask_count" value="{{ blocks|length }}">
@@ -149,5 +148,6 @@
   <details><summary><small>{% translate "Complete formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre></details>
 </section>
 {% endif %}
+{% if task %}{% include "competitions/_instructions.html" %}{% endif %}
 {% if task and not checkpoint %}{% include "competitions/_trials.html" %}{% endif %}
 {% endblock %}

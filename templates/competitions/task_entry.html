@@ -6,6 +6,7 @@
 <hgroup>
   <h1>{{ task.number }}. {{ task.name }}</h1>
   <p>{{ series.name }}{% if task.max_points %} · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}{% endif %}
+    {% if instructions %}· <a href="{{ instructions }}" target="_blank" rel="noopener noreferrer">{% translate "Task instructions" %}</a>{% endif %}
     · {% if task.verified %}<span class="badge badge-ok">{% translate "checked" %}</span>{% else %}<span class="badge">{% translate "not checked" %}</span>{% endif %}</p>
 </hgroup>
 

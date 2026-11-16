@@ -13,6 +13,7 @@ series in their order, everything else by primary key (= creation order),
 which breaks ties in the legacy orderings the same way.
 """
 
+import base64
 import json
 from xml.sax.saxutils import XMLGenerator
 
@@ -20,6 +21,7 @@ from .models import (
     Checkpoint,
     InputDefinition,
     InputValue,
+    InstructionFile,
     JuryOverride,
     Parameter,
     Patrol,
@@ -150,6 +152,26 @@ def _write_checkpoints(w, competition, series_ids):
         )
 
 
+def _write_instruction_files(w, competition, series_ids):
+    """Uploaded PDFs (base64): of a series task (``tehtava``) or a checkpoint (``rasti``)."""
+    files = InstructionFile.objects.filter(task__series__in=series_ids) | (
+        InstructionFile.objects.filter(task__series=None, task__checkpoint__competition=competition)
+    )
+    for f in files.select_related("task").order_by("pk"):
+        of_series = f.task.series_id is not None
+        w.object(
+            "kipina.tehtavakasky",
+            f.pk,
+            [
+                ("tehtava", "FK:tupa.tehtava", f.task_id if of_series else None),
+                ("rasti", "FK:kipina.rasti", None if of_series else f.task.checkpoint_id),
+                ("nimi", "CharField", f.name),
+                ("pdf", "TextField", base64.b64encode(bytes(f.data)).decode("ascii")),
+            ],
+            element="kipina-object",
+        )
+
+
 def export_xml(competition, stream):
     """Write the competition's backup to a binary ``stream``."""
     w = _Writer(stream)
@@ -197,6 +219,13 @@ def export_xml(competition, stream):
                 ("ulkopuolella", "IntegerField", p.outside_from),
             ],
         )
+    # A series task following its checkpoint's link writes that link, so old
+    # Kipa shows it; Kipinä's import clears it again when it is the checkpoint's.
+    template_links = dict(
+        Task.all_objects.filter(series=None, checkpoint__competition=competition).values_list(
+            "checkpoint", "instructions_url"
+        )
+    )
     # Hidden tasks too: old Kipa doesn't know them and shows them (see
     # kipina.tehtavatiedot); Kipinä restores them hidden.
     for t in Task.all_objects.filter(series__in=series_ids).order_by("pk"):
@@ -208,7 +237,11 @@ def export_xml(competition, stream):
                 ("lyhenne", "CharField", t.short_name),
                 ("tehtavaryhma", "CharField", ""),
                 ("tehtavaluokka", "CharField", ""),
-                ("rastikasky", "TextField", t.instructions_url),
+                (
+                    "rastikasky",
+                    "TextField",
+                    t.instructions_url or template_links.get(t.checkpoint_id, ""),
+                ),
                 ("jarjestysnro", "IntegerField", t.number),
                 ("kaava", "CharField", t.formula),
                 ("sarja", "FK:tupa.sarja", t.series_id),
@@ -305,6 +338,7 @@ def export_xml(competition, stream):
             element="kipina-object",
         )
     _write_checkpoints(w, competition, series_ids)
+    _write_instruction_files(w, competition, series_ids)
     w.text("\n")
     w.end("django-objects")
     w.xml.endDocument()
