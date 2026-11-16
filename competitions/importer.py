@@ -1,10 +1,13 @@
 """Import competitions from legacy Kipa XML backups.
 
 1. Read the backup with :mod:`scoring.legacy_xml` (safe XML parsing).
-2. Check it against Kipinä's rules (unique patrol numbers, one value per
-   patrol and input, inputs belong to the same series as their patrol).
+2. Check it against Kipinä's rules (unique patrol numbers, inputs belong to
+   the same series as their patrol). A patrol's input stored more than once
+   keeps its first value (lowest pk, as in legacy Kipa), with a warning.
 3. Create everything in one transaction, in the original creation order, so
    that ties in ordering resolve exactly as in legacy Kipa.
+   Old Kipa has no checkpoints: a backup without Kipinä's checkpoints gets
+   them from its series tasks (``checkpoints.from_existing_tasks``).
 4. Verify: calculate the results from the backup itself and from the
    imported database rows; they must be identical, otherwise nothing is
    imported.
@@ -107,8 +110,9 @@ def check(model):
     pairs = Counter((v.patrol_id, v.input_id) for v in model.inputs)
     duplicates = sum(1 for count in pairs.values() if count > 1)
     if duplicates:
-        problems.append(
-            _("%(count)s inputs have more than one stored value.") % {"count": duplicates}
+        warnings.append(
+            _("%(count)s inputs had more than one stored value; the first one was kept.")
+            % {"count": duplicates}
         )
     orphans = sum(
         1
@@ -299,6 +303,9 @@ def _load(model, competition, warnings):
     ):
         ids["input"][i.id] = obj
 
+    first_values = {}
+    for v in sorted(model.inputs, key=lambda v: v.id):  # legacy keeps the lowest pk
+        first_values.setdefault((v.patrol_id, v.input_id), v)
     InputValue.objects.bulk_create(
         (
             InputValue(
@@ -308,6 +315,7 @@ def _load(model, competition, warnings):
                 verification=v.verification,
             )
             for v in model.inputs
+            if first_values[(v.patrol_id, v.input_id)] is v
         ),
         batch_size=2000,
     )
@@ -336,6 +344,8 @@ def _load(model, competition, warnings):
 
     _load_trials(model, competition, ids)
     hidden = _load_checkpoints(model, competition, ids)
+    if not model.extras.get("kipina.rasti"):
+        checkpoints.from_existing_tasks(competition)  # an old Kipa backup
     bump_data_version(competition)
     _verify(model, competition, hidden)
     return ImportReport(
@@ -345,6 +355,7 @@ def _load(model, competition, warnings):
             "patrols": len(patrols),
             "tasks": len(tasks),
             "inputs": len(model.inputs),
+            "checkpoints": competition.checkpoints.count(),
         },
         warnings=warnings,
     )

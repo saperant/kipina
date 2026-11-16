@@ -19,6 +19,14 @@ FIXTURES = sorted(
 )
 
 
+def without_checkpoints(competition):
+    """Undo the checkpoints an old Kipa import makes: every task is the series' own."""
+    Task.all_objects.filter(checkpoint__competition=competition, series=None).delete()
+    competition.checkpoints.all().delete()
+    Task.all_objects.filter(series__competition=competition).update(own_scoring=False)
+    return competition
+
+
 def form_data(response):
     """The POST data a browser would send for the editor as rendered."""
     data = {"subtask_count": len(response.context["blocks"])}
@@ -58,9 +66,11 @@ def all_results(competition):
 @pytest.mark.parametrize("fixture", FIXTURES)
 def test_saving_every_task_unchanged_keeps_results(client, user, fixture):
     """Like old Kipa's re-save test: the editor must round-trip every task."""
-    competition = import_backup(
-        DATA / f"{fixture}.xml.gz", name=fixture, slug=fixture.replace("_", "-"), owner=user
-    ).competition
+    competition = without_checkpoints(
+        import_backup(
+            DATA / f"{fixture}.xml.gz", name=fixture, slug=fixture.replace("_", "-"), owner=user
+        ).competition
+    )
     before = all_results(competition)
     client.force_login(user)
     for task in Task.objects.filter(series__competition=competition):
@@ -82,7 +92,9 @@ def _errors(response):
 
 @pytest.fixture
 def kisa_a(user):
-    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    return without_checkpoints(
+        import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    )
 
 
 def new_task_data(**subtask):

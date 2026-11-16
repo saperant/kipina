@@ -208,10 +208,12 @@ their own administrative numbers, and series visit them in different orders
   turns "dropped out from task N" into the first task in use numbered N or
   more. Series without hidden tasks are given to the engine as stored
   (legacy behaviour, also with gaps from old Kipa).
-* `from_existing_tasks` turns existing (e.g. imported) series tasks into
-  checkpoints: the same name key = one checkpoint, defined as most series
-  define it; differing series get `own_scoring`. Results are unchanged
-  (tested on old Kipa fixtures).
+* `from_existing_tasks` turns existing series tasks into checkpoints: the
+  same name key = one checkpoint, defined as most series define it;
+  differing series get `own_scoring`. Results are unchanged (tested on old
+  Kipa fixtures and real competitions, also after saving every checkpoint).
+  The importer runs it for every backup without `kipina.rasti` objects
+  (old Kipa has no checkpoints), before the results check.
 * Backups: `kipina.rasti` (number and the template as JSON) and
   `kipina.tehtavatiedot` (per series task: checkpoint, own scoring, hidden,
   and which template sub-task/input each copy follows). Hidden tasks are

@@ -10,6 +10,8 @@ from competitions.importer import import_backup
 from competitions.models import Role, Task, TrialExpectation, TrialPatrol, TrialValue
 from competitions.results import series_results
 
+from .test_tasks import without_checkpoints
+
 pytestmark = pytest.mark.django_db
 
 DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fixtures"
@@ -17,7 +19,9 @@ DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fix
 
 @pytest.fixture
 def kisa_a(user):
-    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    return without_checkpoints(
+        import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    )
 
 
 @pytest.fixture

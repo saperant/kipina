@@ -18,7 +18,8 @@ from competitions.models import (
 )
 from competitions.results import series_results
 
-from .test_tasks import all_results, form_data, new_task_data
+from .test_tasks import FIXTURES as IMPORTABLE
+from .test_tasks import all_results, form_data, new_task_data, without_checkpoints
 
 pytestmark = pytest.mark.django_db
 
@@ -264,9 +265,11 @@ def test_checkpoint_pages_need_setup_permission(setup, client, member):
 
 @pytest.mark.parametrize("fixture", ["kisa_a", "summa", "keskeyttanyt_0"])
 def test_checkpoints_from_existing_tasks_keep_results(client, user, fixture):
-    competition = import_backup(
-        DATA / f"{fixture}.xml.gz", name=fixture, slug=fixture.replace("_", "-"), owner=user
-    ).competition
+    competition = without_checkpoints(
+        import_backup(
+            DATA / f"{fixture}.xml.gz", name=fixture, slug=fixture.replace("_", "-"), owner=user
+        ).competition
+    )
     before = all_results(competition)
     client.force_login(user)
     client.post(url("checkpoints_from_tasks", competition))
@@ -278,6 +281,26 @@ def test_checkpoints_from_existing_tasks_keep_results(client, user, fixture):
     for task in tasks.exclude(checkpoint=None).filter(own_scoring=False):
         assert checkpoints.signature(task) == checkpoints.signature(task.checkpoint.template)
     # saving every checkpoint unchanged changes nothing either
+    for checkpoint in competition.checkpoints.all():
+        edit = url("checkpoint_edit", competition, checkpoint_pk=checkpoint.pk)
+        response = client.post(edit, form_data(client.get(edit)) | {"action": "save"})
+        assert response.status_code == 302
+    competition.refresh_from_db()
+    assert all_results(competition) == before
+
+
+@pytest.mark.parametrize("fixture", IMPORTABLE)
+def test_imported_checkpoints_keep_results_when_saved(client, user, fixture):
+    """Old Kipa backups get checkpoints on import; saving each one unchanged
+    (which syncs every series following it) keeps the legacy results."""
+    report = import_backup(
+        DATA / f"{fixture}.xml.gz", name=fixture, slug=fixture.replace("_", "-"), owner=user
+    )
+    competition = report.competition
+    before = all_results(competition)
+    tasks = Task.objects.filter(series__competition=competition)
+    assert competition.checkpoints.count() == len({checkpoints.name_key(t.name) for t in tasks})
+    client.force_login(user)
     for checkpoint in competition.checkpoints.all():
         edit = url("checkpoint_edit", competition, checkpoint_pk=checkpoint.pk)
         response = client.post(edit, form_data(client.get(edit)) | {"action": "save"})

@@ -200,10 +200,18 @@ def test_import_drops_links_that_are_not_web_links(user, kisa_a):
     assert "HTTPS://example.org/a" in links
 
 
-def test_task_form_refuses_script_links(client, user, kisa_a):
+@pytest.mark.parametrize("own_task", [True, False], ids=["series-task", "checkpoint"])
+def test_task_form_refuses_script_links(client, user, kisa_a, own_task):
     task = Task.objects.filter(series__competition=kisa_a).first()
     client.force_login(user)
-    url = reverse("competitions:task_edit", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
+    if own_task:  # imported tasks are checkpoint tasks; make it the series' own
+        Task.objects.filter(pk=task.pk).update(checkpoint=None, own_scoring=False)
+        url = reverse("competitions:task_edit", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
+    else:
+        url = reverse(
+            "competitions:checkpoint_edit",
+            kwargs={"slug": kisa_a.slug, "checkpoint_pk": task.checkpoint_id},
+        )
     from .test_tasks import form_data
 
     data = form_data(client.get(url)) | {"instructions_url": "JAVASCRIPT:alert(1)"}
