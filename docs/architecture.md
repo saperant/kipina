@@ -248,10 +248,15 @@ decisions are deleted, so the view asks for confirmation when
 
 `Patrol.rover` and `Patrol.outside_district` don't change a series' own
 results. A view (`?view=district` / `?view=rover` on the results page, CSV
-and screens) builds the scoring model with only the patrols taking part
-(`scoring_model(..., view=)`): the engine never sees the others, so relative
-scoring (best, middle result) is over the view's patrols only — the same as
-deleting the others. Cached separately per view. A view is offered for a
+and screens) is one of two kinds:
+
+* Recalculated (`RECALCULATED`, the district championship): the scoring model
+  has only the patrols taking part (`scoring_model(..., view=)`). The engine
+  never sees the others, so relative scoring (best, middle result) is over the
+  view's patrols only — the same as deleting the others. Cached separately.
+* Picked (`PICKED`, rovers): the rows of the flagged patrols are taken from the
+  series' own results (`pick`), points unchanged, placed 1..n among
+  themselves. Nothing is recalculated or cached apart. A view is offered for a
 series only when some patrol is flagged (`available_views`). Backups carry
 the flags as `kipina.vartiotiedot` (only for flagged patrols).
 

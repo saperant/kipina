@@ -1,4 +1,5 @@
-"""District championship and rover results: recalculated with only their patrols."""
+"""District championship (recalculated with only its patrols) and rover results
+(picked from the series' own results)."""
 
 import io
 from pathlib import Path
@@ -31,26 +32,36 @@ def snapshot(result):
     return [(r.patrol.id, r.placement, r.group, r.tie, r.total, r.cells) for r in result.rows]
 
 
-@pytest.mark.parametrize(
-    ("view", "flag", "leaves_out"),
-    [("district", "outside_district", True), ("rover", "rover", False)],
-)
-def test_view_scores_as_if_the_other_patrols_did_not_exist(kisa_a, view, flag, leaves_out):
+def test_district_view_scores_as_if_the_other_districts_did_not_exist(kisa_a):
     series = oranssi(kisa_a)
-    numbers = [101, 104, 105, 111, 113]  # some patrols are flagged
-    Patrol.objects.filter(series=series, number__in=numbers).update(**{flag: True})
+    numbers = [101, 104, 105, 111, 113]
+    Patrol.objects.filter(series=series, number__in=numbers).update(outside_district=True)
     bump_data_version(kisa_a)
     everybody = snapshot(series_results(series))
-    in_view = snapshot(series_results(series, view))
+    in_view = snapshot(series_results(series, "district"))
     assert in_view != everybody  # relative scoring changes without the others
-    # the same as deleting the patrols outside the view
-    outside = Patrol.objects.filter(series=series)
-    outside = (
-        outside.filter(number__in=numbers) if leaves_out else outside.exclude(number__in=numbers)
-    )
-    outside.delete()
+    # the same as deleting the other districts' patrols
+    Patrol.objects.filter(series=series, number__in=numbers).delete()
     bump_data_version(kisa_a)
     assert snapshot(series_results(series)) == in_view
+
+
+def test_rover_view_picks_rows_from_the_series_results(kisa_a):
+    series = oranssi(kisa_a)
+    numbers = [101, 104, 105, 111, 113]
+    Patrol.objects.filter(series=series, number__in=numbers).update(rover=True)
+    bump_data_version(kisa_a)
+    everybody = series_results(series)
+    rovers = series_results(series, "rover")
+    expected = [r for r in everybody.rows if r.patrol.number in numbers]
+    # the same points as in the series' own results, in the same order
+    assert [(r.patrol.id, r.group, r.total, r.cells) for r in rovers.rows] == [
+        (r.patrol.id, r.group, r.total, r.cells) for r in expected
+    ]
+    assert [r.placement for r in rovers.rows] == list(range(1, len(numbers) + 1))
+    assert rovers.max_total == everybody.max_total
+    # the cached series results are not changed by the pick
+    assert snapshot(series_results(series)) == snapshot(everybody)
 
 
 def test_views_are_offered_only_when_patrols_are_flagged(client, user, kisa_a):
@@ -175,3 +186,27 @@ def test_results_show_the_series_order_not_checkpoint_numbers(client, user, kisa
     numbers = [f'<small class="task-number">{n}.</small>' for n in range(1, 17)]
     positions = [results.index(n) for n in numbers]
     assert positions == sorted(positions)  # 1., 2., … in column order
+
+
+def test_pick_marks_ties_only_among_the_picked_rows(kisa_a):
+    from types import SimpleNamespace
+
+    from competitions.results import pick
+    from scoring.calculate import ResultRow, SeriesResult
+
+    series = oranssi(kisa_a)
+    patrols = list(Patrol.objects.filter(series=series).order_by("number")[:4])
+
+    def row(patrol, total, tie):
+        return ResultRow(SimpleNamespace(id=patrol.pk), "mukana", 0, tie, total, [])
+
+    result = SeriesResult(series=None, max_total=0)
+    result.rows = [row(patrols[0], 10, True), row(patrols[1], 10, True)]
+    result.rows += [row(patrols[2], 8, True), row(patrols[3], 8, True)]
+    chosen = Patrol.objects.filter(pk__in=[patrols[0].pk, patrols[2].pk, patrols[3].pk])
+    picked = pick(result, chosen)
+    assert [(r.placement, r.total, r.tie) for r in picked.rows] == [
+        (1, 10, False),
+        (2, 8, True),
+        (3, 8, True),
+    ]

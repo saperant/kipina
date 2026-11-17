@@ -7,7 +7,7 @@
 {% for group in groups %}
 <section class="result-view-group">
   {% if group.view %}<h2>{{ group.label }}</h2>
-  <p class="muted"><small>{% if group.view == "district" %}{% translate "Patrols from other districts are left out and do not affect the points." %}{% else %}{% translate "Only rover patrols, scored as if they were the only patrols of the series." %}{% endif %}</small></p>{% endif %}
+  <p class="muted"><small>{% if group.view == "district" %}{% translate "Patrols from other districts are left out and do not affect the points." %}{% else %}{% translate "Only rover patrols, picked from the series' results: their points are the same as in the series' own results." %}{% endif %}</small></p>{% endif %}
   <p class="actions-row">
     <a role="button" href="{% url 'competitions:all_results' slug=competition.slug %}{% if group.view %}?view={{ group.view }}{% endif %}">{% translate "All series one after another" %}</a>
     <a role="button" class="secondary" href="{% url 'competitions:screen_all' slug=competition.slug %}?print=1{% if group.view %}&amp;view={{ group.view }}{% endif %}" target="_blank" rel="noopener">{% translate "Print all series" %}</a>

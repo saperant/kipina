@@ -9,7 +9,7 @@
 </hgroup>
 {% include "competitions/_series_nav.html" %}
 {% if view == "district" %}<p class="muted"><small>{% translate "Patrols from other districts are left out and do not affect the points." %} <a href="?">{% translate "All patrols" %}</a></small></p>
-{% elif view == "rover" %}<p class="muted"><small>{% translate "Only rover patrols, scored as if they were the only patrols of the series." %} <a href="?">{% translate "All patrols" %}</a></small></p>{% endif %}
+{% elif view == "rover" %}<p class="muted"><small>{% translate "Only rover patrols, picked from the series' results: their points are the same as in the series' own results." %} <a href="?">{% translate "All patrols" %}</a></small></p>{% endif %}
 <p class="screen-links"><small><a href="{% url 'competitions:result_views' slug=competition.slug %}">{% translate "Result views" %}</a> · <a href="{% url 'competitions:screen_series' slug=competition.slug series_pk=series.pk %}?print=1{% if view %}&amp;view={{ view }}{% endif %}" target="_blank" rel="noopener">{% translate "Print" %}</a> · <a href="{% url 'competitions:series_csv' slug=competition.slug series_pk=series.pk %}{% if view %}?view={{ view }}{% endif %}" download>{% translate "CSV for spreadsheets" %}</a></small></p>
 
 {% include "competitions/_results_table.html" %}

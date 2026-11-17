@@ -6,6 +6,8 @@ cached per series under keys that include the competition's data version
 (signals.py), so a cached result is never stale.
 """
 
+from dataclasses import replace
+
 from django.utils.translation import gettext as _
 
 from scoring import model as sm
@@ -42,11 +44,16 @@ def close_gaps(series):
     series.tasks = tasks
 
 
-# Result views besides the series' own: (name, which patrols take part)
-VIEWS = {
+# Result views besides the series' own. A recalculated view scores only its
+# patrols, as if the others didn't exist; a picked view takes its patrols'
+# rows from the series' own results (same points, ranked among themselves).
+RECALCULATED = {
     "district": lambda patrol: not patrol.outside_district,
-    "rover": lambda patrol: patrol.rover,
 }
+PICKED = {
+    "rover": {"rover": True},
+}
+VIEWS = (*RECALCULATED, *PICKED)
 
 
 def view_label(view):
@@ -94,7 +101,7 @@ def scoring_model(competition, series_list=None, *, with_inputs=True, view=None)
             tie_break=(series.tie_break_1, series.tie_break_2, series.tie_break_3),
         )
         for p in sorted(series.patrols.all(), key=lambda p: (p.number, p.pk)):
-            if view is not None and not VIEWS[view](p):
+            if view is not None and not RECALCULATED[view](p):
                 continue
             model_series.patrols.append(
                 sm.Patrol(
@@ -162,9 +169,26 @@ def series_results(series, view=None):
     competition = series.competition
     if view not in VIEWS:
         view = None
+    if view in PICKED:
+        return pick(series_results(series), series.patrols.filter(**PICKED[view]))
 
     def compute():
         model = scoring_model(competition, [series], view=view)
         return calculate_series(model, model.series[0])
 
     return cached(competition, "results", series.pk, view or "", compute=compute)
+
+
+def pick(result, patrols):
+    """The rows of ``patrols`` from ``result``: points unchanged, placed 1..n
+    among themselves (in-competition rows first, as in ``result``)."""
+    ids = set(patrols.values_list("pk", flat=True))
+    rows = [row for row in result.rows if row.patrol.id in ids]
+    picked = replace(result, rows=[])
+    for placement, row in enumerate(rows, start=1):
+        tie = any(
+            other is not row and other.group == row.group and other.total == row.total
+            for other in rows[max(placement - 2, 0) : placement + 1]
+        )
+        picked.rows.append(replace(row, placement=placement, tie=tie))
+    return picked
