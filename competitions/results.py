@@ -46,7 +46,7 @@ def close_gaps(series):
 
 # Result views besides the series' own. A recalculated view scores only its
 # patrols, as if the others didn't exist; a picked view takes its patrols'
-# rows from the series' own results (same points, ranked among themselves).
+# rows from the series' own results as they are (same points and placements).
 RECALCULATED = {
     "district": lambda patrol: not patrol.outside_district,
 }
@@ -180,15 +180,7 @@ def series_results(series, view=None):
 
 
 def pick(result, patrols):
-    """The rows of ``patrols`` from ``result``: points unchanged, placed 1..n
-    among themselves (in-competition rows first, as in ``result``)."""
+    """The rows of ``patrols`` from ``result`` as they are: the same points,
+    placements and tie marks as in the series' own results."""
     ids = set(patrols.values_list("pk", flat=True))
-    rows = [row for row in result.rows if row.patrol.id in ids]
-    picked = replace(result, rows=[])
-    for placement, row in enumerate(rows, start=1):
-        tie = any(
-            other is not row and other.group == row.group and other.total == row.total
-            for other in rows[max(placement - 2, 0) : placement + 1]
-        )
-        picked.rows.append(replace(row, placement=placement, tie=tie))
-    return picked
+    return replace(result, rows=[row for row in result.rows if row.patrol.id in ids])

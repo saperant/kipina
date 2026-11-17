@@ -53,12 +53,12 @@ def test_rover_view_picks_rows_from_the_series_results(kisa_a):
     bump_data_version(kisa_a)
     everybody = series_results(series)
     rovers = series_results(series, "rover")
-    expected = [r for r in everybody.rows if r.patrol.number in numbers]
-    # the same points as in the series' own results, in the same order
-    assert [(r.patrol.id, r.group, r.total, r.cells) for r in rovers.rows] == [
-        (r.patrol.id, r.group, r.total, r.cells) for r in expected
+    # the rows as they are in the series' own results, placements included
+    assert snapshot(rovers) == [
+        row for row in snapshot(everybody) if row[0] in {r.patrol.id for r in rovers.rows}
     ]
-    assert [r.placement for r in rovers.rows] == list(range(1, len(numbers) + 1))
+    assert len(rovers.rows) == len(numbers)
+    assert [r.placement for r in rovers.rows] != list(range(1, len(numbers) + 1))
     assert rovers.max_total == everybody.max_total
     # the cached series results are not changed by the pick
     assert snapshot(series_results(series)) == snapshot(everybody)
@@ -186,27 +186,3 @@ def test_results_show_the_series_order_not_checkpoint_numbers(client, user, kisa
     numbers = [f'<small class="task-number">{n}.</small>' for n in range(1, 17)]
     positions = [results.index(n) for n in numbers]
     assert positions == sorted(positions)  # 1., 2., … in column order
-
-
-def test_pick_marks_ties_only_among_the_picked_rows(kisa_a):
-    from types import SimpleNamespace
-
-    from competitions.results import pick
-    from scoring.calculate import ResultRow, SeriesResult
-
-    series = oranssi(kisa_a)
-    patrols = list(Patrol.objects.filter(series=series).order_by("number")[:4])
-
-    def row(patrol, total, tie):
-        return ResultRow(SimpleNamespace(id=patrol.pk), "mukana", 0, tie, total, [])
-
-    result = SeriesResult(series=None, max_total=0)
-    result.rows = [row(patrols[0], 10, True), row(patrols[1], 10, True)]
-    result.rows += [row(patrols[2], 8, True), row(patrols[3], 8, True)]
-    chosen = Patrol.objects.filter(pk__in=[patrols[0].pk, patrols[2].pk, patrols[3].pk])
-    picked = pick(result, chosen)
-    assert [(r.placement, r.total, r.tie) for r in picked.rows] == [
-        (1, 10, False),
-        (2, 8, True),
-        (3, 8, True),
-    ]
