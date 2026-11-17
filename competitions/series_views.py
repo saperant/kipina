@@ -17,7 +17,7 @@ from .decorators import competition_view
 from .forms import ImportForm
 from .importer import ImportError_, import_backup
 from .models import InputValue, Patrol, Task
-from .results import available_views, series_results, view_label
+from .results import VIEWS, available_views, series_results, view_label
 
 
 def _series_context(competition, access, series_pk, page):
@@ -58,6 +58,42 @@ def series_results_view(request, competition, access, series_pk):
         outside=[row for row in result.rows if row.group == "ulkona"],
     )
     return render(request, "competitions/series_results.html", context)
+
+
+@competition_view(Perm.VIEW_RESULTS)
+def all_results(request, competition, access):
+    """Every series' results one after another (or of one of the ``VIEWS``)."""
+    asked = request.GET.get("view")
+    sections = []
+    for series in competition.series.all():
+        series.competition = competition
+        view = asked if asked in available_views(series) else None
+        if asked and view is None:
+            continue  # the view's page has only the series that have it
+        result = series_results(series, view)
+        tasks = list(series.tasks.all())
+        sections.append(
+            {
+                "series": series,
+                "result": result,
+                "tasks": tasks,
+                "enterable": {t.pk for t in tasks if access.can_enter_task(t)},
+                "inside": [row for row in result.rows if row.group == "mukana"],
+                "outside": [row for row in result.rows if row.group == "ulkona"],
+            }
+        )
+    view = asked if asked in VIEWS and sections else None
+    return render(
+        request,
+        "competitions/all_results.html",
+        {
+            "competition": competition,
+            "access": access,
+            "sections": sections,
+            "view": view,
+            "view_label": view_label(view),
+        },
+    )
 
 
 def _csv_value(value):

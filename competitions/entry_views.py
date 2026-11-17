@@ -74,15 +74,18 @@ def _score_cells(competition, task):
 
 @competition_view(Perm.ENTER_RESULTS)
 def entry_index(request, competition, access):
-    rows = []
+    columns = []
     for series_progress in competition_progress(competition):
         tasks = [t for t in series_progress.tasks if access.can_enter_task(t.task)]
         if tasks or access.member_role:
-            rows.append({"series": series_progress.series, "tasks": tasks})
+            columns.append({"series": series_progress.series, "tasks": tasks})
+    # One column per series, its tasks in their order down the column.
+    depth = max((len(c["tasks"]) for c in columns), default=0)
+    rows = [[c["tasks"][i] if i < len(c["tasks"]) else None for c in columns] for i in range(depth)]
     return render(
         request,
         "competitions/entry_index.html",
-        {"competition": competition, "access": access, "rows": rows},
+        {"competition": competition, "access": access, "columns": columns, "rows": rows},
     )
 
 

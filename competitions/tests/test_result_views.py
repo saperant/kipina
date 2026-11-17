@@ -135,3 +135,43 @@ def test_result_views_page_links_printing(client, user, kisa_a):
     ).content.decode()
     assert 'http-equiv="refresh"' not in screen and "window.location.href" not in screen
     assert 'id="print-style"' in screen
+
+
+def test_all_series_one_after_another(client, user, kisa_a):
+    client.force_login(user)
+    url = reverse("competitions:all_results", kwargs={"slug": kisa_a.slug})
+    page = client.get(url)
+    assert [s["series"].name for s in page.context["sections"]] == ["Oranssi", "Vihreä"]
+    content = page.content.decode()
+    assert content.count('class="results"') == 2
+    hub = client.get(reverse("competitions:result_views", kwargs={"slug": kisa_a.slug}))
+    assert url in hub.content.decode()
+    # a view's page has only the series that have it, scored for the view
+    Patrol.objects.filter(series__name="Vihreä", series__competition=kisa_a, number=201).update(
+        rover=True
+    )
+    bump_data_version(kisa_a)
+    page = client.get(url + "?view=rover")
+    assert page.context["view"] == "rover"
+    [section] = page.context["sections"]
+    assert section["series"].name == "Vihreä"
+    assert [row.patrol.number for row in section["result"].rows] == [201]
+
+
+def test_results_show_the_series_order_not_checkpoint_numbers(client, user, kisa_a):
+    from competitions import checkpoints
+
+    series = oranssi(kisa_a)
+    # reverse the route: task numbers and checkpoint numbers now differ
+    checkpoints.arrange(series, [("task", t.pk) for t in series.tasks.order_by("-number")])
+    client.force_login(user)
+    kwargs = {"slug": kisa_a.slug, "series_pk": series.pk}
+    for name in ("series_tasks", "series_results"):
+        content = client.get(reverse(f"competitions:{name}", kwargs=kwargs)).content.decode()
+        for checkpoint in kisa_a.checkpoints.all():
+            for word in ("checkpoint", "rasti"):
+                assert f"{word} {checkpoint.number}<" not in content
+    results = client.get(reverse("competitions:series_results", kwargs=kwargs)).content.decode()
+    numbers = [f'<small class="task-number">{n}.</small>' for n in range(1, 17)]
+    positions = [results.index(n) for n in numbers]
+    assert positions == sorted(positions)  # 1., 2., … in column order

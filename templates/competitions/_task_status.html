@@ -11,11 +11,11 @@
   <form method="post" action="{% url 'competitions:task_scoring' slug=competition.slug task_pk=task.pk %}" class="message">
     {% csrf_token %}
     {% if task.own_scoring %}<input type="hidden" name="own" value="0">
-      {% blocktranslate with number=task.checkpoint.number %}The task of checkpoint {{ number }}, with its own scoring in this series. The name and short name come from the checkpoint.{% endblocktranslate %}
+      {% translate "A checkpoint's task, with its own scoring in this series. The name and short name come from the checkpoint." %}
       <a href="{% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=task.checkpoint_id %}">{% translate "Edit the checkpoint" %}</a>
       <button type="submit" class="secondary outline small">{% translate "Use the checkpoint's scoring" %}</button>
     {% else %}<input type="hidden" name="own" value="1">
-      {% blocktranslate with number=task.checkpoint.number %}The task follows checkpoint {{ number }}: it is edited on the checkpoint, and changes apply to every series that visits it.{% endblocktranslate %}
+      {% translate "The task follows its checkpoint: it is edited on the checkpoint, and changes apply to every series that visits it." %}
       <a href="{% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=task.checkpoint_id %}" role="button" class="small">{% translate "Edit the checkpoint" %}</a>
       <button type="submit" class="secondary outline small">{% translate "Own scoring in this series" %}</button>
     {% endif %}

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% load i18n guide %}
+{% extends "base.html" %}{% load i18n guide results %}
 {% block title %}{% translate "Enter results" %} – {{ competition.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "entry" %}{% endblock %}
@@ -6,28 +6,26 @@
 <h1>{% translate "Enter results" %}</h1>
 <p><a href="{% url 'competitions:progress' slug=competition.slug %}">{% translate "Progress of all tasks" %}</a></p>
 <p class="muted">{% translate "Choose a task. Tip: Ctrl+K and a few letters of the task name take you straight there." %}</p>
-{% for row in rows %}
-  <section>
-    <h2>{{ row.series.name }}</h2>
-    <table class="entry-index">
-      <thead><tr><th>{% translate "Task" %}</th><th class="num">{% translate "Entered" %}</th><th>{% translate "Status" %}</th></tr></thead>
-      <tbody>
-      {% for item in row.tasks %}
-        <tr>
-          <td><a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=item.task.pk %}">{{ item.task.number }}. {{ item.task.name }}</a></td>
-          <td class="num"><progress value="{{ item.entered }}" max="{{ item.required|default:1 }}"></progress> {{ item.entered }} / {{ item.required }}</td>
-          <td>
-            {% if item.task.verified %}<span class="badge badge-ok">{% translate "checked" %}</span>{% endif %}
-            {% if item.mismatches %}<span class="badge badge-warn">{% blocktranslate count n=item.mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}</span>{% endif %}
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="3" class="muted">{% translate "No tasks in this series yet." %}</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </section>
-{% empty %}
+{% if columns %}
+<div class="table-scroll">
+<table class="entry-matrix">
+  <thead><tr>{% for column in columns %}<th scope="col">{{ column.series.name }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>{% for item in row %}
+      {% if item %}<td class="status-{{ item.status }}">
+        <a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=item.task.pk %}"><span class="task-number">{{ item.task.number }}.</span> {{ item.task.name|spaced }}</a>
+        <small class="muted">{{ item.entered }}/{{ item.required }}{% if item.task.verified %} · <span class="badge badge-ok">✓</span>{% endif %}{% if item.mismatches %} · <span class="badge badge-warn" title="{% blocktranslate count n=item.mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}">≠ {{ item.mismatches }}</span>{% endif %}</small>
+      </td>{% else %}<td></td>{% endif %}
+    {% endfor %}</tr>
+  {% empty %}
+    <tr><td colspan="{{ columns|length }}" class="muted">{% translate "No tasks in this series yet." %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="legend muted"><small>{% translate "Entered values / values needed · ✓ = checked · ≠ = first and second entries differ" %}</small></p>
+{% else %}
   <p class="muted">{% translate "This competition has no series yet." %}</p>
-{% endfor %}
+{% endif %}
 {% endblock %}

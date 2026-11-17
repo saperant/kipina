@@ -147,6 +147,7 @@ urlpatterns = [
     path("c/<slug:slug>/enter/", entry_views.entry_index, name="entry_index"),
     path("c/<slug:slug>/progress/", screen_views.progress, name="progress"),
     path("c/<slug:slug>/views/", screen_views.result_views, name="result_views"),
+    path("c/<slug:slug>/results/", series_views.all_results, name="all_results"),
     path("c/<slug:slug>/screen/", screen_views.screen_index, name="screen_index"),
     path("c/<slug:slug>/screen/rotate/", screen_views.screen_rotate, name="screen_rotate"),
     path("c/<slug:slug>/screen/all/", screen_views.screen_all, name="screen_all"),

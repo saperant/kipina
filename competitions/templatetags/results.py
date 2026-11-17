@@ -69,3 +69,9 @@ def input_name(index):
     from competitions.task_editor import NAMES
 
     return NAMES[index] if 0 <= index < len(NAMES) else "?"
+
+
+@register.filter
+def spaced(name):
+    """A task name for reading: underscores (needed in formulas) as spaces."""
+    return (name or "").replace("_", " ")

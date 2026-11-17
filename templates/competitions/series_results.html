@@ -12,32 +12,5 @@
 {% elif view == "rover" %}<p class="muted"><small>{% translate "Only rover patrols, scored as if they were the only patrols of the series." %} <a href="?">{% translate "All patrols" %}</a></small></p>{% endif %}
 <p class="screen-links"><small><a href="{% url 'competitions:result_views' slug=competition.slug %}">{% translate "Result views" %}</a> · <a href="{% url 'competitions:screen_series' slug=competition.slug series_pk=series.pk %}?print=1{% if view %}&amp;view={{ view }}{% endif %}" target="_blank" rel="noopener">{% translate "Print" %}</a> · <a href="{% url 'competitions:series_csv' slug=competition.slug series_pk=series.pk %}{% if view %}?view={{ view }}{% endif %}" download>{% translate "CSV for spreadsheets" %}</a></small></p>
 
-{% if not result.rows %}
-  <p class="muted">{% translate "No patrols in this series yet." %}</p>
-{% else %}
-<div class="table-scroll wide">
-<table class="results">
-  <thead>
-    <tr>
-      <th scope="col">{% translate "Place" %}</th>
-      <th scope="col">{% translate "Patrol" %}</th>
-      <th scope="col" class="num">{% translate "Total" %}{% if result.max_total %}<br><small>/ {{ result.max_total }}</small>{% endif %}</th>
-      {% for task in tasks %}<th scope="col" class="num" title="{{ task.number }}. {{ task.name }}">{% if task.pk in enterable %}<a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=task.pk %}">{{ task.label }}</a>{% else %}{{ task.label }}{% endif %}{% if task.max_points %}<br><small>/ {{ task.max_points }}</small>{% endif %}</th>{% endfor %}
-    </tr>
-  </thead>
-  <tbody>
-    {% for row in inside %}{% include "competitions/_result_row.html" %}{% endfor %}
-  </tbody>
-  {% if outside %}
-  <tbody>
-    <tr class="group-heading"><th colspan="{{ tasks|length|add:3 }}">{% translate "Outside the competition or dropped out" %}</th></tr>
-    {% for row in outside %}{% include "competitions/_result_row.html" %}{% endfor %}
-  </tbody>
-  {% endif %}
-</table>
-</div>
-<p class="legend muted"><small>
-  {% translate "S = not entered or not checked · H = disqualified · E = not done · K = dropped out · ! = equal total" %}
-</small></p>
-{% endif %}
+{% include "competitions/_results_table.html" %}
 {% endblock %}

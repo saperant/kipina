@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-16 23:45+0200\n"
+"POT-Creation-Date: 2026-11-17 10:16+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1613,13 +1613,12 @@ msgstr ""
 "Tämä tehtävä on piilotettu: se ei näy tuloksissa eikä tulosten syötössä. Sen "
 "tulokset ja järjestysnumero säilyvät."
 
-#, python-format
 msgid ""
-"The task of checkpoint %(number)s, with its own scoring in this series. The "
-"name and short name come from the checkpoint."
+"A checkpoint's task, with its own scoring in this series. The name and short "
+"name come from the checkpoint."
 msgstr ""
-"Rastin %(number)s tehtävä, jolla on tässä sarjassa oma arvostelu. Nimi ja "
-"lyhenne tulevat rastilta."
+"Rastin tehtävä, jolla on tässä sarjassa oma arvostelu. Nimi ja lyhenne "
+"tulevat rastilta."
 
 msgid "Edit the checkpoint"
 msgstr "Muokkaa rastia"
@@ -1627,13 +1626,12 @@ msgstr "Muokkaa rastia"
 msgid "Use the checkpoint's scoring"
 msgstr "Käytä rastin arvostelua"
 
-#, python-format
 msgid ""
-"The task follows checkpoint %(number)s: it is edited on the checkpoint, and "
-"changes apply to every series that visits it."
+"The task follows its checkpoint: it is edited on the checkpoint, and changes "
+"apply to every series that visits it."
 msgstr ""
-"Tehtävä tulee rastilta %(number)s: sitä muokataan rastilla, ja muutokset "
-"koskevat jokaista sarjaa, joka käy rastilla."
+"Tehtävä seuraa rastiaan: sitä muokataan rastilla, ja muutokset koskevat "
+"kaikkia rastilla käyviä sarjoja."
 
 msgid "Name of the test patrol"
 msgstr "Testivartion nimi"
@@ -1715,6 +1713,15 @@ msgstr "Peru"
 msgid "No access codes yet."
 msgstr "Pääsykoodeja ei ole vielä."
 
+msgid "All series"
+msgstr "Kaikki sarjat"
+
+msgid "Result views"
+msgstr "Tulosnäkymät"
+
+msgid "Print all series"
+msgstr "Tulosta kaikki sarjat"
+
 msgid ""
 "Each checkpoint's task is defined once here. The route planner puts the "
 "checkpoints in each series' order."
@@ -1793,9 +1800,6 @@ msgstr ""
 msgid "Progress"
 msgstr "Laskennan tilanne"
 
-msgid "Result views"
-msgstr "Tulosnäkymät"
-
 msgid "Download backup"
 msgstr "Lataa varmuuskopio"
 
@@ -1812,14 +1816,15 @@ msgstr ""
 "Valitse tehtävä. Vinkki: Ctrl+K ja muutama kirjain tehtävän nimestä vie "
 "suoraan perille."
 
-msgid "Entered"
-msgstr "Syötetty"
-
-msgid "Status"
-msgstr "Tila"
-
 msgid "No tasks in this series yet."
 msgstr "Sarjassa ei ole vielä tehtäviä."
+
+msgid ""
+"Entered values / values needed · ✓ = checked · ≠ = first and second entries "
+"differ"
+msgstr ""
+"Syötetyt / tarvittavat arvot · ✓ = tarkistettu · ≠ = ensimmäinen ja toinen "
+"syöttö eroavat"
 
 msgid "New competition"
 msgstr "Uusi kisa"
@@ -1949,8 +1954,8 @@ msgstr ""
 "Vain vaeltajavartiot, pisteytettyinä ikään kuin ne olisivat sarjan ainoat "
 "vartiot."
 
-msgid "Print all series"
-msgstr "Tulosta kaikki sarjat"
+msgid "All series one after another"
+msgstr "Kaikki sarjat allekkain"
 
 msgid "Projector: all series in turn"
 msgstr "Heijastin: kaikki sarjat vuorotellen"
@@ -2007,6 +2012,9 @@ msgstr "Lippukunta"
 msgid "District"
 msgstr "Piiri"
 
+msgid "Status"
+msgstr "Tila"
+
 #, python-format
 msgid "Dropped out from task %(n)s"
 msgstr "Keskeyttänyt tehtävästä %(n)s"
@@ -2033,9 +2041,8 @@ msgstr "Lisää tehtävä"
 msgid "Copy tasks from other series"
 msgstr "Kopioi tehtäviä muista sarjoista"
 
-#, python-format
-msgid "checkpoint %(number)s"
-msgstr "rasti %(number)s"
+msgid "checkpoint task"
+msgstr "rastin tehtävä"
 
 msgid "own scoring"
 msgstr "oma arvostelu"

@@ -572,3 +572,12 @@ nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }
 .result-view-group { margin-bottom: 2rem; }
 .actions-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .actions-row [role=button] { width: auto; margin: 0; }
+
+/* Enter results: series as columns, their tasks in order down each column */
+table.entry-matrix { table-layout: fixed; min-width: 100%; }
+table.entry-matrix th { min-width: 11rem; }
+table.entry-matrix td { vertical-align: top; border-left: 4px solid transparent; padding: 0.4rem 0.6rem; }
+table.entry-matrix td a { display: block; overflow-wrap: anywhere; font-weight: 600; }
+table.entry-matrix .task-number { color: var(--pico-muted-color); font-weight: 400; }
+table.entry-matrix small { display: block; }
+.all-results-series { margin-bottom: 2.5rem; }

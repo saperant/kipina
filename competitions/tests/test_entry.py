@@ -272,7 +272,7 @@ def test_task_scoped_code_enters_only_its_task(client, two_tasks):
     definition = tasks[1].subtasks.first().inputs.first()
     assert post_cell(client, competition, tasks[1], patrol, definition, "1").status_code == 403
     index = client.get(reverse("competitions:entry_index", kwargs={"slug": competition.slug}))
-    listed = [item.task for row in index.context["rows"] for item in row["tasks"]]
+    listed = [item.task for column in index.context["columns"] for item in column["tasks"]]
     assert listed == [tasks[0]]
 
 
@@ -443,3 +443,22 @@ def test_entry_page_polls_for_changes(client, user, setup):
         reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": task.pk})
     ).content.decode()
     assert 'id="entry-sync"' in page and "every 5s" in page
+
+
+@pytest.mark.django_db
+def test_entry_index_has_series_as_columns(client, user, kisa_a):
+    competition, *_ = kisa_a
+    client.force_login(user)
+    page = client.get(reverse("competitions:entry_index", kwargs={"slug": competition.slug}))
+    columns = page.context["columns"]
+    assert [c["series"].name for c in columns] == ["Oranssi", "Vihreä"]
+    rows = page.context["rows"]
+    assert len(rows) == 16
+    # row i has every series' task number i + 1, each a link to its entry page
+    assert [[item.task.number for item in row] for row in rows] == [[i, i] for i in range(1, 17)]
+    content = page.content.decode()
+    first = rows[0][1].task
+    assert (
+        reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": first.pk})
+        in content
+    )
