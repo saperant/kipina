@@ -174,9 +174,41 @@ def series_results(series, view=None):
 
     def compute():
         model = scoring_model(competition, [series], view=view)
-        return calculate_series(model, model.series[0])
+        return split_out(calculate_series(model, model.series[0]))
 
-    return cached(competition, "results", series.pk, view or "", compute=compute)
+    return cached(competition, "results-split", series.pk, view or "", compute=compute)
+
+
+# Groups of result rows, in the order they are shown.
+INSIDE, OUTSIDE, DROPPED_OUT = "mukana", "ulkona", "keskeyttanyt"
+GROUPS = (INSIDE, OUTSIDE, DROPPED_OUT)
+
+
+def split_out(result):
+    """Separate dropped-out patrols from those outside the competition.
+
+    The engine (like old Kipa) ranks both in one "ulkona" group after the
+    others. Here the patrols that dropped out get their own group after the
+    ones outside the competition; each keeps its order by points, the
+    placements continue after the competing patrols, and a tie is marked
+    only between patrols of the same group."""
+    inside = [row for row in result.rows if row.group == INSIDE]
+    rest = [row for row in result.rows if row.group != INSIDE]
+    outside = [row for row in rest if row.patrol.dropped_out_from is None]
+    dropped = [row for row in rest if row.patrol.dropped_out_from is not None]
+    rows = list(inside)
+    for group, members in ((OUTSIDE, outside), (DROPPED_OUT, dropped)):
+        for i, row in enumerate(members):
+            tie = any(
+                0 <= j < len(members) and members[j].total == row.total for j in (i - 1, i + 1)
+            )
+            rows.append(replace(row, group=group, placement=len(rows) + 1, tie=tie))
+    return replace(result, rows=rows)
+
+
+def grouped(result):
+    """The rows of ``result`` by group, for templates: ``{"mukana": [...], …}``."""
+    return {group: [row for row in result.rows if row.group == group] for group in GROUPS}
 
 
 def pick(result, patrols):

@@ -12,7 +12,7 @@
 <p class="patrol-summary">
   {% translate "Place" %}: <strong>{% if row.tie %}!{% endif %}{{ row.placement }}</strong>
   · {% translate "Total" %}: <strong>{{ row.total|cell }}</strong>
-  {% if row.group == "ulkona" %}· <span class="badge">{% translate "Outside the competition or dropped out" %}</span>{% endif %}
+  {% if row.group == "ulkona" %}· <span class="badge">{% translate "Outside the competition" %}</span>{% elif row.group == "keskeyttanyt" %}· <span class="badge">{% translate "Dropped out" %}</span>{% endif %}
 </p>
 {% endif %}
 {% if "edit_setup" in access.permissions %}

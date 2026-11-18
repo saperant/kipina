@@ -20,7 +20,7 @@ from django.utils.http import urlencode
 from .access import Perm
 from .decorators import competition_view
 from .progress import competition_progress
-from .results import VIEWS, available_views, series_results, view_label
+from .results import VIEWS, available_views, grouped, series_results, view_label
 
 DEFAULT_REFRESH = 60
 DEFAULT_ROTATE = 15
@@ -53,8 +53,7 @@ def screen_series_html(
         "series": series,
         "view_label": view_label(view),
         "tasks": list(series.tasks.all()),
-        "inside": [row for row in result.rows if row.group == "mukana"],
-        "outside": [row for row in result.rows if row.group == "ulkona"],
+        "groups": grouped(result),
         "refresh": refresh,
         "rotate": rotate,
         "updated": timezone.localtime(),
@@ -157,8 +156,7 @@ def screen_all(request, competition, access):
                 "series": series,
                 "view_label": view_label(view),
                 "tasks": list(series.tasks.all()),
-                "inside": [row for row in result.rows if row.group == "mukana"],
-                "outside": [row for row in result.rows if row.group == "ulkona"],
+                "groups": grouped(result),
             }
         )
     return render(

@@ -1,11 +1,11 @@
 {% load i18n results %}<section class="series">
-<header class="screen{% if inside or outside %} no-print{% endif %}">
+<header class="screen{% if groups.mukana or groups.ulkona or groups.keskeyttanyt %} no-print{% endif %}">
   <h1>{{ series.name }}{% if view_label %} – {{ view_label }}{% endif %}</h1>
   <p><strong>{{ competition.name }}</strong>{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %}</p>
   <p>{% translate "Updated" %} {{ updated|date:"j.n.Y H:i" }}</p>
 </header>
 <main>
-{% if inside or outside %}
+{% if groups.mukana or groups.ulkona or groups.keskeyttanyt %}
 <div class="scroll">
 <table data-columns="{{ tasks|length }}" class="{% if tasks|length > 26 %}cols-xl{% elif tasks|length > 18 %}cols-l{% elif tasks|length > 12 %}cols-m{% endif %}">
   <thead>
@@ -19,12 +19,18 @@
     </tr>
   </thead>
   <tbody>
-    {% for row in inside %}{% include "competitions/_screen_row.html" %}{% endfor %}
+    {% for row in groups.mukana %}{% include "competitions/_screen_row.html" %}{% endfor %}
   </tbody>
-  {% if outside %}
+  {% if groups.ulkona %}
   <tbody>
-    <tr class="group"><th colspan="{{ tasks|length|add:4 }}">{% translate "Outside the competition or dropped out" %}</th></tr>
-    {% for row in outside %}{% include "competitions/_screen_row.html" %}{% endfor %}
+    <tr class="group"><th colspan="{{ tasks|length|add:4 }}">{% translate "Outside the competition" %}</th></tr>
+    {% for row in groups.ulkona %}{% include "competitions/_screen_row.html" %}{% endfor %}
+  </tbody>
+  {% endif %}
+  {% if groups.keskeyttanyt %}
+  <tbody>
+    <tr class="group"><th colspan="{{ tasks|length|add:4 }}">{% translate "Dropped out" %}</th></tr>
+    {% for row in groups.keskeyttanyt %}{% include "competitions/_screen_row.html" %}{% endfor %}
   </tbody>
   {% endif %}
 </table>

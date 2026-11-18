@@ -9,6 +9,6 @@
   {% include "competitions/_screen_style.html" %}
 </head>
 <body>
-{% for section in sections %}{% with series=section.series tasks=section.tasks inside=section.inside outside=section.outside view_label=section.view_label %}{% include "competitions/_screen_section.html" %}{% endwith %}{% empty %}<p>{% translate "This competition has no series yet." %}</p>{% endfor %}
+{% for section in sections %}{% with series=section.series tasks=section.tasks groups=section.groups view_label=section.view_label %}{% include "competitions/_screen_section.html" %}{% endwith %}{% empty %}<p>{% translate "This competition has no series yet." %}</p>{% endfor %}
 </body>
 </html>

@@ -11,7 +11,7 @@
 {% for section in sections %}
 <section class="all-results-series">
   <h2><a href="{% url 'competitions:series_results' slug=competition.slug series_pk=section.series.pk %}{% if view %}?view={{ view }}{% endif %}">{{ section.series.name }}</a></h2>
-  {% with series=section.series result=section.result tasks=section.tasks enterable=section.enterable inside=section.inside outside=section.outside %}{% include "competitions/_results_table.html" %}{% endwith %}
+  {% with series=section.series result=section.result tasks=section.tasks enterable=section.enterable groups=section.groups %}{% include "competitions/_results_table.html" %}{% endwith %}
 </section>
 {% empty %}
 <p class="muted">{% translate "This competition has no series yet." %}</p>

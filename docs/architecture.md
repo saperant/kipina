@@ -244,6 +244,19 @@ decisions are deleted, so the view asks for confirmation when
 `MovePlan.lost` > 0. `move` does it in one transaction, records an
 `AuditEntry` (`MOVE`) and bumps the data version.
 
+## Result groups: outside the competition, dropped out (`results.split_out`)
+
+The engine reproduces old Kipa: patrols outside the competition and patrols
+that dropped out are ranked together in one group (`ulkona`) after the
+competing ones, and the golden tests check exactly that. Kipinä shows them
+apart, so `series_results` post-processes the engine's result before caching
+it: a patrol with `dropped_out_from` moves to its own group `keskeyttanyt`
+(after `ulkona`; dropping out wins when a patrol has both). Each group keeps
+the engine's order by points, placements are renumbered to continue after
+the competing patrols, and tie marks are only between rows of the same group.
+Everything that reads `series_results` (pages, screens, CSV, patrol details,
+picked views) therefore agrees; `grouped()` gives templates the rows per group.
+
 ## Result views: district championship and rovers (`results.VIEWS`)
 
 `Patrol.rover` and `Patrol.outside_district` don't change a series' own

@@ -366,7 +366,7 @@ def test_kesk_marks_the_patrol_dropped_out_from_that_task(client, user, kisa_a):
     assert list(later.values_list("pk", "value")) == later_values  # kept, shown as K
     competition.refresh_from_db()
     row = next(r for r in series_results(series).rows if r.patrol.id == patrol.pk)
-    assert row.group == "ulkona"
+    assert row.group == "keskeyttanyt"
     assert [str(c) for c in row.cells[4:]] == ["K"] * (len(row.cells) - 4)
 
 

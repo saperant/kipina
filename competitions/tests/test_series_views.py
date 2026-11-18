@@ -42,7 +42,7 @@ def test_results_page_shows_placements_and_scores(client, user, imported):
     client.force_login(user)
     series = imported.series.first()
     response = client.get(series_url("series_results", imported, series))
-    first = response.context["inside"][0]
+    first = response.context["groups"]["mukana"][0]
     content = response.content.decode()
     assert first.patrol.name in content
     assert response.context["result"].rows

@@ -12,12 +12,18 @@
     </tr>
   </thead>
   <tbody>
-    {% for row in inside %}{% include "competitions/_result_row.html" %}{% endfor %}
+    {% for row in groups.mukana %}{% include "competitions/_result_row.html" %}{% endfor %}
   </tbody>
-  {% if outside %}
+  {% if groups.ulkona %}
   <tbody>
-    <tr class="group-heading"><th colspan="{{ tasks|length|add:3 }}">{% translate "Outside the competition or dropped out" %}</th></tr>
-    {% for row in outside %}{% include "competitions/_result_row.html" %}{% endfor %}
+    <tr class="group-heading"><th colspan="{{ tasks|length|add:3 }}">{% translate "Outside the competition" %}</th></tr>
+    {% for row in groups.ulkona %}{% include "competitions/_result_row.html" %}{% endfor %}
+  </tbody>
+  {% endif %}
+  {% if groups.keskeyttanyt %}
+  <tbody>
+    <tr class="group-heading"><th colspan="{{ tasks|length|add:3 }}">{% translate "Dropped out" %}</th></tr>
+    {% for row in groups.keskeyttanyt %}{% include "competitions/_result_row.html" %}{% endfor %}
   </tbody>
   {% endif %}
 </table>

@@ -17,7 +17,16 @@ from .decorators import competition_view
 from .forms import ImportForm
 from .importer import ImportError_, import_backup
 from .models import InputValue, Patrol, Task
-from .results import VIEWS, available_views, series_results, view_label
+from .results import (
+    DROPPED_OUT,
+    INSIDE,
+    OUTSIDE,
+    VIEWS,
+    available_views,
+    grouped,
+    series_results,
+    view_label,
+)
 
 
 def _series_context(competition, access, series_pk, page):
@@ -54,8 +63,7 @@ def series_results_view(request, competition, access, series_pk):
         result=result,
         tasks=tasks,
         enterable={t.pk for t in tasks if access.can_enter_task(t)},
-        inside=[row for row in result.rows if row.group == "mukana"],
-        outside=[row for row in result.rows if row.group == "ulkona"],
+        groups=grouped(result),
     )
     return render(request, "competitions/series_results.html", context)
 
@@ -78,8 +86,7 @@ def all_results(request, competition, access):
                 "result": result,
                 "tasks": tasks,
                 "enterable": {t.pk for t in tasks if access.can_enter_task(t)},
-                "inside": [row for row in result.rows if row.group == "mukana"],
-                "outside": [row for row in result.rows if row.group == "ulkona"],
+                "groups": grouped(result),
             }
         )
     view = asked if asked in VIEWS and sections else None
@@ -138,11 +145,15 @@ def series_csv(request, competition, access, series_pk):
                     + [_csv_value(cell) for cell in row.cells]
                 )
 
-    rows("mukana")
-    if any(row.group == "ulkona" for row in result.rows):
-        writer.writerow([])
-        writer.writerow(["", "", _("Outside the competition or dropped out")])
-        rows("ulkona")
+    rows(INSIDE)
+    for group, heading in (
+        (OUTSIDE, _("Outside the competition")),
+        (DROPPED_OUT, _("Dropped out")),
+    ):
+        if any(row.group == group for row in result.rows):
+            writer.writerow([])
+            writer.writerow(["", "", heading])
+            rows(group)
     writer.writerow([])
     for line in (
         _("S = not entered or not checked"),
