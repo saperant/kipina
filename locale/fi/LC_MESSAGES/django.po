@@ -2461,3 +2461,110 @@ msgstr "poiminta"
 
 msgid "selections"
 msgstr "poiminnat"
+
+msgid "%(count)s rows with problems were skipped."
+msgstr "%(count)s riviä, joissa oli ongelmia, ohitettiin."
+
+msgid "%(created)s new patrols, %(updated)s updated."
+msgstr "%(created)s uutta vartiota, %(updated)s päivitetään."
+
+msgid "%(created)s patrols added and %(updated)s updated."
+msgstr "%(created)s vartiota lisättiin ja %(updated)s päivitettiin."
+
+msgid "(not in the file)"
+msgstr "(ei tiedostossa)"
+
+msgid "Add the patrols from a registration list. Next you choose which columns have the patrols' series, numbers and names, and see what will be added before anything is saved."
+msgstr "Lisää vartiot ilmoittautumislistasta. Seuraavaksi valitset, missä sarakkeissa ovat vartioiden sarjat, numerot ja nimet, ja näet mitä lisätään, ennen kuin mitään tallennetaan."
+
+msgid "An Excel workbook (.xlsx) or a CSV file, e.g. exported from Kuksa."
+msgstr "Excel-työkirja (.xlsx) tai CSV-tiedosto, esim. Kuksasta ladattu."
+
+msgid "Can't read the Excel file."
+msgstr "Excel-tiedostoa ei voi lukea."
+
+msgid "Can't read the file. Save it as an Excel workbook (.xlsx) or as CSV."
+msgstr "Tiedostoa ei voi lukea. Tallenna se Excel-työkirjaksi (.xlsx) tai CSV-muotoon."
+
+msgid "Choose another file"
+msgstr "Valitse toinen tiedosto"
+
+msgid "Choose the series, or the column that has it."
+msgstr "Valitse sarja tai sarake, jossa sarja on."
+
+msgid "Columns"
+msgstr "Sarakkeet"
+
+msgid "Create the series that the competition does not have yet"
+msgstr "Luo sarjat, joita kisassa ei vielä ole"
+
+msgid "Each column can be used for one field only."
+msgstr "Kutakin saraketta voi käyttää vain yhteen tietoon."
+
+msgid "Import patrols"
+msgstr "Tuo vartiot"
+
+msgid "Importing patrols"
+msgstr "Vartioiden tuonti"
+
+msgid "Next"
+msgstr "Seuraava"
+
+msgid "No name."
+msgstr "Nimi puuttuu."
+
+msgid "No series."
+msgstr "Sarja puuttuu."
+
+msgid "Registration list"
+msgstr "Ilmoittautumislista"
+
+msgid "Row"
+msgstr "Rivi"
+
+msgid "Series of all patrols"
+msgstr "Kaikkien vartioiden sarja"
+
+msgid "Show what will be imported"
+msgstr "Näytä mitä tuodaan"
+
+msgid "The beginning of the file"
+msgstr "Tiedoston alku"
+
+msgid "The competition has no series %(name)s."
+msgstr "Kisassa ei ole sarjaa %(name)s."
+
+msgid "The file has no patrols."
+msgstr "Tiedostossa ei ole vartioita."
+
+msgid "The file has too many rows."
+msgstr "Tiedostossa on liikaa rivejä."
+
+msgid "The number is not a whole number."
+msgstr "Numero ei ole kokonaisluku."
+
+msgid "The same patrol is twice in the file."
+msgstr "Sama vartio on tiedostossa kahdesti."
+
+msgid "What will be imported"
+msgstr "Mitä tuodaan"
+
+msgid "When the file has no series column."
+msgstr "Kun tiedostossa ei ole sarjasaraketta."
+
+msgid "Without numbers the patrols get the next free numbers in their series."
+msgstr "Ilman numeroita vartiot saavat sarjansa seuraavat vapaat numerot."
+
+msgid "new"
+msgstr "uusi"
+
+msgid "no changes"
+msgstr "ei muutoksia"
+
+msgid "updated"
+msgstr "päivitetään"
+
+msgid "%(n)s row has problems and is skipped."
+msgid_plural "%(n)s rows have problems and are skipped."
+msgstr[0] "%(n)s rivillä on ongelmia, ja se ohitetaan."
+msgstr[1] "%(n)s rivillä on ongelmia, ja ne ohitetaan."

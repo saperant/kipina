@@ -8,6 +8,7 @@ from . import (
     entry_views,
     instruction_views,
     jury_views,
+    patrol_import_views,
     ranking_views,
     screen_views,
     series_views,
@@ -99,6 +100,12 @@ urlpatterns = [
         "c/<slug:slug>/tasks/<int:task_pk>/scoring/", task_views.task_scoring, name="task_scoring"
     ),
     path("c/<slug:slug>/tasks/<int:task_pk>/hidden/", task_views.task_hidden, name="task_hidden"),
+    path("c/<slug:slug>/patrols/import/", patrol_import_views.upload, name="patrol_import"),
+    path(
+        "c/<slug:slug>/patrols/import/columns/",
+        patrol_import_views.choose_columns,
+        name="patrol_import_columns",
+    ),
     path("c/<slug:slug>/rankings/", ranking_views.rankings, name="rankings"),
     path("c/<slug:slug>/rankings/patrols/", ranking_views.ranking_patrols, name="ranking_patrols"),
     path("c/<slug:slug>/rankings/<int:pk>/", ranking_views.ranking_edit, name="ranking_edit"),

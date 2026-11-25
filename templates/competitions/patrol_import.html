@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Import patrols" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "patrol-import" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <hgroup>
+    <h1>{% translate "Import patrols" %}</h1>
+    <p>{% translate "Add the patrols from a registration list. Next you choose which columns have the patrols' series, numbers and names, and see what will be added before anything is saved." %}</p>
+  </hgroup>
+  <form method="post" enctype="multipart/form-data">
+    {% include "form_snippet.html" %}
+    <button type="submit">{% translate "Next" %}</button>
+  </form>
+</article>
+{% endblock %}

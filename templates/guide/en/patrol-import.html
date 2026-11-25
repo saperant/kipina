@@ -1,0 +1,14 @@
+<p>Patrols can be imported from a registration list, for example an Excel file downloaded from Kuksa, instead of typing them in. The import is under <strong>Import patrols</strong> on the competition's home page.</p>
+<h3>1. The file</h3>
+<p>Choose an Excel workbook (<code>.xlsx</code>) or a CSV file. The file's first sheet is read. The old <code>.xls</code> format doesn't work: save the file as <code>.xlsx</code> in Excel or LibreOffice first.</p>
+<h3>2. Columns</h3>
+<p>Kipinä shows the beginning of the file and guesses from the header row which column has which information (e.g. <em>Sarja</em>, <em>Numero</em>, <em>Vartion nimi</em>, <em>Lippukunta</em>, <em>Piiri</em>). Title and empty rows above the header row are skipped. Check the choices and correct them if needed.</p>
+<ul>
+  <li><strong>Series</strong>: found by name (upper and lower case don't matter). If the file has no series column, choose the series all patrols go to. Tick <strong>Create the series that the competition does not have yet</strong> if they should be created at the same time.</li>
+  <li><strong>Number</strong>: without numbers the patrols get the next free numbers of their series in the file's order.</li>
+  <li><strong>Name</strong> is required. Scout group and district are optional. By district and scout group the patrols can later be added to rankings at once (see <a href="/help/rankings/">Rankings and selections</a>).</li>
+</ul>
+<h3>3. Preview and import</h3>
+<p><strong>Show what will be imported</strong> lists every row: a new patrol, an updated patrol, no changes, or a problem (e.g. a missing name or series, or the same patrol twice in the file). Nothing is saved before you press <strong>Import</strong>. Rows with problems are skipped.</p>
+<h3>Importing again</h3>
+<p>When the registrations change, import the new list the same way. A patrol already in the competition is updated: the same number in the same series (or the same name, if the file has no numbers). The new list's information replaces the old. The import never deletes patrols: remove the ones no longer on the list by hand.</p>

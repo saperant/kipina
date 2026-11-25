@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Import patrols" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "patrol-import" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{% translate "Import patrols" %}</h1>
+  <p>{{ file }} · <a href="{% url 'competitions:patrol_import' slug=competition.slug %}">{% translate "Choose another file" %}</a></p>
+</hgroup>
+<h2>{% translate "The beginning of the file" %}</h2>
+<div class="table-scroll">
+<table class="import-preview">
+  <thead><tr>{% for letter in letters %}<th scope="col">{{ letter }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in preview %}<tr{% if forloop.first %} class="header-row"{% endif %}>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>
+</div>
+<form method="post">
+  <h2>{% translate "Columns" %}</h2>
+  <article class="narrow">{% include "form_snippet.html" %}</article>
+  <button type="submit" name="preview" value="1"{% if plan %} class="secondary"{% endif %}>{% translate "Show what will be imported" %}</button>
+  {% if plan %}
+  <h2>{% translate "What will be imported" %}</h2>
+  <p>{% blocktranslate with created=plan.created updated=plan.updated %}{{ created }} new patrols, {{ updated }} updated.{% endblocktranslate %}
+    {% if plan.new_series %}{% translate "New series" %}: {{ plan.new_series|join:", " }}.{% endif %}
+    {% if plan.errors %}<strong class="message-error">{% blocktranslate count n=plan.errors|length %}{{ n }} row has problems and is skipped.{% plural %}{{ n }} rows have problems and are skipped.{% endblocktranslate %}</strong>{% endif %}</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th scope="col">{% translate "Row" %}</th><th scope="col">{% translate "series" as series_label %}{{ series_label|capfirst }}</th><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Scout group" %}</th><th scope="col">{% translate "District" %}</th><th scope="col"></th></tr></thead>
+    <tbody>
+    {% for row in plan.rows %}
+      <tr><td>{{ row.line }}</td><td>{{ row.series_name }}</td><td>{{ row.number|default_if_none:"" }}</td><td>{{ row.name }}</td><td>{{ row.group }}</td><td>{{ row.district }}</td>
+        <td>{% if row.action == "create" %}{% translate "new" %}{% elif row.action == "update" %}{% translate "updated" %}{% elif row.action == "same" %}<span class="muted">{% translate "no changes" %}</span>{% else %}<span class="message-error">{{ row.error }}</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if plan.created or plan.updated %}<button type="submit" name="confirm" value="1">{% translate "Import" %}</button>{% endif %}
+  {% endif %}
+</form>
+{% endblock %}

@@ -290,6 +290,24 @@ This replaced two patrol flags (`rover`, `outside_district`) that allowed one
 district championship and one rover view. The flags were dropped without a
 data migration: the model is general and every competition sets up its own.
 
+## Importing patrols from a registration list (`patrol_import.py`)
+
+Patrols come from Kuksa's registration export. Its final column layout isn't
+known, so nothing is hard-wired: `HEADERS` maps header texts to patrol
+fields to *guess* the mapping, and the organiser confirms or changes it on
+the page. The file is read once (`spreadsheet.read_table`) into a list of
+text rows kept in the session between the steps; the plan (`plan_import`) is
+recalculated on every post and shown before anything is saved.
+
+* `.xlsx` is read with `zipfile` + defusedxml (first sheet, shared and
+  inline strings, numbers as text) instead of adding a spreadsheet library;
+  CSV with `;`, `,` or tab. Old binary `.xls` is refused with advice.
+* The header row is the first of the first 20 rows with two recognised
+  columns, so title rows above it don't matter.
+* Importing again updates instead of duplicating: a patrol is matched by
+  number in its series, or by name when the file has no numbers. The import
+  never deletes patrols.
+
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 
 Every change to scores is appended to `AuditEntry`: first and second entry
