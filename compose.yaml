@@ -1,7 +1,12 @@
-# Kipinä with PostgreSQL behind Caddy.
+# Kipinä with PostgreSQL, served by an external reverse proxy.
 #   cp deploy/env.example .env   # and edit it
+#   docker network create proxy  # once; the shared edge proxy lives there
 #   docker compose up -d
 #   docker compose exec app python manage.py createsuperuser
+# The edge (ports 80/443, TLS, vhosts) is a separate Caddy stack that
+# routes your domain -> app:8000 over the external "proxy"
+# network (alias kipina-app). For a self-contained stack with Caddy
+# included, use deploy/compose.standalone.yaml instead of this file.
 # For SQLite instead of PostgreSQL, remove the db service and
 # KIPINA_DATABASE_URL; the database file then lives in the app-data volume.
 #
@@ -22,6 +27,11 @@ services:
       KIPINA_BEHIND_PROXY: "true"
     volumes:
       - app-data:/data
+    networks:
+      default: {}
+      proxy:
+        aliases:
+          - kipina-app
     depends_on:
       db:
         condition: service_healthy
@@ -40,21 +50,11 @@ services:
       interval: 5s
       retries: 10
 
-  caddy:
-    image: docker.io/library/caddy:2
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      KIPINA_DOMAIN: ${KIPINA_DOMAIN:-localhost}
-    volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
-    depends_on:
-      - app
-
 volumes:
   app-data:
   db-data:
-  caddy-data:
+
+networks:
+  proxy:
+    name: proxy
+    external: true
