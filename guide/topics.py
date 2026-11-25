@@ -20,6 +20,7 @@ TOPICS = {
     "results": _("Results"),
     "progress": _("Progress of result entry"),
     "setup": _("Series and patrols"),
+    "rankings": _("Rankings and selections"),
     "checkpoints": _("Checkpoints and routes"),
     "tasks": _("Tasks and formulas"),
     "jury": _("Jury decisions"),

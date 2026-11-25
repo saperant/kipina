@@ -235,19 +235,6 @@ class Patrol(models.Model):
         blank=True,
         help_text=_("Number of the first task done outside the competition (1 = all)."),
     )
-    rover = models.BooleanField(
-        _("rover patrol"),
-        default=False,
-        help_text=_("The patrol is of rover age. Shown in the rovers' results."),
-    )
-    outside_district = models.BooleanField(
-        _("from another district"),
-        default=False,
-        help_text=_(
-            "Left out of the district championship results, where it does not affect "
-            "the others' points either."
-        ),
-    )
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
 
     class Meta:
@@ -260,6 +247,67 @@ class Patrol(models.Model):
 
     def __str__(self):
         return f"{self.number} {self.name}"
+
+
+class Ranking(models.Model):
+    """A separate ranking (laskenta) of some of the competition's patrols,
+    e.g. a district championship. Scored as if the other patrols didn't
+    exist. The competition's own results (all patrols) are not a row here."""
+
+    competition = models.ForeignKey(Competition, on_delete=models.CASCADE, related_name="rankings")
+    name = models.CharField(_("name"), max_length=200)
+    patrols = models.ManyToManyField(Patrol, related_name="rankings", blank=True)
+
+    class Meta:
+        verbose_name = _("ranking")
+        verbose_name_plural = _("rankings")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["competition", "name"], name="ranking_name_unique"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class Selection(models.Model):
+    """A selection (poiminta) of patrols picked from a ranking's results as
+    they are, e.g. rovers. ``ranking`` None = from the competition's results.
+    A patrol can be in a selection only when it is in the ranking."""
+
+    competition = models.ForeignKey(
+        Competition, on_delete=models.CASCADE, related_name="selections"
+    )
+    ranking = models.ForeignKey(
+        Ranking, on_delete=models.CASCADE, related_name="selections", null=True, blank=True
+    )
+    name = models.CharField(_("name"), max_length=200)
+    patrols = models.ManyToManyField(Patrol, related_name="selections", blank=True)
+
+    class Meta:
+        verbose_name = _("selection")
+        verbose_name_plural = _("selections")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["ranking", "name"],
+                condition=models.Q(ranking__isnull=False),
+                name="selection_name_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["competition", "name"],
+                condition=models.Q(ranking__isnull=True),
+                name="selection_name_unique_in_competition",
+            ),
+        ]
+
+    def __str__(self):
+        return self.label
+
+    @property
+    def label(self):
+        """The name shown: with the ranking's name, e.g. "LSP championship, Rovers"."""
+        return f"{self.ranking.name}, {self.name}" if self.ranking_id else self.name
 
 
 class Checkpoint(models.Model):

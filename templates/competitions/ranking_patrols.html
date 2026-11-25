@@ -1,0 +1,51 @@
+{% extends "base.html" %}{% load i18n guide static %}
+{% block title %}{% translate "Patrols in rankings and selections" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "rankings" %}{% endblock %}
+{% block content %}
+<script src="{% static 'js/matrix.js' %}" defer></script>
+<hgroup>
+  <h1>{% translate "Patrols in rankings and selections" %}</h1>
+  <p>{% translate "Every patrol is in the competition's results. A patrol can be in a selection only when it is in the ranking the selection is picked from." %}</p>
+</hgroup>
+<p><a href="{% url 'competitions:rankings' slug=competition.slug %}">{% translate "Rankings and selections" %}</a></p>
+{% if not columns %}
+<p class="muted">{% translate "The competition has no rankings or selections yet." %}</p>
+{% elif not sections %}
+<p class="muted">{% translate "The competition has no patrols yet." %}</p>
+{% else %}
+{% if bulk %}
+<form method="post" class="bulk-select">
+  {% csrf_token %}<input type="hidden" name="bulk" value="1">
+  <fieldset role="group">
+    <select name="match" aria-label="{% translate 'District or scout group' %}">{% for group_label, options in bulk.fields.match.choices %}{% if options %}<optgroup label="{{ group_label }}">{% for value, label in options %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</optgroup>{% endif %}{% endfor %}</select>
+    <select name="column" aria-label="{% translate 'Ranking or selection' %}">{% for c in columns %}<option value="{{ c.key }}">{{ c.label }}</option>{% endfor %}</select>
+    <button type="submit" name="add" value="1">{% translate "Add all" %}</button>
+    <button type="submit" class="secondary">{% translate "Remove all" %}</button>
+  </fieldset>
+  <small>{% translate "Adds the patrols of one district or scout group to a ranking or selection, or removes them." %}</small>
+</form>
+{% endif %}
+<form method="post" class="membership">
+  {% csrf_token %}
+  <div class="table-scroll">
+  <table class="matrix">
+    <thead><tr><th scope="col">{% translate "Patrol" %}</th><th scope="col">{% translate "District" %}</th>{% for c in columns %}<th scope="col"{% if c.ranking %} class="selection"{% endif %}>{{ c.label }}</th>{% endfor %}</tr></thead>
+    {% for section in sections %}
+    <tbody data-series="{{ section.series.pk }}">
+      <tr class="series-row"><th scope="rowgroup" colspan="2">{{ section.series.name }}</th>{% for c in columns %}<td><input type="checkbox" data-all="{{ c.key }}" aria-label="{% blocktranslate with series=section.series.name column=c.label %}All of {{ series }} in {{ column }}{% endblocktranslate %}" hidden></td>{% endfor %}</tr>
+      {% for row in section.rows %}
+      <tr>
+        <th scope="row"><input type="hidden" name="patrol" value="{{ row.patrol.pk }}">{{ row.patrol.number }} {{ row.patrol.name }}</th>
+        <td>{{ row.patrol.district }}</td>
+        {% for cell in row.cells %}<td><input type="checkbox" name="{{ cell.key }}" value="{{ row.patrol.pk }}"{% if cell.ranking %} data-ranking="{{ cell.ranking }}"{% endif %} data-column="{{ cell.key }}"{% if cell.checked %} checked{% endif %}{% if cell.disabled %} disabled{% endif %} aria-label="{{ row.patrol.name }}: {{ cell.label }}"></td>{% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  </div>
+  <button type="submit">{% translate "Save" %}</button>
+</form>
+{% endif %}
+{% endblock %}

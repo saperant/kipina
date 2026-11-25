@@ -572,6 +572,8 @@ nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }
 .result-view-group { margin-bottom: 2rem; }
 .actions-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .actions-row [role=button] { width: auto; margin: 0; }
+.bulk-select button { white-space: nowrap; }
+.matrix .series-row th { font-weight: 600; }
 
 /* Enter results: series as columns, their tasks in order down each column */
 table.entry-matrix { table-layout: fixed; min-width: 100%; }

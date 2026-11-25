@@ -18,6 +18,8 @@ domain terms (and the old Kipa identifiers) to the names used in Kipinä.
 | Tuomarineuvosto | jury override | Judges' council overriding a computed score |
 | Keskeyttänyt | dropped out | Patrol stopped competing from task N onward |
 | Ulkopuolella | outside the competition | Patrol scored but listed separately |
+| Laskenta | `Ranking` | A separate ranking of some patrols, scored as if the others didn't exist (e.g. district championship) |
+| Poiminta | `Selection` | Patrols picked from a ranking's results with their points and placements (e.g. rovers) |
 | Rasti | checkpoint | Place where a task is done; judges work here |
 | Tulospalvelu | results office | Where results are entered and checked |
 | Omistaja / Järjestäjä / Tuomari / Katsoja | `Role.OWNER` / `ORGANISER` / `JUDGE` / `VIEWER` | Roles in a competition |

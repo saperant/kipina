@@ -7,7 +7,7 @@ before deleting. Code that deletes input values directly must call
 ``bump_data_version`` itself.
 """
 
-from django.db.models.signals import post_delete, post_save
+from django.db.models.signals import m2m_changed, post_delete, post_save
 
 from .cache import bump_data_version
 from .models import (
@@ -17,6 +17,8 @@ from .models import (
     JuryOverride,
     Parameter,
     Patrol,
+    Ranking,
+    Selection,
     Series,
     SubTask,
     Task,
@@ -40,6 +42,8 @@ def competition_of(instance):
         return _task_competition(instance.task)
     if isinstance(instance, Parameter | InputDefinition):
         return _task_competition(instance.subtask.task)
+    if isinstance(instance, Ranking | Selection):
+        return instance.competition
     if isinstance(instance, InputValue | JuryOverride):
         return instance.patrol.series.competition
     return None
@@ -56,7 +60,30 @@ def data_changed(sender, instance, raw=False, origin=None, **kwargs):
         pass
 
 
-for model in (Series, Patrol, Task, SubTask, Parameter, InputDefinition, InputValue, JuryOverride):
+def membership_changed(sender, instance, action, **kwargs):
+    """A ranking's or selection's patrols changed (either side of the relation)."""
+    if action.startswith("post_"):
+        data_changed(sender, instance)
+
+
+_SAVED = (Series, Patrol, Task, SubTask, Parameter, InputDefinition, InputValue, JuryOverride)
+for model in (*_SAVED, Ranking, Selection):
     post_save.connect(data_changed, sender=model, dispatch_uid=f"kipina-data-{model.__name__}")
-for model in (Series, Patrol, Task, SubTask, Parameter, InputDefinition, JuryOverride):
+for model in (
+    Series,
+    Patrol,
+    Task,
+    SubTask,
+    Parameter,
+    InputDefinition,
+    JuryOverride,
+    Ranking,
+    Selection,
+):
     post_delete.connect(data_changed, sender=model, dispatch_uid=f"kipina-del-{model.__name__}")
+for model in (Ranking, Selection):
+    m2m_changed.connect(
+        membership_changed,
+        sender=model.patrols.through,
+        dispatch_uid=f"kipina-m2m-{model.__name__}",
+    )

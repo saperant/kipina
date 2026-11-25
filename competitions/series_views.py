@@ -21,11 +21,11 @@ from .results import (
     DROPPED_OUT,
     INSIDE,
     OUTSIDE,
-    VIEWS,
     available_views,
+    find_view,
     grouped,
     series_results,
-    view_label,
+    series_view,
 )
 
 
@@ -47,8 +47,7 @@ def _series_context(competition, access, series_pk, page):
 
 def _view(request, series):
     """The results view asked for (``?view=``), if the series has it."""
-    view = request.GET.get("view")
-    return view if view in available_views(series) else None
+    return series_view(series, request.GET.get("view"))
 
 
 @competition_view(Perm.VIEW_RESULTS)
@@ -59,7 +58,7 @@ def series_results_view(request, competition, access, series_pk):
     tasks = list(context["series"].tasks.all())
     context.update(
         view=view,
-        view_label=view_label(view),
+        views=available_views(context["series"]),
         result=result,
         tasks=tasks,
         enterable={t.pk for t in tasks if access.can_enter_task(t)},
@@ -70,13 +69,12 @@ def series_results_view(request, competition, access, series_pk):
 
 @competition_view(Perm.VIEW_RESULTS)
 def all_results(request, competition, access):
-    """Every series' results one after another (or of one of the ``VIEWS``)."""
-    asked = request.GET.get("view")
+    """Every series' results one after another (or of one ranking or selection)."""
+    view = find_view(competition, request.GET.get("view"))
     sections = []
     for series in competition.series.all():
         series.competition = competition
-        view = asked if asked in available_views(series) else None
-        if asked and view is None:
+        if view is not None and series.pk not in view.series:
             continue  # the view's page has only the series that have it
         result = series_results(series, view)
         tasks = list(series.tasks.all())
@@ -89,7 +87,6 @@ def all_results(request, competition, access):
                 "groups": grouped(result),
             }
         )
-    view = asked if asked in VIEWS and sections else None
     return render(
         request,
         "competitions/all_results.html",
@@ -98,7 +95,6 @@ def all_results(request, competition, access):
             "access": access,
             "sections": sections,
             "view": view,
-            "view_label": view_label(view),
         },
     )
 
@@ -119,14 +115,12 @@ def series_csv(request, competition, access, series_pk):
     result = series_results(series, view)
     tasks = list(series.tasks.all())
     response = HttpResponse(content_type="text/csv; charset=utf-8")
-    suffix = f"_{view}" if view else ""
+    suffix = f"_{slugify(view.label) or view.key}" if view else ""
     filename = f"{competition.slug}_{slugify(series.name) or series.pk}{suffix}.csv"
     response["Content-Disposition"] = content_disposition_header(True, filename)
     response.write("\ufeff")  # BOM: Excel then reads the file as UTF-8
     writer = csv.writer(response, delimiter=";", lineterminator="\r\n")
-    writer.writerow(
-        [competition.name, "", series.name + (f" – {view_label(view)}" if view else "")]
-    )
+    writer.writerow([competition.name, "", series.name + (f" – {view.label}" if view else "")])
     writer.writerow(["", "", date_format(timezone.localtime(), "j.n.Y H:i")])
     writer.writerow([])
     writer.writerow(["", _("Place"), _("No."), _("Patrol"), _("Total")] + [t.number for t in tasks])
@@ -169,7 +163,12 @@ def series_csv(request, competition, access, series_pk):
 @competition_view(Perm.VIEW_RESULTS)
 def series_patrols(request, competition, access, series_pk):
     context = _series_context(competition, access, series_pk, "patrols")
-    context["patrols"] = context["series"].patrols.all()
+    patrols = list(context["series"].patrols.prefetch_related("rankings", "selections__ranking"))
+    for patrol in patrols:
+        patrol.view_labels = [r.name for r in patrol.rankings.all()] + [
+            s.label for s in patrol.selections.all()
+        ]
+    context["patrols"] = patrols
     return render(request, "competitions/series_patrols.html", context)
 
 

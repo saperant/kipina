@@ -257,21 +257,38 @@ the competing patrols, and tie marks are only between rows of the same group.
 Everything that reads `series_results` (pages, screens, CSV, patrol details,
 picked views) therefore agrees; `grouped()` gives templates the rows per group.
 
-## Result views: district championship and rovers (`results.VIEWS`)
+## Rankings and selections (`Ranking`, `Selection`, `results.competition_views`)
 
-`Patrol.rover` and `Patrol.outside_district` don't change a series' own
-results. A view (`?view=district` / `?view=rover` on the results page, CSV
-and screens) is one of two kinds:
+The competition's own results (all patrols) always exist and are not a row
+in the database. On top of them a competition has any number of rankings
+(laskenta, e.g. "LSP championship") and under each ranking — or under the
+competition's results — any number of selections (poiminta, e.g. "Rovers").
+Patrols are linked to them with many-to-many relations, edited on one matrix
+page (`ranking_views.py`). Names are unique: rankings in the competition,
+selections within their ranking (two partial unique constraints, because the
+competition's own selections have `ranking = NULL`).
 
-* Recalculated (`RECALCULATED`, the district championship): the scoring model
-  has only the patrols taking part (`scoring_model(..., view=)`). The engine
-  never sees the others, so relative scoring (best, middle result) is over the
-  view's patrols only — the same as deleting the others. Cached separately.
-* Picked (`PICKED`, rovers): the rows of the flagged patrols are taken from the
-  series' own results (`pick`) as they are: the same points, placements and
-  tie marks. Nothing is recalculated or cached apart. A view is offered for a
-series only when some patrol is flagged (`available_views`). Backups carry
-the flags as `kipina.vartiotiedot` (only for flagged patrols).
+* Ranking = recalculated: the scoring model has only the ranking's patrols
+  (`scoring_model(..., ranking=)`). The engine never sees the others, so
+  relative scoring (best, middle result) is over the ranking's patrols only —
+  the same as deleting the others. Cached separately per ranking.
+* Selection = picked: its patrols' rows are taken from its ranking's results
+  (`pick`) as they are: the same points, placements and tie marks. Nothing is
+  recalculated or cached apart.
+* A patrol is in a selection only if it is in the selection's ranking.
+  `ranking_views.save_memberships` enforces it on every save (and the matrix
+  disables the boxes in the browser). The matrix posts the patrols it showed,
+  and only their memberships change, so a patrol added meanwhile keeps its own.
+* `?view=r<pk>` / `?view=s<pk>` selects a view on the results pages, CSV and
+  screens; `competition_views` lists them (cached by data version) with the
+  series that have patrols in them — a view is offered only for those series.
+  Membership changes bump the data version (`m2m_changed` in `signals.py`).
+* Backups carry them as `kipina.laskenta` / `kipina.poiminta` with the
+  patrols as a JSON list of patrol pks.
+
+This replaced two patrol flags (`rover`, `outside_district`) that allowed one
+district championship and one rover view. The flags were dropped without a
+data migration: the model is general and every competition sets up its own.
 
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 

@@ -1,16 +1,16 @@
 {% extends "base.html" %}{% load i18n guide results %}
-{% block title %}{% translate "All series" %}{% if view %} – {{ view_label }}{% endif %} – {{ competition.name }}{% endblock %}
+{% block title %}{% translate "All series" %}{% if view %} – {{ view.label }}{% endif %} – {{ competition.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "results" %}{% endblock %}
 {% block content %}
 <hgroup>
-  <h1>{{ competition.name }}{% if view %} – {{ view_label }}{% endif %}</h1>
+  <h1>{{ competition.name }}{% if view %} – {{ view.label }}{% endif %}</h1>
   <p>{% translate "All series" %}{% if competition.date_text %} · {{ competition.date_text }}{% endif %}{% if competition.place %} · {{ competition.place }}{% endif %}</p>
 </hgroup>
-<p class="screen-links"><small><a href="{% url 'competitions:result_views' slug=competition.slug %}">{% translate "Result views" %}</a> · <a href="{% url 'competitions:screen_all' slug=competition.slug %}?print=1{% if view %}&amp;view={{ view }}{% endif %}" target="_blank" rel="noopener">{% translate "Print all series" %}</a></small></p>
+<p class="screen-links"><small><a href="{% url 'competitions:result_views' slug=competition.slug %}">{% translate "Result views" %}</a> · <a href="{% url 'competitions:screen_all' slug=competition.slug %}?print=1{% if view %}&amp;view={{ view.key }}{% endif %}" target="_blank" rel="noopener">{% translate "Print all series" %}</a></small></p>
 {% for section in sections %}
 <section class="all-results-series">
-  <h2><a href="{% url 'competitions:series_results' slug=competition.slug series_pk=section.series.pk %}{% if view %}?view={{ view }}{% endif %}">{{ section.series.name }}</a></h2>
+  <h2><a href="{% url 'competitions:series_results' slug=competition.slug series_pk=section.series.pk %}{% if view %}?view={{ view.key }}{% endif %}">{{ section.series.name }}</a></h2>
   {% with series=section.series result=section.result tasks=section.tasks enterable=section.enterable groups=section.groups %}{% include "competitions/_results_table.html" %}{% endwith %}
 </section>
 {% empty %}

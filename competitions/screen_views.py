@@ -20,7 +20,7 @@ from django.utils.http import urlencode
 from .access import Perm
 from .decorators import competition_view
 from .progress import competition_progress
-from .results import VIEWS, available_views, grouped, series_results, view_label
+from .results import competition_views, grouped, series_results, series_view
 
 DEFAULT_REFRESH = 60
 DEFAULT_ROTATE = 15
@@ -46,12 +46,12 @@ def screen_series_html(
 ):
     """The HTML of one series' screen (also used by ``export_screens``)."""
     series.competition = competition
-    view = view if view in available_views(series) else None
+    view = series_view(series, view)
     result = series_results(series, view)
     context = {
         "competition": competition,
         "series": series,
-        "view_label": view_label(view),
+        "view_label": view.label if view else "",
         "tasks": list(series.tasks.all()),
         "groups": grouped(result),
         "refresh": refresh,
@@ -71,9 +71,9 @@ def screen_index_html(competition, links, *, request=None):
             "links": links,
             "live": request is not None,
             "views": [
-                (v, view_label(v))
-                for v in VIEWS
-                if any(v in available_views(s) for s, _href in links)
+                (v.key, v.label)
+                for v in competition_views(competition)
+                if any(s.pk in v.series for s, _href in links)
             ],
             "theme": _theme(request),
         },
@@ -84,13 +84,13 @@ def screen_index_html(competition, links, *, request=None):
 @competition_view(Perm.VIEW_RESULTS)
 def result_views(request, competition, access):
     """Result views: each series' results, projector screens and printing,
-    also for the district championship and rovers."""
+    also for every ranking and selection."""
     all_series = list(competition.series.all())
-    groups = [{"view": None, "label": "", "series": all_series}]
-    for view in VIEWS:
-        with_view = [s for s in all_series if view in available_views(s)]
+    groups = [{"view": None, "series": all_series}]
+    for view in competition_views(competition):
+        with_view = [s for s in all_series if s.pk in view.series]
         if with_view:
-            groups.append({"view": view, "label": view_label(view), "series": with_view})
+            groups.append({"view": view, "series": with_view})
     return render(
         request,
         "competitions/result_views.html",
@@ -146,15 +146,14 @@ def screen_all(request, competition, access):
     sections = []
     for series in competition.series.all():
         series.competition = competition
-        view = request.GET.get("view")
-        view = view if view in available_views(series) else None
+        view = series_view(series, request.GET.get("view"))
         if request.GET.get("view") and view is None:
             continue  # a view of the competition: series without it are left out
         result = series_results(series, view)
         sections.append(
             {
                 "series": series,
-                "view_label": view_label(view),
+                "view_label": view.label if view else "",
                 "tasks": list(series.tasks.all()),
                 "groups": grouped(result),
             }

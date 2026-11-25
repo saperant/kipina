@@ -8,6 +8,7 @@ from . import (
     entry_views,
     instruction_views,
     jury_views,
+    ranking_views,
     screen_views,
     series_views,
     setup_views,
@@ -98,6 +99,20 @@ urlpatterns = [
         "c/<slug:slug>/tasks/<int:task_pk>/scoring/", task_views.task_scoring, name="task_scoring"
     ),
     path("c/<slug:slug>/tasks/<int:task_pk>/hidden/", task_views.task_hidden, name="task_hidden"),
+    path("c/<slug:slug>/rankings/", ranking_views.rankings, name="rankings"),
+    path("c/<slug:slug>/rankings/patrols/", ranking_views.ranking_patrols, name="ranking_patrols"),
+    path("c/<slug:slug>/rankings/<int:pk>/", ranking_views.ranking_edit, name="ranking_edit"),
+    path(
+        "c/<slug:slug>/rankings/<int:pk>/delete/",
+        ranking_views.ranking_delete,
+        name="ranking_delete",
+    ),
+    path("c/<slug:slug>/selections/<int:pk>/", ranking_views.selection_edit, name="selection_edit"),
+    path(
+        "c/<slug:slug>/selections/<int:pk>/delete/",
+        ranking_views.selection_delete,
+        name="selection_delete",
+    ),
     path("c/<slug:slug>/checkpoints/", checkpoint_views.checkpoint_list, name="checkpoint_list"),
     path(
         "c/<slug:slug>/checkpoints/new/",

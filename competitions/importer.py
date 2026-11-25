@@ -37,7 +37,9 @@ from .models import (
     Membership,
     Parameter,
     Patrol,
+    Ranking,
     Role,
+    Selection,
     Series,
     SubTask,
     Task,
@@ -179,6 +181,8 @@ def replace_from_backup(competition, source):
     competition.series.all().delete()
     Task.all_objects.filter(checkpoint__competition=competition, series=None).delete()
     competition.checkpoints.all().delete()
+    competition.selections.all().delete()
+    competition.rankings.all().delete()
     competition.date_text = model.date_text or ""
     competition.place = model.place or ""
     competition.save(update_fields=["date_text", "place"])
@@ -347,12 +351,7 @@ def _load(model, competition, warnings):
     _load_trials(model, competition, ids)
     hidden, checkpoint_ids = _load_checkpoints(model, competition, ids)
     _load_instruction_files(model, ids, checkpoint_ids)
-    for _pk, f in model.extras.get("kipina.vartiotiedot", []):
-        patrol = ids["patrol"].get(_int(f.get("vartio")))
-        if patrol is not None:
-            patrol.rover = f.get("vaeltaja") == "True"
-            patrol.outside_district = f.get("ulkopuolinen") == "True"
-            patrol.save(update_fields=["rover", "outside_district"])
+    _load_rankings(model, competition, ids)
     if not model.extras.get("kipina.rasti"):
         checkpoints.from_existing_tasks(competition)  # an old Kipa backup
     bump_data_version(competition)
@@ -401,6 +400,38 @@ def _load_trials(model, competition, ids):
         for _pk, f in model.extras.get("kipina.testiodotus", [])
         if _int(f.get("vartio")) in trial_ids and _int(f.get("tehtava")) in ids["task"]
     )
+
+
+def _load_rankings(model, competition, ids):
+    """Rankings and selections (``kipina.laskenta`` / ``kipina.poiminta``).
+    A selection keeps only the patrols that are in its ranking."""
+
+    def patrols(f):
+        try:
+            pks = json.loads(f.get("vartiot") or "[]")
+        except ValueError:
+            return []
+        found = (ids["patrol"].get(_int(pk)) for pk in pks if isinstance(pk, int | str))
+        return [p for p in found if p is not None]
+
+    rankings = {}
+    for pk, f in model.extras.get("kipina.laskenta", []):
+        name = (f.get("nimi") or "").strip()[:200]
+        if not name or competition.rankings.filter(name=name).exists():
+            continue
+        ranking = Ranking.objects.create(competition=competition, name=name)
+        ranking.patrols.set(patrols(f))
+        rankings[_int(pk)] = (ranking, {p.pk for p in ranking.patrols.all()})
+    for _pk, f in model.extras.get("kipina.poiminta", []):
+        name = (f.get("nimi") or "").strip()[:200]
+        parent = f.get("laskenta")
+        ranking, members = rankings.get(_int(parent), (None, None))
+        if not name or (parent not in (None, "") and ranking is None):
+            continue  # its ranking was not restored
+        if Selection.objects.filter(competition=competition, ranking=ranking, name=name).exists():
+            continue
+        selection = Selection.objects.create(competition=competition, ranking=ranking, name=name)
+        selection.patrols.set([p for p in patrols(f) if members is None or p.pk in members])
 
 
 def _load_checkpoints(model, competition, ids):

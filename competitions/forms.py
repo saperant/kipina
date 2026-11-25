@@ -167,8 +167,6 @@ class PatrolForm(forms.ModelForm):
             "name",
             "group",
             "district",
-            "rover",
-            "outside_district",
             "dropped_out_from",
             "outside_from",
         ]

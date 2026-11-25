@@ -506,22 +506,6 @@ msgid "Number of the first task done outside the competition (1 = all)."
 msgstr ""
 "Ensimmäisen kilpailun ulkopuolella tehdyn tehtävän numero (1 = kaikki)."
 
-msgid "rover patrol"
-msgstr "vaeltajavartio"
-
-msgid "The patrol is of rover age. Shown in the rovers' results."
-msgstr "Vartio koostuu vaeltajaikäisistä. Näkyy vaeltajien tuloksissa."
-
-msgid "from another district"
-msgstr "piirin ulkopuolinen"
-
-msgid ""
-"Left out of the district championship results, where it does not affect the "
-"others' points either."
-msgstr ""
-"Toisesta piiristä tullut vartio. Jätetään pois piirinmestaruustuloksista, "
-"joissa se ei vaikuta muidenkaan pisteisiin."
-
 msgid "patrol"
 msgstr "vartio"
 
@@ -665,12 +649,6 @@ msgstr "muutosmerkintä"
 
 msgid "audit trail"
 msgstr "muutosloki"
-
-msgid "District championship"
-msgstr "Piirinmestaruus"
-
-msgid "Rovers"
-msgstr "Vaeltajat"
 
 msgid "error"
 msgstr "virhe"
@@ -1947,17 +1925,6 @@ msgstr ""
 msgid "Replace"
 msgstr "Korvaa"
 
-msgid "Patrols from other districts are left out and do not affect the points."
-msgstr ""
-"Piirin ulkopuoliset vartiot on jätetty pois, eivätkä ne vaikuta pisteisiin."
-
-msgid ""
-"Only rover patrols, picked from the series' results: the same points and "
-"placements as in the series' own results."
-msgstr ""
-"Vain vaeltajavartiot poimittuina sarjan tuloksista: pisteet ja sijoitukset "
-"ovat samat kuin sarjan varsinaisissa tuloksissa."
-
 msgid "All series one after another"
 msgstr "Kaikki sarjat allekkain"
 
@@ -2026,15 +1993,6 @@ msgstr "Keskeyttänyt tehtävästä %(n)s"
 #, python-format
 msgid "Outside the competition from task %(n)s"
 msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
-
-msgid "rover"
-msgstr "vaeltaja"
-
-msgid "other district"
-msgstr "piirin ulkopuolinen"
-
-msgid "All patrols"
-msgstr "Kaikki vartiot"
 
 msgid "CSV for spreadsheets"
 msgstr "CSV taulukkolaskentaan"
@@ -2380,3 +2338,126 @@ msgstr "Kutsuja"
 
 msgid "No pending invitations."
 msgstr "Ei odottavia kutsuja."
+
+msgid "%(count)s patrols added to %(column)s."
+msgstr "%(count)s vartiota lisättiin: %(column)s."
+
+msgid "%(count)s patrols removed from %(column)s."
+msgstr "%(count)s vartiota poistettiin: %(column)s."
+
+msgid "%(count)s patrols were not added because they are not in the ranking the selection is picked from."
+msgstr "%(count)s vartiota jätettiin lisäämättä, koska ne eivät ole laskennassa, josta poiminta tehdään."
+
+msgid "%(name)s deleted."
+msgstr "%(name)s poistettiin."
+
+msgid "A ranking scores only its patrols, as if the others had not taken part (e.g. a district championship). A selection picks patrols from a ranking's results with their points and placements (e.g. rovers)."
+msgstr "Laskennassa pisteet lasketaan vain sen vartioiden kesken, ikään kuin muut eivät olisi osallistuneet (esim. piirinmestaruus). Poiminta poimii vartiot laskennan tuloksista pisteineen ja sijoituksineen (esim. vaeltajat)."
+
+msgid "Add all"
+msgstr "Lisää kaikki"
+
+msgid "Add ranking"
+msgstr "Lisää laskenta"
+
+msgid "Add selection"
+msgstr "Lisää poiminta"
+
+msgid "Adds the patrols of one district or scout group to a ranking or selection, or removes them."
+msgstr "Lisää yhden piirin tai lippukunnan vartiot laskentaan tai poimintaan, tai poistaa ne."
+
+msgid "All of %(series)s in %(column)s"
+msgstr "Koko %(series)s: %(column)s"
+
+msgid "Also"
+msgstr "Myös"
+
+msgid "Competition results"
+msgstr "Kisan tulokset"
+
+msgid "Competition results (all patrols)"
+msgstr "Kisan tulokset (kaikki vartiot)"
+
+msgid "District or scout group"
+msgstr "Piiri tai lippukunta"
+
+msgid "Edit"
+msgstr "Muokkaa"
+
+msgid "Every patrol is in the competition's results. A patrol can be in a selection only when it is in the ranking the selection is picked from."
+msgstr "Kaikki vartiot ovat kisan tuloksissa. Vartio voi olla poiminnassa vain, jos se on mukana laskennassa, josta poiminta tehdään."
+
+msgid "New ranking"
+msgstr "Uusi laskenta"
+
+msgid "New selection"
+msgstr "Uusi poiminta"
+
+msgid "Only the patrols in this ranking; the others are left out and do not affect the points."
+msgstr "Vain tämän laskennan vartiot. Muut on jätetty pois, eivätkä ne vaikuta pisteisiin."
+
+msgid "Patrols in rankings and selections"
+msgstr "Vartiot laskennoissa ja poiminnoissa"
+
+msgid "Picked from the competition's results: the same points and placements."
+msgstr "Poimittu kisan tuloksista: samat pisteet ja sijoitukset."
+
+msgid "Picked from the results of %(ranking)s: the same points and placements."
+msgstr "Poimittu laskennan %(ranking)s tuloksista: samat pisteet ja sijoitukset."
+
+msgid "Ranking %(name)s added."
+msgstr "Laskenta %(name)s lisättiin."
+
+msgid "Ranking or selection"
+msgstr "Laskenta tai poiminta"
+
+msgid "Rankings and selections"
+msgstr "Laskennat ja poiminnat"
+
+msgid "Remove all"
+msgstr "Poista kaikki"
+
+msgid "Saved."
+msgstr "Tallennettu."
+
+msgid "Selection %(name)s added."
+msgstr "Poiminta %(name)s lisättiin."
+
+msgid "The competition already has a ranking with this name."
+msgstr "Kisassa on jo samanniminen laskenta."
+
+msgid "The competition has no patrols yet."
+msgstr "Kisassa ei ole vielä vartioita."
+
+msgid "The competition has no rankings or selections yet."
+msgstr "Kisassa ei ole vielä laskentoja eikä poimintoja."
+
+msgid "The competition's results"
+msgstr "Kisan tulokset"
+
+msgid "This deletes the ranking %(name)s and its %(selections)s selections. The patrols and their results stay."
+msgstr "Tämä poistaa laskennan %(name)s ja sen %(selections)s poimintaa. Vartiot ja niiden tulokset säilyvät."
+
+msgid "This deletes the selection %(name)s. The patrols and their results stay."
+msgstr "Tämä poistaa poiminnan %(name)s. Vartiot ja niiden tulokset säilyvät."
+
+msgid "This ranking already has a selection with this name."
+msgstr "Laskennassa on jo samanniminen poiminta."
+
+msgid "all patrols"
+msgstr "kaikki vartiot"
+
+msgid "picked from"
+msgstr "poimitaan"
+
+msgid "ranking"
+msgstr "laskenta"
+
+msgid "rankings"
+msgstr "laskennat"
+
+msgid "selection"
+msgstr "poiminta"
+
+msgid "selections"
+msgstr "poiminnat"

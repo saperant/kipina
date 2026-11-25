@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Rankings and selections" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "rankings" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{% translate "Rankings and selections" %}</h1>
+  <p>{% translate "A ranking scores only its patrols, as if the others had not taken part (e.g. a district championship). A selection picks patrols from a ranking's results with their points and placements (e.g. rovers)." %}</p>
+</hgroup>
+<p><a href="{% url 'competitions:ranking_patrols' slug=competition.slug %}" role="button">{% translate "Patrols in rankings and selections" %}</a></p>
+<ul class="rankings">
+  <li><strong>{% translate "Competition results" %}</strong> <span class="muted">({% translate "all patrols" %})</span>
+    {% if own_selections %}<ul>{% for s in own_selections %}<li>{{ s.name }} · <a href="{% url 'competitions:selection_edit' slug=competition.slug pk=s.pk %}">{% translate "Edit" %}</a></li>{% endfor %}</ul>{% endif %}
+  </li>
+  {% for ranking in rankings %}
+  <li><strong>{{ ranking.name }}</strong> · <a href="{% url 'competitions:ranking_edit' slug=competition.slug pk=ranking.pk %}">{% translate "Edit" %}</a>
+    {% if ranking.picked %}<ul>{% for s in ranking.picked %}<li>{{ s.name }} · <a href="{% url 'competitions:selection_edit' slug=competition.slug pk=s.pk %}">{% translate "Edit" %}</a></li>{% endfor %}</ul>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+<div class="grid">
+  <form method="post">
+    <h2>{% translate "New ranking" %}</h2>
+    {% with form=ranking_form %}{% include "form_snippet.html" %}{% endwith %}
+    <button type="submit" name="add_ranking" value="1">{% translate "Add ranking" %}</button>
+  </form>
+  <form method="post">
+    <h2>{% translate "New selection" %}</h2>
+    {% with form=selection_form %}{% include "form_snippet.html" %}{% endwith %}
+    <button type="submit" name="add_selection" value="1">{% translate "Add selection" %}</button>
+  </form>
+</div>
+{% endblock %}

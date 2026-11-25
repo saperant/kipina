@@ -172,6 +172,35 @@ def _write_instruction_files(w, competition, series_ids):
         )
 
 
+def _write_rankings(w, competition, series_ids):
+    """Rankings and selections with their patrols (``kipina.laskenta``,
+    ``kipina.poiminta``); the patrols as a JSON list of patrol pks."""
+
+    def patrols(obj):
+        return json.dumps(
+            sorted(obj.patrols.filter(series__in=series_ids).values_list("pk", flat=True))
+        )
+
+    for r in competition.rankings.order_by("pk"):
+        w.object(
+            "kipina.laskenta",
+            r.pk,
+            [("nimi", "CharField", r.name), ("vartiot", "TextField", patrols(r))],
+            element="kipina-object",
+        )
+    for s in competition.selections.order_by("pk"):
+        w.object(
+            "kipina.poiminta",
+            s.pk,
+            [
+                ("nimi", "CharField", s.name),
+                ("laskenta", "FK:kipina.laskenta", s.ranking_id),
+                ("vartiot", "TextField", patrols(s)),
+            ],
+            element="kipina-object",
+        )
+
+
 def export_xml(competition, stream):
     """Write the competition's backup to a binary ``stream``."""
     w = _Writer(stream)
@@ -339,20 +368,7 @@ def export_xml(competition, stream):
         )
     _write_checkpoints(w, competition, series_ids)
     _write_instruction_files(w, competition, series_ids)
-    flagged = Patrol.objects.filter(series__in=series_ids).exclude(
-        rover=False, outside_district=False
-    )
-    for p in flagged.order_by("pk"):
-        w.object(
-            "kipina.vartiotiedot",
-            p.pk,
-            [
-                ("vartio", "FK:tupa.vartio", p.pk),
-                ("vaeltaja", "BooleanField", p.rover),
-                ("ulkopuolinen", "BooleanField", p.outside_district),
-            ],
-            element="kipina-object",
-        )
+    _write_rankings(w, competition, series_ids)
     w.text("\n")
     w.end("django-objects")
     w.xml.endDocument()
