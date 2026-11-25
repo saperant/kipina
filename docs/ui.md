@@ -169,7 +169,10 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   Tested with the 28-patrol, 24-task series of `kisa_b` (e2e/test_print.py).
 * `manage.py export_screens <slug> <dir> [--every N] [--after CMD]` writes
   the same pages as static files (`index.html`, `<series-slug>/index.html`,
-  written atomically) for a public web server; `--after` runs e.g. rsync
+  and `<view-slug>/<series-slug>/index.html` for each ranking and selection
+  in the series that have patrols in it; directory names never collide, so a
+  ranking named like a series gets a `-r<pk>` suffix; written atomically)
+  for a public web server; `--after` runs e.g. rsync
   after each export. This replaces mirroring old Kipa with wget.
 * **Progress** (`/c/<slug>/progress/`, `enter_results`): task number × series
   matrix coloured by status (not started, partial, entered, checked, formula

@@ -5,8 +5,10 @@ server that spectators reach with a QR code.
     manage.py export_screens kide-25 out --every 60 --after "rsync -a out/ www:/var/www/kide25/"
 
 Writes ``index.html`` (links to the series) and ``<series>/index.html`` per
-series. The pages are self-contained (no external files) and reload
-themselves every ``--refresh`` seconds in the browser.
+series, and ``<ranking or selection>/<series>/index.html`` for each ranking
+and selection in the series that have patrols in it. The pages are
+self-contained (no external files) and reload themselves every ``--refresh``
+seconds in the browser.
 """
 
 import shlex
@@ -19,24 +21,31 @@ from django.utils import translation
 from django.utils.text import slugify
 
 from competitions.models import Competition
+from competitions.results import competition_views
 from competitions.screen_views import DEFAULT_REFRESH, screen_index_html, screen_series_html
 
 
-def _directory_names(series_list):
-    names, used = {}, set()
-    for series in series_list:
-        name = slugify(series.name) or str(series.pk)
+def _directory_names(items, used=None):
+    """{key: unique directory name} for ``items`` = [(key, name)]."""
+    names, used = {}, set() if used is None else used
+    for key, text in items:
+        name = slugify(text) or str(key)
         if name in used:
-            name = f"{name}-{series.pk}"
+            name = f"{name}-{key}"
         used.add(name)
-        names[series.pk] = name
+        names[key] = name
     return names
 
 
 def export(competition, target: Path, *, refresh=DEFAULT_REFRESH):
     """Write the screens; returns the written files."""
     series_list = list(competition.series.all())
-    names = _directory_names(series_list)
+    used = set()
+    names = _directory_names([(s.pk, s.name) for s in series_list], used)
+    views = competition_views(competition)
+    # Apart from the series' directories, so that a ranking named like a series
+    # doesn't overwrite it.
+    view_names = _directory_names([(v.key, v.label) for v in views], used)
     written = []
 
     def write(path, html):
@@ -47,10 +56,19 @@ def export(competition, target: Path, *, refresh=DEFAULT_REFRESH):
         written.append(path)
 
     links = [(s, f"{names[s.pk]}/") for s in series_list]
-    write(target / "index.html", screen_index_html(competition, links))
+    view_links = [
+        (v, [(s, f"{view_names[v.key]}/{names[s.pk]}/") for s in series_list if s.pk in v.series])
+        for v in views
+    ]
+    write(target / "index.html", screen_index_html(competition, links, view_links=view_links))
     for series in series_list:
         html = screen_series_html(competition, series, refresh=refresh)
         write(target / names[series.pk] / "index.html", html)
+    for view in views:
+        for series in series_list:
+            if series.pk in view.series:
+                html = screen_series_html(competition, series, refresh=refresh, view=view.key)
+                write(target / view_names[view.key] / names[series.pk] / "index.html", html)
     return written
 
 

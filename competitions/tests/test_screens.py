@@ -3,9 +3,10 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 from django.urls import reverse
+from django.utils.text import slugify
 
 from competitions.importer import import_backup
-from competitions.models import AccessCode, InputValue, Role, SubTask, Task
+from competitions.models import AccessCode, InputValue, Ranking, Role, Selection, SubTask, Task
 from competitions.progress import competition_progress
 
 pytestmark = pytest.mark.django_db
@@ -119,6 +120,45 @@ def test_export_screens_writes_static_pages(imported, tmp_path):
     first = pages[0].parent.name
     assert f'href="{first}/"' in index
     assert 'content="30"' in pages[0].read_text()
+
+
+def test_export_screens_writes_rankings_and_selections(imported, tmp_path):
+    first, second = imported.series.all()[:2]
+    ranking = Ranking.objects.create(competition=imported, name=first.name)  # like a series
+    ranking.patrols.set(first.patrols.all()[:3])
+    picked = ranking.patrols.all()[:1]
+    rovers = Selection.objects.create(competition=imported, ranking=ranking, name="Vaeltajat")
+    rovers.patrols.set(picked)
+    call_command("export_screens", imported.slug, str(tmp_path))
+
+    series_dir = tmp_path / slugify(first.name)
+    ranking_dir = tmp_path / f"{slugify(first.name)}-r{ranking.pk}"
+    selection_dir = tmp_path / slugify(rovers.label)
+    page = (ranking_dir / series_dir.name / "index.html").read_text()
+    assert f"{first.name} – {ranking.name}" in page
+    # the series' own page is not overwritten by the ranking named like it
+    title = (series_dir / "index.html").read_text().split("<title>")[1].split("<")[0]
+    assert title.count(" – ") == 1
+    page = (selection_dir / series_dir.name / "index.html").read_text()
+    assert rovers.label in page and picked[0].name in page
+    # only the series that have patrols in the view
+    assert not (ranking_dir / slugify(second.name)).exists()
+    index = (tmp_path / "index.html").read_text()
+    assert f'href="{ranking_dir.name}/{series_dir.name}/"' in index
+    assert f'href="{selection_dir.name}/{series_dir.name}/"' in index
+    assert "?view=" not in index  # static pages: no live links
+
+
+def test_live_screen_index_lists_the_views(client, user, imported):
+    series = imported.series.first()
+    rovers = Selection.objects.create(competition=imported, name="Vaeltajat")
+    rovers.patrols.set(series.patrols.all()[:1])
+    client.force_login(user)
+    index = client.get(
+        reverse("competitions:screen_index", kwargs={"slug": imported.slug})
+    ).content.decode()
+    assert f'href="{series.pk}/?view=s{rovers.pk}"' in index
+    assert f'href="rotate/?view=s{rovers.pk}"' in index
 
 
 def test_progress_counts_entries(imported):

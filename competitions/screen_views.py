@@ -62,19 +62,22 @@ def screen_series_html(
     return render_to_string("competitions/screen_series.html", context, request=request)
 
 
-def screen_index_html(competition, links, *, request=None):
-    """The HTML of the screen index. ``links`` = [(series, relative href)]."""
+def screen_index_html(competition, links, *, request=None, view_links=None):
+    """The HTML of the screen index. ``links`` = [(series, relative href)];
+    ``view_links`` = [(view, [(series, relative href)])] for the rankings and
+    selections (default: the live pages' ``?view=`` links)."""
+    if view_links is None:
+        view_links = [
+            (view, [(s, f"{href}?view={view.key}") for s, href in links if s.pk in view.series])
+            for view in competition_views(competition)
+        ]
     return render_to_string(
         "competitions/screen_index.html",
         {
             "competition": competition,
             "links": links,
             "live": request is not None,
-            "views": [
-                (v.key, v.label)
-                for v in competition_views(competition)
-                if any(s.pk in v.series for s, _href in links)
-            ],
+            "view_links": [(view, pages) for view, pages in view_links if pages],
             "theme": _theme(request),
         },
         request=request,
