@@ -57,11 +57,14 @@ golden results) is kept outside the repository.
 
 ## Tests
 
-* `uv run pytest` runs everything (~3 s). `-m "not e2e"` skips browser tests.
+* `uv run pytest` runs everything (about 1.5 min). `-m "not e2e"` skips browser tests.
 * Fixtures in `conftest.py`: `make_user`, `user`, `competition` (with an
   owner), `member(role)`.
 * Browser tests use pytest-playwright with Django's `live_server`
-  (`e2e/`); they need `transaction=True`.
+  (`e2e/`); they need `transaction=True`. `e2e/test_backup.py` goes through
+  a backup the way an organiser does (download, import as a new competition,
+  replace a competition) and compares every result view shown on the pages
+  before and after, rankings and selections included.
 * Tests that need committed data in SQLite (backups) use
   `@pytest.mark.django_db(transaction=True)`.
 
