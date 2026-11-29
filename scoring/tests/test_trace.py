@@ -10,7 +10,9 @@ from scoring.trace import show, trace
 DATA = Path(__file__).parent / "data" / "fixtures"
 
 
-@pytest.mark.parametrize("fixture", ["kisa_a", "interpoloi", "tehtavan_kaava", "aikavali_naapuriin"])
+@pytest.mark.parametrize(
+    "fixture", ["kisa_a", "interpoloi", "tehtavan_kaava", "aikavali_naapuriin"]
+)
 def test_trace_agrees_with_results(fixture):
     competition = read(DATA / f"{fixture}.xml.gz")
     for series in competition.series:

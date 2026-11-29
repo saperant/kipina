@@ -47,7 +47,9 @@ def test_export_and_reimport_gives_the_same_results(user, fixture):
 
 @pytest.fixture
 def kisa_a(user):
-    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    return import_backup(
+        DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user
+    ).competition
 
 
 def test_test_patrols_are_in_the_backup(user, kisa_a):
@@ -206,7 +208,9 @@ def test_instructions_form_refuses_script_links(client, user, kisa_a, of_checkpo
     if of_checkpoint:
         task = task.checkpoint.template
     client.force_login(user)
-    url = reverse("competitions:task_instructions", kwargs={"slug": kisa_a.slug, "task_pk": task.pk})
+    url = reverse(
+        "competitions:task_instructions", kwargs={"slug": kisa_a.slug, "task_pk": task.pk}
+    )
     for link in ("JAVASCRIPT:alert(1)", "/c/other/"):
         client.post(url, {"url": link})
         task.refresh_from_db()

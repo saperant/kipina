@@ -17,7 +17,9 @@ DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fix
 @pytest.fixture
 def kisa_a(user):
     """Oranssi and Vihreä visit the same 16 checkpoints (Vihreä scores two its own way)."""
-    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    return import_backup(
+        DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user
+    ).competition
 
 
 def edit_url(competition, patrol):

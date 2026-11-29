@@ -53,7 +53,7 @@ def test_too_wide_table_is_zoomed_to_the_page_width(screen):
     # Bigger type than the print rules give: the table no longer fits by itself.
     screen.evaluate(
         "document.getElementById('print-style').textContent +="
-        " ' table { font-size: 16pt !important; }'"
+        " ' table { font-size: 28pt !important; }'"
     )
     screen.evaluate("window.dispatchEvent(new Event('beforeprint'))")
     zoom = float(screen.evaluate("document.querySelector('table').style.zoom") or 1)

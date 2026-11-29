@@ -16,7 +16,9 @@ DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fix
 
 @pytest.fixture
 def imported(user):
-    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    return import_backup(
+        DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user
+    ).competition
 
 
 def url(name, competition, **kwargs):

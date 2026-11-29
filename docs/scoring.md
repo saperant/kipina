@@ -8,8 +8,8 @@ database rows into `scoring.model` objects and call it.
 
 The engine reproduces legacy Kipa's results **exactly**: every cell, total,
 placement and tie mark of all 41 legacy regression fixtures and real
-competitions, plus the real competitions in `legacy/kisat/` (when present),
-matches the results legacy Kipa itself produced. `scoring/tests/test_golden.py`
+competitions (anonymised, see `scoring/tests/data/README.md`), plus the real
+competitions in `legacy/kisat/` (when present), matches the results legacy Kipa itself produced. `scoring/tests/test_golden.py`
 checks this on every test run.
 
 It is also much faster: the largest test competition (`kisa_b`, 88
@@ -144,5 +144,9 @@ Needs the legacy Kipa checkout at `../kipa`:
 ```sh
 uv run --no-project --python 3.12 --with-requirements ../kipa/requirements.txt \
   python legacy/tools/legacy_golden_snapshot.py -o /tmp/golden ../kipa/web/fixtures/tests/*.xml ../kipa/web/fixtures/tests/kisat/*.xml
-gzip -9 /tmp/golden/*.json && mv /tmp/golden/*.json.gz scoring/tests/data/golden/
 ```
+
+Legacy Kipa's own fixtures carry the real names, so the snapshots must be
+anonymised exactly like the committed fixtures (`scoring/tests/data/README.md`)
+before they replace the files in `scoring/tests/data/golden/`;
+`test_fixtures_anonymised.py` and the golden test together check that.

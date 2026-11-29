@@ -21,7 +21,9 @@ PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 @pytest.fixture
 def kisa_a(user):
     """Oranssi and Vihreä visit the same checkpoints."""
-    return import_backup(DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user).competition
+    return import_backup(
+        DATA / "kisa_a.xml.gz", name="Kisa A", slug="kisa_a", owner=user
+    ).competition
 
 
 def tasks_at(competition, number):
