@@ -3,16 +3,18 @@
 #   docker network create proxy  # once; the shared edge proxy lives there
 #   docker compose up -d
 #   docker compose exec app python manage.py createsuperuser
-# The edge (ports 80/443, TLS, vhosts) is a separate Caddy stack that
-# routes your domain -> app:8000 over the external "proxy"
-# network (alias kipina-app). For a self-contained stack with Caddy
+# The edge (ports 80/443, TLS, vhosts) is a separate reverse proxy stack
+# that routes your domain -> kipina-app:8000 over the external "proxy"
+# network. For a self-contained stack with Caddy
 # included, use deploy/compose.standalone.yaml instead of this file.
 # For SQLite instead of PostgreSQL, remove the db service and
 # KIPINA_DATABASE_URL; the database file then lives in the app-data volume.
 #
 # `name:` pins the compose project so it stays "kipina" no matter which
-# directory compose runs from (for example
-# from a symlink to the current release).
+# directory compose runs from (for example a symlink to the current
+# release).
+# To run the published image instead of building, replace `build: .` and
+# `image: kipina:latest` with `image: ghcr.io/saperant/kipina:latest`.
 
 name: kipina
 

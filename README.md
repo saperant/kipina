@@ -43,7 +43,8 @@ Browser tests need Chromium once: `uv run playwright install chromium`.
 * **At the competition site:** `scripts/start.sh` (Linux/macOS) or
   `scripts\start.bat` (Windows). Other devices on the same network connect to
   `http://<laptop-address>:8000/`.
-* **On a server:** `docker compose up -d` with PostgreSQL and Caddy (automatic
+* **On a server:** the container image `ghcr.io/saperant/kipina` with
+  PostgreSQL, behind your reverse proxy or the bundled Caddy (automatic
   HTTPS). See [docs/deployment.md](docs/deployment.md).
 
 ## Documentation

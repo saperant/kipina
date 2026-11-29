@@ -14,10 +14,8 @@ from django.utils.translation import gettext as _
 
 from .models import Patrol, Series
 
-# TODO: When the first real Kuksa exports can be tested: check these headers
-# against them, and consider linking the patrols to rankings and selections
-# from a column of the file (e.g. a district championship or rovers), if the
-# export has one.
+# The header texts are guesses until real Kuksa exports have been seen;
+# adjust them here when the export's layout is known.
 # Patrol field -> header texts that mean it (compared in lower case).
 HEADERS = {
     "series": ["sarja", "kilpailusarja", "series"],

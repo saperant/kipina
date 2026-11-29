@@ -30,14 +30,28 @@ stop Kipinä and copy it over `var/kipina.sqlite3`.
 
 ## 2. Hosted: container behind a reverse proxy
 
-`compose.yaml` runs Kipinä with PostgreSQL behind Caddy, which gets HTTPS
-certificates automatically. Works with Docker Compose and `podman compose`.
+Two compose files, both with PostgreSQL. Both work with Docker Compose and
+`podman compose`.
+
+* `compose.yaml` expects an existing reverse proxy on an external Docker
+  network called `proxy`; the proxy forwards your domain to
+  `kipina-app:8000`.
+* `deploy/compose.standalone.yaml` brings its own Caddy on ports 80/443,
+  which gets HTTPS certificates automatically (`KIPINA_DOMAIN` in `.env`).
 
 ```sh
 cp deploy/env.example .env      # set domain, passwords, SMTP
-docker compose up -d
+docker network create proxy     # compose.yaml only, once
+docker compose up -d            # or: docker compose -f deploy/compose.standalone.yaml --env-file .env up -d
 docker compose exec app python manage.py createsuperuser
 ```
+
+**Published image:** CI builds the image and pushes it to GitHub Container
+Registry after lint and tests pass: `ghcr.io/saperant/kipina:latest` (and
+`sha-<commit>`) from `main`, `1.2.3` and `1.2` from a `v1.2.3` tag. To run
+it instead of building from the source, replace `build:` and `image:` of
+the `app` service with `image: ghcr.io/saperant/kipina:latest`, then
+`docker compose pull && docker compose up -d`.
 
 The image (`Dockerfile`):
 

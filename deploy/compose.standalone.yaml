@@ -1,8 +1,7 @@
 # Self-contained Kipinä stack: app + PostgreSQL + its own Caddy on
-# ports 80/443 (the previous default before the shared edge proxy).
-# Use this for standalone / LAN deployments without an external reverse
-# proxy; with a shared edge proxy, use the plain compose.yaml
-# instead.
+# ports 80/443. Use this for standalone / LAN deployments without an
+# external reverse proxy; with a shared edge proxy, use the plain
+# compose.yaml instead.
 #   cp deploy/env.example .env                # and edit it (repo root)
 #   docker compose -f deploy/compose.standalone.yaml --env-file .env up -d --build
 # Set KIPINA_DOMAIN=":80" in .env for a LAN server without a domain.

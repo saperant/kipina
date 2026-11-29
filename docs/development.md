@@ -24,7 +24,8 @@ To work against PostgreSQL: `uv sync --extra postgres` and
   ```sh
   uv run ruff check . && uv run ruff format --check . && uv run pytest
   ```
-  CI runs the same, on SQLite and PostgreSQL, and builds the container image.
+  CI runs the same, on SQLite and PostgreSQL, builds the container image and,
+  from `main` and `v*` tags, pushes it to GitHub Container Registry.
 * Every change comes with tests. Changes to the scoring engine need tests
   that show the expected results.
 * Update the built-in help (`templates/guide/`) and `docs/` together with the
