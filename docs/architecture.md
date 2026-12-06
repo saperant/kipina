@@ -150,9 +150,9 @@ See [deployment.md](deployment.md).
 * Task instruction links are shown only if they are http(s)
   (`entry.web_link`): checked in the editor, on import (old Kipa didn't) and
   when shown, so a `javascript:` link from a backup can never run.
-* Failed logins (site and admin) and access code attempts are limited per
-  account name and client address (`accounts/throttle.py`,
-  deployment.md).
+* Failed logins (site and admin) are limited per account name and client
+  address, access code attempts per client address (`accounts/throttle.py`,
+  access-control.md).
 * Invitation tokens and access codes are stored only as hashes.
 
 ## Backups (`competitions/backup.py`)

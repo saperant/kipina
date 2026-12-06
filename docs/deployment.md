@@ -104,9 +104,9 @@ With `KIPINA_BEHIND_PROXY=true`, `KIPINA_HTTPS=true` and
 
 ### Limits on password and code guessing (`accounts/throttle.py`)
 
-Failed attempts are counted per account name (10 in 15 minutes) and per
-client address (50 in 15 minutes) for the login page, the admin login and
-access codes (`/code/`). Over the limit, attempts are refused with HTTP 429
+Failed attempts are counted per client address (50 in 15 minutes) for the
+login page, the admin login and access codes (`/code/`), and for the two
+login pages also per account name (10 in 15 minutes). Over the limit, attempts are refused with HTTP 429
 for the rest of the 15 minutes, without checking the password. Behind the
 proxy, the client address is the last `X-Forwarded-For` entry (the one
 Caddy or nginx adds). The counts live in the cache: with the default

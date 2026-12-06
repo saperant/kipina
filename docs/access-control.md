@@ -8,6 +8,31 @@
   (`accounts.backends.UsernameOrEmailBackend`).
 * Passwords use Django's default hashing and validators.
 * Logout is POST only. CSRF protection is on everywhere.
+* A login session lasts two weeks (`SESSION_COOKIE_AGE`).
+
+## Limits on failed attempts (`accounts/throttle.py`)
+
+Password and access code guessing is limited with the `throttled` view
+decorator, applied to the login page, the admin login and access code
+redemption (`/code/`, typed or from a link). Failed attempts are counted in
+fixed 15-minute windows:
+
+| Counted per | Limit | Applies to |
+|---|---|---|
+| Account name (as typed, case-insensitive) | 10 failures | login, admin login |
+| Client address | 50 failures | login, admin login, access codes |
+
+Over a limit, further attempts are refused with HTTP 429 ("Too many
+attempts") until the window ends, without checking the password or code.
+A successful login clears the account name's count; the address count stays
+until its window ends. Names and addresses are stored only as hashes in the
+cache keys.
+
+Behind a reverse proxy (`KIPINA_BEHIND_PROXY=true`) the client address is
+the last `X-Forwarded-For` entry, the one the proxy added. The counts live
+in the cache: with the default `locmem://` every worker process counts on
+its own, so production should use `KIPINA_CACHE_URL=db://` or Redis
+(deployment.md).
 
 ## Sign-up modes (`KIPINA_SIGNUP_MODE`)
 
@@ -48,9 +73,9 @@ who can set a password in the admin or with `manage.py changepassword`.
 |---|:-:|:-:|:-:|:-:|:-:|
 | View results (`view_results`) | ✓ | ✓ | ✓ | ✓ | if results are public |
 | Enter results (`enter_results`) | ✓ | ✓ | ✓ | | |
-| Edit series, patrols, tasks (`edit_setup`) | ✓ | ✓ | | | |
+| Edit series, patrols, tasks; jury, backup download (`edit_setup`) | ✓ | ✓ | | | |
 | Members, invitations, access codes (`manage_access`) | ✓ | ✓ (judges and viewers only) | | | |
-| Settings, delete (`manage_competition`) | ✓ | | | | |
+| Settings, delete, replace from a backup (`manage_competition`) | ✓ | | | | |
 
 * The creator of a competition becomes its owner.
 * Superusers are treated as owners of every competition.
@@ -94,6 +119,4 @@ When adding a feature, add a `Perm` if none fits, map it to roles in
 ## Planned
 
 * Limit judge *memberships* to specific tasks (access codes already can be).
-* Rate limiting of login and code attempts for Internet installations (the
-  reverse proxy can do this meanwhile).
 * SSO and two-factor authentication via django-allauth, when needed.
