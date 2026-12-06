@@ -94,3 +94,17 @@ def test_values_saved_by_others_appear_but_not_over_my_typing(entry_page):
     expect(inputs.nth(0)).to_have_value("8", timeout=10000)
     expect(mine).to_have_value("4")
     expect(mine).to_be_focused()
+
+
+def test_enter_on_the_last_row_saves(entry_page):
+    page, task = entry_page
+    definition = task.subtasks.first().inputs.first()
+    last_row = page.locator("table[data-grid] tbody tr").last
+    number = last_row.locator("th .patrol-number").inner_text()
+    last_row.locator("input:not([type=hidden])").first.focus()
+    page.keyboard.type("7")
+    page.keyboard.press("Enter")  # no row below: the value must still be saved
+    expect(page.locator("#entry-status")).to_contain_text(number)
+    page.wait_for_load_state("networkidle")
+    patrol = task.series.patrols.get(number=number)
+    assert InputValue.objects.get(patrol=patrol, definition=definition).value == "7"

@@ -93,7 +93,9 @@ One grid per task (`/c/<slug>/enter/<task>/`): patrols × the task's inputs,
 with the patrol's current points at the end of the row.
 
 * **Per-cell autosave.** Each input posts itself with htmx on `change`
-  (i.e. when leaving the cell). The response replaces the cell (green flash
+  (i.e. when leaving the cell; Enter on the last row, where there is no
+  cell to move to, fires `change` itself in `grid.js`). The response
+  replaces the cell (green flash
   when saved, red with a message when invalid) and, out of band, the patrol's
   points and the status line.
 * **No lost updates.** Each cell sends the value it was showing; if the

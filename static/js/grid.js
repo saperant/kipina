@@ -117,6 +117,15 @@
     return true;
   }
 
+  // Fire "change" now if the value differs from the one on arrival, so the
+  // autosave runs although focus stays in the cell (Enter on the last row).
+  // Leaving the cell later does not save again: the saved cell is replaced.
+  function commit(el) {
+    if (!("gridOriginal" in el.dataset) || el.value === el.dataset.gridOriginal) return;
+    el.dataset.gridOriginal = el.value;
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
   function highlight(table, el) {
     table.querySelectorAll(".grid-row-active, .grid-col-active").forEach(function (n) {
       n.classList.remove("grid-row-active", "grid-col-active");
@@ -190,7 +199,12 @@
       case "Enter":
         if (isTextarea && !ctrl) return;
         target = step(rows, pos.r, pos.c, event.shiftKey ? -1 : 1, 0);
-        if (!target) { event.preventDefault(); go(el); return; } // stay; don't submit
+        if (!target) { // last row: stay, don't submit, but save like leaving would
+          event.preventDefault();
+          commit(el);
+          go(el);
+          return;
+        }
         break;
       case "Tab":
         var all = cellsInOrder(rows);
