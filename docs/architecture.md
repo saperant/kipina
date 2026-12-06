@@ -306,6 +306,9 @@ is saved.
   once into text rows. `.xlsx` is read with `zipfile` + defusedxml (first
   sheet, shared and inline strings, numbers as text) instead of adding a
   spreadsheet library. Old binary `.xls` is refused with advice.
+* Rows can also be pasted from a spreadsheet (`UploadForm.text`): copied
+  cells are tab-separated text, so they go the same way as a CSV file,
+  without the encoding choice.
 * Empty rows are kept in the table, so the rows to skip and the row numbers
   shown match the file.
 * Two hidden fields guard against importing something that wasn't seen:

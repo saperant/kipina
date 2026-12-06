@@ -25,10 +25,32 @@ FORMAT_FIELDS = ["encoding", "delimiter", "quote", "skip"]
 class UploadForm(forms.Form):
     file = forms.FileField(
         label=gettext_lazy("Registration list"),
+        required=False,
         help_text=gettext_lazy(
             "A CSV file or an Excel workbook (.xlsx), e.g. exported from Kuksa."
         ),
     )
+    text = forms.CharField(
+        label=gettext_lazy("Or paste the rows here"),
+        required=False,
+        strip=False,
+        max_length=MAX_TEXT,
+        widget=forms.Textarea(attrs={"rows": 8, "wrap": "off", "class": "import-paste"}),
+        help_text=gettext_lazy(
+            "Select the cells in Excel or another spreadsheet program, copy them and paste here."
+        ),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if self.errors:
+            return cleaned
+        pasted = bool(cleaned["text"].strip())
+        if pasted and cleaned["file"]:
+            raise forms.ValidationError(_("Choose a file or paste the rows, not both."))
+        if not pasted and not cleaned["file"]:
+            raise forms.ValidationError(_("Choose a file or paste the rows."))
+        return cleaned
 
 
 def _letter(index):
@@ -77,11 +99,13 @@ class FormatForm(forms.Form):
         ),
     )
 
-    def __init__(self, *args, text, **kwargs):
+    def __init__(self, *args, text, pasted=False, **kwargs):
         super().__init__(*args, **kwargs)
         if not text:  # an Excel workbook has only rows to skip
             for name in ("encoding", "delimiter", "quote"):
                 del self.fields[name]
+        elif pasted:  # pasted text has no encoding to choose
+            del self.fields["encoding"]
 
 
 class MappingForm(forms.Form):
@@ -150,13 +174,16 @@ def _read(stored, options):
 def upload(request, competition, access):
     form = UploadForm(request.POST or None, request.FILES or None)
     if form.is_valid():
-        upload = form.cleaned_data["file"]
-        text = is_text(upload.name)
-        stored = {"competition": competition.pk, "file": upload.name}
+        upload, pasted = form.cleaned_data["file"], not form.cleaned_data["file"]
+        text = pasted or is_text(upload.name)
+        stored = {"competition": competition.pk, "file": "" if pasted else upload.name}
         try:
-            if upload.size > (MAX_TEXT if text else MAX_UPLOAD):
+            if pasted:  # cells copied from a spreadsheet are tab-separated text
+                data = form.cleaned_data["text"].encode()
+            elif upload.size > (MAX_TEXT if text else MAX_UPLOAD):
                 raise SpreadsheetError(_("The file is too large."))
-            data = upload.read()
+            else:
+                data = upload.read()
             if text:
                 stored["data"] = base64.b64encode(data).decode("ascii")
                 table = _read(stored, detect_csv(data))
@@ -165,7 +192,7 @@ def upload(request, competition, access):
             if not table:
                 raise SpreadsheetError(_("The file has no patrols."))
         except SpreadsheetError as exc:
-            form.add_error("file", str(exc))
+            form.add_error("text" if pasted else "file", str(exc))
         else:
             request.session[SESSION_KEY] = stored
             return redirect("competitions:patrol_import_columns", slug=competition.slug)
@@ -221,17 +248,18 @@ def choose_columns(request, competition, access):
     detected = detect_csv(base64.b64decode(stored["data"])) if text else {}
     table = _read(stored, detected)
     detected["skip"] = min(header_row(table) + 1, len(table) - 1)
-    format_form = FormatForm(request.POST or None, text=text, initial=detected)
+    pasted = text and not stored["file"]
+    format_form = FormatForm(request.POST or None, text=text, pasted=pasted, initial=detected)
     options = detected
     if format_form.is_valid():
         try:
-            reread_table = _read(stored, format_form.cleaned_data)
+            reread_table = _read(stored, detected | format_form.cleaned_data)
             if not reread_table:
                 raise SpreadsheetError(_("Can't read the file with these settings."))
         except SpreadsheetError as exc:
             format_form.add_error(None, str(exc))
         else:
-            table, options = reread_table, dict(format_form.cleaned_data)
+            table, options = reread_table, detected | format_form.cleaned_data
             if options["skip"] >= len(table):
                 options["skip"] = min(detected["skip"], len(table) - 1)
                 format_form.add_error(
@@ -293,7 +321,7 @@ def choose_columns(request, competition, access):
             "access": access,
             "format_form": format_form,
             "form": form,
-            "file": stored["file"],
+            "file": stored["file"] or _("Pasted text"),
             "text": text,
             "read_as": read_as,
             "choices": choices,

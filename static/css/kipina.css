@@ -577,6 +577,7 @@ nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }
 .import-preview .skipped-row td { color: var(--pico-muted-color); text-decoration: line-through; }
 .import-preview tbody th { color: var(--pico-muted-color); font-weight: normal; }
 .import-format { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+textarea.import-paste { font-family: ui-monospace, monospace; font-size: 0.9rem; white-space: pre; }
 tr.import-conflict > td { background: #fdf0d2; }
 .matrix .series-row th { font-weight: 600; }
 

@@ -10,7 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from competitions.models import Patrol, Role, Series
-from competitions.patrol_import import guess_columns, header_row
+from competitions.patrol_import import FIELDS, guess_columns, header_row
 from competitions.spreadsheet import SpreadsheetError, csv_table, detect_csv, xlsx_table
 
 pytestmark = pytest.mark.django_db
@@ -345,6 +345,47 @@ def test_number_used_in_another_series_is_noted(organiser, competition):
     notices = confirm(organiser, competition, CSV_MAPPING)
     assert len(notices) == 2 and "Tarpojat" in notices[1]
     assert Patrol.objects.filter(number=101).count() == 2  # the other series' patrol stays
+
+
+def paste(client, competition, text, **extra):
+    url = reverse("competitions:patrol_import", kwargs={"slug": competition.slug})
+    return client.post(url, {"text": text} | extra)
+
+
+def test_rows_pasted_from_a_spreadsheet(organiser, competition):
+    # as Excel copies cells: tabs, CRLF, and quotes around a cell with a line break
+    text = (
+        "Sarja\tNumero\tVartion nimi\tLippukunta\tPiiri\r\n"
+        "Seikkailijat\t101\tKotkat\tKolohonka\tLSP\r\n"
+        'Seikkailijat\t102\t"Haukat\nja pöllöt"\tErämiehet; Espoo\tHP\r\n'
+    )
+    response = paste(organiser, competition, text)
+    assert response.status_code == 302
+    page = organiser.get(columns_url(competition))
+    assert page.context["format_form"].initial["delimiter"] == "tab"
+    assert list(page.context["format_form"].fields) == ["delimiter", "quote", "skip"]
+    assert page.context["form"].initial == dict(zip(FIELDS, range(5), strict=True))
+    form = {"delimiter": "tab", "quote": "double", "skip": "1"}
+    form |= {"series": "0", "number": "1", "name": "2", "group": "3", "district": "4"}
+    confirm(organiser, competition, form)
+    assert list(Patrol.objects.values_list("number", "name", "group")) == [
+        (101, "Kotkat", "Kolohonka"),
+        (102, "Haukat\nja pöllöt", "Erämiehet; Espoo"),
+    ]
+    # a second batch pasted without a header row
+    paste(organiser, competition, "Seikkailijat\t101\tKotkat\nSeikkailijat\t103\tKetut\n")
+    form = {"delimiter": "tab", "quote": "double", "skip": "0"}
+    form |= {"series": "0", "number": "1", "name": "2"}
+    plan = preview(organiser, competition, form).context["plan"]
+    assert [r.action for r in plan.rows] == ["same", "create"]
+
+
+def test_a_file_or_pasted_rows_not_both_or_neither(organiser, competition):
+    for response in (
+        paste(organiser, competition, "  \n"),
+        paste(organiser, competition, "Kotkat", file=SimpleUploadedFile("a.csv", b"Nimi\nKotkat")),
+    ):
+        assert response.status_code == 200 and response.context["form"].non_field_errors()
 
 
 def test_one_series_and_no_numbers(organiser, competition):

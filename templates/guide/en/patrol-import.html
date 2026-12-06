@@ -1,6 +1,7 @@
 <p>Patrols can be imported from a registration list, for example a CSV or Excel file downloaded from Kuksa, instead of typing them in. The import is under <strong>Import patrols</strong> on the competition's home page. The list has a row for each patrol, with its competition number, name, scout group, district and series in columns.</p>
 <h3>1. The file</h3>
 <p>Choose a CSV file (<code>.csv</code>, <code>.tsv</code> or <code>.txt</code>) or an Excel workbook (<code>.xlsx</code>, the first sheet is read). The old <code>.xls</code> format doesn't work: save the file as CSV or <code>.xlsx</code> in Excel or LibreOffice first.</p>
+<p>Instead of a file you can <strong>paste the rows</strong>: select the cells in Excel (or another spreadsheet program), copy them and paste them into the text box. The header row can be included. Pasted rows are read like a CSV file with tab as the separator, and they can be pasted in several batches just as files.</p>
 <h3>2. Reading the file</h3>
 <p>As in a spreadsheet program's text import, you choose how the file is read. Kipinä guesses the settings, and the beginning of the file is shown below them as it is read with them. Change the settings if the columns or the letters å, ä and ö look wrong, and press <strong>Read the file again</strong>.</p>
 <ul>
@@ -9,7 +10,7 @@
   <li><strong>Text delimiter</strong>: the quote around a text that has the separator in it.</li>
   <li><strong>Rows to skip at the beginning</strong>: the title and header rows before the patrols. The last skipped row gives the columns their names in the choices below; with 0 the file has patrols from its first row. Skipped rows are struck through in the preview. Empty rows don't matter.</li>
 </ul>
-<p>An Excel workbook has only the rows to skip.</p>
+<p>An Excel workbook has only the rows to skip, and pasted rows have no character encoding.</p>
 <h3>3. Columns</h3>
 <p>Kipinä guesses from the header row which column has which information (e.g. <em>Sarja</em>, <em>Numero</em>, <em>Vartion nimi</em>, <em>Lippukunta</em>, <em>Piiri</em>). Check the choices and correct them if needed.</p>
 <ul>

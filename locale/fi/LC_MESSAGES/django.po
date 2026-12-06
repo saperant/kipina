@@ -2468,8 +2468,8 @@ msgstr "%(count)s riviä, joissa oli ongelmia, ohitettiin."
 msgid "(not in the file)"
 msgstr "(ei tiedostossa)"
 
-msgid "Add the patrols from a registration list. Next you choose which columns have the patrols' series, numbers and names, and see what will be added before anything is saved."
-msgstr "Lisää vartiot ilmoittautumislistasta. Seuraavaksi valitset, missä sarakkeissa ovat vartioiden sarjat, numerot ja nimet, ja näet mitä lisätään, ennen kuin mitään tallennetaan."
+msgid "Add the patrols from a registration list: choose a file, or copy the rows from a spreadsheet and paste them. Next you choose which columns have the patrols' series, numbers and names, and see what will be added before anything is saved."
+msgstr "Lisää vartiot ilmoittautumislistasta: valitse tiedosto tai kopioi rivit taulukkolaskennasta ja liitä ne. Seuraavaksi valitset, missä sarakkeissa ovat vartioiden sarjat, numerot ja nimet, ja näet mitä lisätään, ennen kuin mitään tallennetaan."
 
 msgid "Can't read the Excel file."
 msgstr "Excel-tiedostoa ei voi lukea."
@@ -2648,3 +2648,18 @@ msgid "%(n)s row differs from the information already there. The file's informat
 msgid_plural "%(n)s rows differ from the information already there. The file's information replaces the old: check the rows marked below."
 msgstr[0] "%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: tarkista alla merkitty rivi."
 msgstr[1] "%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: tarkista alla merkityt rivit."
+
+msgid "Or paste the rows here"
+msgstr "Tai liitä rivit tähän"
+
+msgid "Select the cells in Excel or another spreadsheet program, copy them and paste here."
+msgstr "Valitse solut Excelissä tai muussa taulukkolaskentaohjelmassa, kopioi ne ja liitä tähän."
+
+msgid "Choose a file or paste the rows, not both."
+msgstr "Valitse tiedosto tai liitä rivit, älä molempia."
+
+msgid "Choose a file or paste the rows."
+msgstr "Valitse tiedosto tai liitä rivit."
+
+msgid "Pasted text"
+msgstr "Liitetty teksti"
