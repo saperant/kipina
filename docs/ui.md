@@ -39,6 +39,15 @@ themes. Only the header, footer and logo change: content colours stay the
 same, so contrast and status colours are never affected. Projector screens
 and printouts are not seasonal.
 
+Error pages: `templates/403.html` and `404.html` are ordinary Kipinä pages
+(the 403 page reminds that an access code may cover only some tasks);
+`500.html` is standalone and needs no context, since it is rendered when
+something has already failed. Django uses them only when `DEBUG` is off.
+
+On narrow screens (under 40rem) the header shows the logo without the
+word Kipinä, and the breadcrumbs wrap instead of widening the page: a wide
+header made phones zoom out on the entry grid.
+
 ## Built-in help
 
 There is no separate user manual. Help lives in the app:

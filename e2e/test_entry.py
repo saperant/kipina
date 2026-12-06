@@ -108,3 +108,14 @@ def test_enter_on_the_last_row_saves(entry_page):
     page.wait_for_load_state("networkidle")
     patrol = task.series.patrols.get(number=number)
     assert InputValue.objects.get(patrol=patrol, definition=definition).value == "7"
+
+
+def test_phone_header_does_not_widen_the_page(entry_page):
+    page, task = entry_page
+    competition = task.series.competition
+    competition.name = "Joulukisa 2026"
+    competition.save()
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.reload()
+    width = page.evaluate("document.documentElement.scrollWidth")
+    assert width <= 360

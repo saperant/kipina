@@ -124,7 +124,7 @@ main { flex: 1; }
   text-decoration: none;
 }
 .site-header .brand img { width: 2.2rem; height: 2.2rem; }
-.site-header .crumb::before { content: "›"; margin-right: 0.75rem; opacity: 0.6; }
+.site-header .crumb::before { content: "›"; margin-right: 0.75rem; opacity: 0.6; color: var(--kipina-header-fg); }
 .site-header button.link {
   background: none; border: none; color: var(--kipina-header-fg);
   padding: 0; margin: 0; text-decoration: underline; cursor: pointer;
@@ -526,6 +526,19 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
 }
 .site-header form.inline button.link { padding: 0; line-height: inherit; }
 .site-header .crumb a { white-space: nowrap; }
+/* Phones: logo without the word, and breadcrumbs wrap rather than widen
+   the page (a wide header makes the browser zoom out the whole page). */
+@media (max-width: 40rem) {
+  .site-header .brand-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .site-header nav > ul:first-child { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .site-header nav > ul:first-child > li { padding-inline: 0.3rem; }
+  .site-header .crumb { min-width: 0; }
+  .site-header .crumb::before { margin-right: 0.3rem; }
+  .site-header .crumb a { white-space: normal; overflow-wrap: anywhere; }
+}
 
 /* Light/dark toggle: the knob sits on the mode in use. Positioned by CSS
    (data-theme or the system setting), so it is right before JS runs. */

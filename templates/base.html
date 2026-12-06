@@ -18,7 +18,7 @@
   <header class="site-header">
     <nav class="container">
       <ul>
-        <li><a href="{% url 'competitions:list' %}" class="brand"><img src="{% static LOGO|default:'img/kipina.svg' %}" alt="">Kipinä</a></li>
+        <li><a href="{% url 'competitions:list' %}" class="brand"><img src="{% static LOGO|default:'img/kipina.svg' %}" alt=""><span class="brand-label">Kipinä</span></a></li>
         {% block nav_context %}{% endblock %}
       </ul>
       <ul>
