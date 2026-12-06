@@ -16,6 +16,26 @@ class CompetitionForm(forms.ModelForm):
         help_texts = {"slug": _("Used in web addresses. Letters, numbers, hyphens.")}
 
 
+class TaskChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, task):
+        return f"{task.series.name}: {task.number}. {task.name}"
+
+
+def competition_tasks(competition):
+    """The competition's series tasks, in series and task order, for choosing."""
+    return (
+        Task.objects.filter(series__competition=competition)
+        .select_related("series")
+        .order_by("series__position", "series__pk", "number", "pk")
+    )
+
+
+def task_checkboxes(field, competition):
+    field.queryset = competition_tasks(competition)
+    field.widget = forms.CheckboxSelectMultiple(choices=field.choices)
+    field.required = False
+
+
 class AddMemberForm(forms.Form):
     """Add an existing user by username/email, or invite a new one by email."""
 
@@ -24,12 +44,18 @@ class AddMemberForm(forms.Form):
         max_length=254,
     )
     role = forms.ChoiceField(label=_("Role"))
+    tasks = TaskChoiceField(
+        label=_("Tasks"),
+        queryset=Task.objects.none(),
+        help_text=_("Judges only: limit result entry to these tasks. None selected = all tasks."),
+    )
 
-    def __init__(self, *args, roles, **kwargs):
+    def __init__(self, *args, roles, competition, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["role"].choices = [(r.value, r.label) for r in roles]
         if Role.JUDGE in roles:
             self.fields["role"].initial = Role.JUDGE
+        task_checkboxes(self.fields["tasks"], competition)
 
     def clean_identifier(self):
         identifier = self.cleaned_data["identifier"].strip()
@@ -45,6 +71,24 @@ class AddMemberForm(forms.Form):
         self.cleaned_data["user"] = user
         return identifier
 
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("tasks") and cleaned.get("role") != Role.JUDGE:
+            self.add_error("tasks", _("Only judges can be limited to tasks."))
+        return cleaned
+
+
+class MemberTasksForm(forms.Form):
+    tasks = TaskChoiceField(
+        label=_("Tasks"),
+        queryset=Task.objects.none(),
+        help_text=_("The judge may enter results for these tasks only. None selected = all tasks."),
+    )
+
+    def __init__(self, *args, competition, **kwargs):
+        super().__init__(*args, **kwargs)
+        task_checkboxes(self.fields["tasks"], competition)
+
 
 class ChangeRoleForm(forms.Form):
     role = forms.ChoiceField(label=_("Role"))
@@ -52,11 +96,6 @@ class ChangeRoleForm(forms.Form):
     def __init__(self, *args, roles, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["role"].choices = [(r.value, r.label) for r in roles]
-
-
-class TaskChoiceField(forms.ModelMultipleChoiceField):
-    def label_from_instance(self, task):
-        return f"{task.series.name}: {task.number}. {task.name}"
 
 
 class AccessCodeForm(forms.ModelForm):
@@ -69,15 +108,7 @@ class AccessCodeForm(forms.ModelForm):
 
     def __init__(self, *args, competition, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["tasks"].queryset = (
-            Task.objects.filter(series__competition=competition)
-            .select_related("series")
-            .order_by("series__position", "series__pk", "number", "pk")
-        )
-        self.fields["tasks"].widget = forms.CheckboxSelectMultiple(
-            choices=self.fields["tasks"].choices
-        )
-        self.fields["tasks"].required = False
+        task_checkboxes(self.fields["tasks"], competition)
 
 
 class RedeemCodeForm(forms.Form):

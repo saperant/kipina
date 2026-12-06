@@ -5,7 +5,7 @@
 {% block content %}
 <h1>{% translate "Members" %}</h1>
 <table>
-  <thead><tr><th>{% translate "User" %}</th><th>{% translate "Role" %}</th><th></th></tr></thead>
+  <thead><tr><th>{% translate "User" %}</th><th>{% translate "Role" %}</th><th>{% translate "Tasks" %}</th><th></th></tr></thead>
   <tbody>
   {% for row in rows %}
     <tr>
@@ -17,6 +17,12 @@
             <button type="submit" class="secondary outline">{% translate "Change" %}</button>
           </form>
         {% else %}{{ row.membership.get_role_display }}{% endif %}
+      </td>
+      <td>
+        {% if row.membership.role == "judge" %}
+          {% if row.membership.tasks_limited %}{% for task in row.membership.tasks.all %}{{ task.series.name }}: {{ task.number }}. {{ task.name }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">{% translate "none" %}</span>{% endfor %}{% else %}<span class="muted">{% translate "all" %}</span>{% endif %}
+          {% if row.editable %}<br><a href="{% url 'competitions:member_tasks' slug=competition.slug pk=row.membership.pk %}">{% translate "Limit tasks" %}</a>{% endif %}
+        {% endif %}
       </td>
       <td>
         {% if row.editable %}

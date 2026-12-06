@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Limit tasks" %}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "members" %}{% endblock %}
+{% block content %}
+<h1>{% blocktranslate with user=membership.user %}Tasks of judge {{ user }}{% endblocktranslate %}</h1>
+<p class="muted">{% translate "The judge sees and may enter results only for the chosen tasks. With none chosen, the judge may enter all tasks." %}</p>
+<form method="post">
+  {% include "form_snippet.html" %}
+  <button type="submit">{% translate "Save" %}</button>
+  <a href="{% url 'competitions:members' slug=competition.slug %}" role="button" class="secondary outline">{% translate "Cancel" %}</a>
+</form>
+{% endblock %}

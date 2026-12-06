@@ -65,6 +65,8 @@ class Access:
     membership: Membership | None = None
     access_codes: list[AccessCode] = field(default_factory=list)
     member_role: Role | None = None  # from membership or superuser status only
+    # Tasks a judge membership is limited to; None = no limit (or no membership).
+    member_tasks: frozenset[int] | None = None
 
     @property
     def permissions(self):
@@ -85,13 +87,18 @@ class Access:
     def can_enter_task(self, task) -> bool:
         """May results be entered for this task?
 
-        Members (and superusers) with entry permission may enter any task.
-        Access codes may be limited to some tasks: such a code only allows
-        entry for those.
+        Judge memberships and access codes may be limited to some tasks:
+        they then allow entry for those only. The visitor may enter a task
+        if any of their membership or codes allows it, so a limited judge
+        who also redeems an unlimited code may enter every task. Organisers,
+        owners and superusers are never limited.
         """
         if not self.can(Perm.ENTER_RESULTS):
             return False
-        if self.member_role and Perm.ENTER_RESULTS in ROLE_PERMISSIONS[self.member_role]:
+        member_may_enter = (
+            self.member_role and Perm.ENTER_RESULTS in ROLE_PERMISSIONS[self.member_role]
+        )
+        if member_may_enter and (self.member_tasks is None or task.pk in self.member_tasks):
             return True
         for code in self.access_codes:
             if Perm.ENTER_RESULTS not in ROLE_PERMISSIONS.get(Role(code.role), ()):
@@ -123,6 +130,7 @@ def get_access(request, competition: Competition) -> Access:
     user = request.user
     roles = []
     membership = None
+    member_tasks = None
 
     if user.is_authenticated and user.is_active:
         if user.is_superuser:
@@ -130,6 +138,8 @@ def get_access(request, competition: Competition) -> Access:
         membership = Membership.objects.filter(competition=competition, user=user).first()
         if membership:
             roles.append(membership.role)
+            if not user.is_superuser:
+                member_tasks = membership.task_limit()
     member_role = strongest(roles)
 
     codes = []
@@ -153,6 +163,7 @@ def get_access(request, competition: Competition) -> Access:
         membership=membership,
         access_codes=codes,
         member_role=Role(member_role) if member_role else None,
+        member_tasks=member_tasks,
     )
 
 

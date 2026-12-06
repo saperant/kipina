@@ -5,7 +5,7 @@
   {% for invitation in invitations %}
     <tr>
       <td>{{ invitation.email }}</td>
-      <td>{% if invitation.role %}{{ invitation.get_role_display }}{% elif invitation.can_create_competitions %}{% translate "May create competitions" %}{% endif %}</td>
+      <td>{% if invitation.role %}{{ invitation.get_role_display }}{% if invitation.tasks_limited %}<br><small>{% for task in invitation.tasks.all %}{{ task.series.name }}: {{ task.number }}. {{ task.name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "no tasks" %}{% endfor %}</small>{% endif %}{% elif invitation.can_create_competitions %}{% translate "May create competitions" %}{% endif %}</td>
       <td>{{ invitation.invited_by|default:"" }}</td>
       <td>{{ invitation.expires_at|date:"SHORT_DATETIME_FORMAT" }}</td>
       <td>

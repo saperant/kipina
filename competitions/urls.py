@@ -39,6 +39,7 @@ urlpatterns = [
     path(
         "c/<slug:slug>/members/<int:pk>/role/", views.member_change_role, name="member_change_role"
     ),
+    path("c/<slug:slug>/members/<int:pk>/tasks/", views.member_tasks, name="member_tasks"),
     path("c/<slug:slug>/members/<int:pk>/remove/", views.member_remove, name="member_remove"),
     path("c/<slug:slug>/leave/", views.leave, name="leave"),
     path(

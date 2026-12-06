@@ -80,6 +80,17 @@ class Membership(models.Model):
     )
     role = models.CharField(_("role"), max_length=20, choices=Role.choices)
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
+    # A judge may be limited to some tasks (like an access code). The flag,
+    # not an empty task list, says whether the limit is on: when limited tasks
+    # are deleted the judge loses entry for them instead of gaining every task.
+    tasks_limited = models.BooleanField(_("limited to tasks"), default=False)
+    tasks = models.ManyToManyField(
+        "Task",
+        blank=True,
+        related_name="memberships",
+        verbose_name=_("tasks"),
+        help_text=_("Judges only: limit result entry to these tasks. None selected = all tasks."),
+    )
 
     class Meta:
         verbose_name = _("membership")
@@ -92,6 +103,24 @@ class Membership(models.Model):
 
     def __str__(self):
         return f"{self.user} @ {self.competition}: {self.get_role_display()}"
+
+    def set_tasks(self, tasks):
+        """Limit a judge to ``tasks``; an empty list removes the limit.
+
+        Only judges are ever limited: for other roles the limit is removed.
+        """
+        tasks = list(tasks) if self.role == Role.JUDGE else []
+        limited = bool(tasks)
+        if self.tasks_limited != limited:
+            self.tasks_limited = limited
+            self.save(update_fields=["tasks_limited"])
+        self.tasks.set(tasks)
+
+    def task_limit(self):
+        """Ids of the tasks a limited judge may enter, or None for no limit."""
+        if self.role != Role.JUDGE or not self.tasks_limited:
+            return None
+        return frozenset(self.tasks.values_list("pk", flat=True))
 
 
 # Unambiguous characters only (no 0/O, 1/I/L), so codes can be read aloud and

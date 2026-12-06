@@ -77,7 +77,7 @@ def entry_index(request, competition, access):
     columns = []
     for series_progress in competition_progress(competition):
         tasks = [t for t in series_progress.tasks if access.can_enter_task(t.task)]
-        if tasks or access.member_role:
+        if tasks or (access.member_role and access.member_tasks is None):
             columns.append({"series": series_progress.series, "tasks": tasks})
     # One column per series, its tasks in their order down the column.
     depth = max((len(c["tasks"]) for c in columns), default=0)

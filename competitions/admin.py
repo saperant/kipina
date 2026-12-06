@@ -7,6 +7,9 @@ class MembershipInline(admin.TabularInline):
     model = Membership
     extra = 0
     autocomplete_fields = ["user"]
+    # Task limits are edited on the competition's Members page.
+    fields = ["user", "role", "tasks_limited"]
+    readonly_fields = ["tasks_limited"]
 
 
 @admin.register(Competition)

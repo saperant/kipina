@@ -166,9 +166,10 @@ def replace_from_backup(competition, source):
     """Replace a competition's series, patrols, tasks and results with a backup.
 
     The competition itself (name, address, settings, members, access codes)
-    stays. Access codes limited to tasks are linked to the new tasks with the
-    same series name and task name; a code whose tasks can't all be found is
-    revoked, so that it never silently allows entry for every task.
+    stays. Access codes and judge memberships limited to tasks are linked to
+    the new tasks with the same series name and task name. A code whose tasks
+    can't all be found is revoked, so that it never silently allows entry for
+    every task; a judge keeps only the tasks that were found (possibly none).
     """
     model, warnings = _read(source)
     limited = {}
@@ -178,6 +179,12 @@ def replace_from_backup(competition, source):
         tasks = [(t.series.name, t.name) for t in code.tasks.all()]
         if tasks:
             limited[code.pk] = tasks
+    limited_judges = {
+        m.pk: [(t.series.name, t.name) for t in m.tasks.all()]
+        for m in competition.memberships.filter(tasks_limited=True).prefetch_related(
+            "tasks__series"
+        )
+    }
     competition.series.all().delete()
     Task.all_objects.filter(checkpoint__competition=competition, series=None).delete()
     competition.checkpoints.all().delete()
@@ -201,6 +208,20 @@ def replace_from_backup(competition, source):
             code.revoked_at = timezone.now()
             code.save(update_fields=["revoked_at"])
             revoked += 1
+    narrowed = 0
+    for membership in Membership.objects.filter(pk__in=limited_judges):
+        keys = limited_judges[membership.pk]
+        found = [new_tasks[key] for key in keys if key in new_tasks]
+        membership.tasks.set(found)  # stays limited even if nothing was found
+        narrowed += len(found) < len(keys)
+    if narrowed:
+        report.warnings.append(
+            _(
+                "%(count)s judges limited to tasks that are not in the backup lost those "
+                "tasks. Check their tasks on the Members page."
+            )
+            % {"count": narrowed}
+        )
     if revoked:
         report.warnings.append(
             _("%(count)s access codes limited to tasks that are not in the backup were revoked.")

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 08:28+0200\n"
+"POT-Creation-Date: 2026-12-07 01:49+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,6 +47,15 @@ msgstr "rooli"
 
 msgid "Role in the competition."
 msgstr "Rooli kisassa."
+
+msgid "limited to tasks"
+msgstr "rajattu tehtäviin"
+
+msgid "tasks"
+msgstr "tehtävät"
+
+msgid "A judge invited for these tasks only."
+msgstr "Tuomari kutsutaan vain näihin tehtäviin."
 
 msgid "may create competitions"
 msgstr "saa luoda kisoja"
@@ -188,11 +197,29 @@ msgstr "Käyttäjätunnus tai sähköpostiosoite"
 msgid "Role"
 msgstr "Rooli"
 
+msgid "Tasks"
+msgstr "Tehtävät"
+
+msgid ""
+"Judges only: limit result entry to these tasks. None selected = all tasks."
+msgstr ""
+"Vain tuomareille: rajaa tulosten syöttö näihin tehtäviin. Jos mitään ei "
+"valita, kaikki tehtävät."
+
 msgid ""
 "No user with this username. Enter an email address to send an invitation."
 msgstr ""
 "Käyttäjätunnusta ei löydy. Kirjoita sähköpostiosoite, niin Kipinä tekee "
 "kutsun."
+
+msgid "Only judges can be limited to tasks."
+msgstr "Vain tuomarin voi rajata tehtäviin."
+
+msgid ""
+"The judge may enter results for these tasks only. None selected = all tasks."
+msgstr ""
+"Tuomari saa syöttää tuloksia vain näihin tehtäviin. Jos mitään ei valita, "
+"kaikki tehtävät."
 
 msgid "Leave empty for no expiry. You can always revoke a code."
 msgstr "Jätä tyhjäksi, jos koodi ei vanhene. Koodin voi aina perua."
@@ -311,6 +338,14 @@ msgstr "Varmuuskopiossa on virheitä, eikä sitä tuotu."
 
 #, python-format
 msgid ""
+"%(count)s judges limited to tasks that are not in the backup lost those "
+"tasks. Check their tasks on the Members page."
+msgstr ""
+"Varmuuskopiosta puuttuviin tehtäviin rajattuja tuomareita: %(count)s. He "
+"menettivät nämä tehtävät. Tarkista tehtävät Jäsenet-sivulta."
+
+#, python-format
+msgid ""
 "%(count)s access codes limited to tasks that are not in the backup were "
 "revoked."
 msgstr ""
@@ -373,9 +408,6 @@ msgstr "tulokset"
 
 msgid "patrols"
 msgstr "vartiot"
-
-msgid "tasks"
-msgstr "tehtävät"
 
 msgid "enter results"
 msgstr "syötä tuloksia"
@@ -508,6 +540,18 @@ msgstr ""
 
 msgid "patrol"
 msgstr "vartio"
+
+msgid "ranking"
+msgstr "laskenta"
+
+msgid "rankings"
+msgstr "laskennat"
+
+msgid "selection"
+msgstr "poiminta"
+
+msgid "selections"
+msgstr "poiminnat"
 
 msgid "checkpoint number"
 msgstr "rastinumero"
@@ -650,6 +694,265 @@ msgstr "muutosmerkintä"
 msgid "audit trail"
 msgstr "muutosloki"
 
+msgid "Scout group"
+msgstr "Lippukunta"
+
+msgid "District"
+msgstr "Piiri"
+
+msgid "No name."
+msgstr "Nimi puuttuu."
+
+msgid "No series."
+msgstr "Sarja puuttuu."
+
+#, python-format
+msgid "The competition has no series %(name)s."
+msgstr "Kisassa ei ole sarjaa %(name)s."
+
+msgid "The number is not a whole number."
+msgstr "Numero ei ole kokonaisluku."
+
+#, python-format
+msgid "The same as row %(line)s."
+msgstr "Sama kuin rivi %(line)s."
+
+#, python-format
+msgid "Replaces row %(line)s, which had: %(values)s."
+msgstr "Korvaa rivin %(line)s, jossa oli: %(values)s."
+
+#, python-format
+msgid "Replaced by row %(line)s."
+msgstr "Rivi %(line)s korvaa tämän."
+
+#, python-format
+msgid "Number %(number)s is also in the series %(series)s (%(name)s)."
+msgstr "Numero %(number)s on myös sarjassa %(series)s (%(name)s)."
+
+msgid "Registration list"
+msgstr "Ilmoittautumislista"
+
+msgid "A CSV file or an Excel workbook (.xlsx), e.g. exported from Kuksa."
+msgstr "CSV-tiedosto tai Excel-työkirja (.xlsx), esim. Kuksasta ladattu."
+
+msgid "Or paste the rows here"
+msgstr "Tai liitä rivit tähän"
+
+msgid ""
+"Select the cells in Excel or another spreadsheet program, copy them and "
+"paste here."
+msgstr ""
+"Valitse solut Excelissä tai muussa taulukkolaskentaohjelmassa, kopioi ne ja "
+"liitä tähän."
+
+msgid "Choose a file or paste the rows, not both."
+msgstr "Valitse tiedosto tai liitä rivit, älä molempia."
+
+msgid "Choose a file or paste the rows."
+msgstr "Valitse tiedosto tai liitä rivit."
+
+msgid "Character encoding"
+msgstr "Merkistö"
+
+msgid "Western European (Windows-1252)"
+msgstr "Länsieurooppalainen (Windows-1252)"
+
+msgid "Separator"
+msgstr "Erotin"
+
+msgid "Semicolon (;)"
+msgstr "Puolipiste (;)"
+
+msgid "Comma (,)"
+msgstr "Pilkku (,)"
+
+msgid "Tab"
+msgstr "Sarkain"
+
+msgid "Space"
+msgstr "Välilyönti"
+
+msgid "Vertical bar (|)"
+msgstr "Pystyviiva (|)"
+
+msgid "Text delimiter"
+msgstr "Tekstin erotin"
+
+msgid "Double quote (\")"
+msgstr "Lainausmerkki (\")"
+
+msgid "Single quote (')"
+msgstr "Heittomerkki (')"
+
+msgid "(none)"
+msgstr "(ei mitään)"
+
+msgid "Rows to skip at the beginning"
+msgstr "Alusta ohitettavat rivit"
+
+msgid "Title and header rows. The last skipped row names the columns below."
+msgstr ""
+"Tiedoston alun otsikkorivit. Viimeinen ohitettu rivi nimeää alla olevat "
+"sarakkeet."
+
+msgid "(not in the file)"
+msgstr "(ei tiedostossa)"
+
+msgid "Number"
+msgstr "Numero"
+
+msgid "Without numbers the patrols get the next free numbers in their series."
+msgstr "Ilman numeroita vartiot saavat sarjansa seuraavat vapaat numerot."
+
+msgid "Series of all patrols"
+msgstr "Kaikkien vartioiden sarja"
+
+msgid "When the file has no series column."
+msgstr "Kun tiedostossa ei ole sarjasaraketta."
+
+msgid "Create the series that the competition does not have yet"
+msgstr "Luo sarjat, joita kisassa ei vielä ole"
+
+msgid "Choose the series, or the column that has it."
+msgstr "Valitse sarja tai sarake, jossa sarja on."
+
+msgid "Each column can be used for one field only."
+msgstr "Kutakin saraketta voi käyttää vain yhteen tietoon."
+
+msgid "The file has no patrols."
+msgstr "Tiedostossa ei ole vartioita."
+
+#, python-format
+msgid ""
+"%(created)s patrols added and %(updated)s updated. %(skipped)s were already "
+"in the competition and were skipped."
+msgstr ""
+"%(created)s vartiota lisättiin ja %(updated)s päivitettiin. %(skipped)s oli "
+"jo kisassa, ja ne ohitettiin."
+
+#, python-format
+msgid "Row %(line)s, patrol %(number)s %(name)s: %(details)s"
+msgstr "Rivi %(line)s, vartio %(number)s %(name)s: %(details)s"
+
+#, python-format
+msgid "…and %(count)s other rows with differing information."
+msgstr "…ja %(count)s muuta riviä, joiden tiedot poikkesivat."
+
+#, python-format
+msgid "%(count)s rows with problems were skipped."
+msgstr "%(count)s riviä, joissa oli ongelmia, ohitettiin."
+
+msgid "Can't read the file with these settings."
+msgstr "Tiedostoa ei voi lukea näillä asetuksilla."
+
+#, python-format
+msgid "The file has only %(count)s rows."
+msgstr "Tiedostossa on vain %(count)s riviä."
+
+msgid "Pasted text"
+msgstr "Liitetty teksti"
+
+msgid "The competition already has a ranking with this name."
+msgstr "Kisassa on jo samanniminen laskenta."
+
+msgid "Competition results (all patrols)"
+msgstr "Kisan tulokset (kaikki vartiot)"
+
+msgid "picked from"
+msgstr "poimitaan"
+
+msgid "This ranking already has a selection with this name."
+msgstr "Laskennassa on jo samanniminen poiminta."
+
+#, python-format
+msgid "Ranking %(name)s added."
+msgstr "Laskenta %(name)s lisättiin."
+
+#, python-format
+msgid "Selection %(name)s added."
+msgstr "Poiminta %(name)s lisättiin."
+
+msgid "Saved."
+msgstr "Tallennettu."
+
+#, python-format
+msgid "%(name)s deleted."
+msgstr "%(name)s poistettiin."
+
+#, python-format
+msgid ""
+"This deletes the ranking %(name)s and its %(selections)s selections. The "
+"patrols and their results stay."
+msgstr ""
+"Tämä poistaa laskennan %(name)s ja sen %(selections)s poimintaa. Vartiot ja "
+"niiden tulokset säilyvät."
+
+#, python-format
+msgid ""
+"This deletes the selection %(name)s. The patrols and their results stay."
+msgstr "Tämä poistaa poiminnan %(name)s. Vartiot ja niiden tulokset säilyvät."
+
+#, python-format
+msgid "%(count)s patrols added to %(column)s."
+msgstr "%(count)s vartiota lisättiin: %(column)s."
+
+#, python-format
+msgid "%(count)s patrols removed from %(column)s."
+msgstr "%(count)s vartiota poistettiin: %(column)s."
+
+#, python-format
+msgid ""
+"%(count)s patrols were not added because they are not in the ranking the "
+"selection is picked from."
+msgstr ""
+"%(count)s vartiota jätettiin lisäämättä, koska ne eivät ole laskennassa, "
+"josta poiminta tehdään."
+
+msgid "Tie-break 3 is used even when tie-break 2 is not set."
+msgstr "Kolmatta tasapistesääntöä käytetään, vaikka toista ei ole asetettu."
+
+msgid ""
+"A tie-break task without points (S, H, E, K, error) counts as the lowest "
+"score. Old Kipa then ignored all tie-breaks of the series."
+msgstr ""
+"Tasapistetehtävä ilman pisteitä (S, H, E, K, virhe) lasketaan pienimmäksi "
+"tulokseksi. Vanha Kipa jätti silloin sarjan kaikki tasapistesäännöt "
+"huomiotta."
+
+msgid ""
+"Patrols still equal after the tie-breaks share a placement (1, 1, 3), and "
+"only they are marked tied. Old Kipa numbered them 1, 2, 3 and marked every "
+"equal total."
+msgstr ""
+"Tasapistesääntöjen jälkeenkin tasan olevat vartiot jakavat sijoituksen (1, "
+"1, 3), ja vain ne merkitään tasapisteisiksi. Vanha Kipa numeroi ne 1, 2, 3 "
+"ja merkitsi kaikki samat yhteispisteet."
+
+msgid ""
+"Points above the task's max points count as the max points. Old Kipa left "
+"the whole task out of the total."
+msgstr ""
+"Tehtävän maksimipisteet ylittävät pisteet lasketaan maksimipisteinä. Vanha "
+"Kipa jätti koko tehtävän pois yhteispisteistä."
+
+msgid "Max points with decimals count in the series' max total."
+msgstr "Desimaaliset maksimipisteet lasketaan mukaan sarjan maksimisummaan."
+
+msgid ""
+"A patrol that dropped out gets K from the task whose number is its dropout "
+"task (differs from old Kipa only when task numbers have gaps)."
+msgstr ""
+"Keskeyttänyt vartio saa K:n siitä tehtävästä alkaen, jonka numero on sen "
+"keskeytystehtävä (eroaa vanhasta Kipasta vain, jos tehtävänumeroissa on "
+"aukkoja)."
+
+msgid ""
+"Jury points are rounded to 0.1, and jury markers (h, e) show as H and E; "
+"other text is an error."
+msgstr ""
+"Tuomarineuvoston pisteet pyöristetään 0,1:n tarkkuuteen, ja merkinnät (h, e) "
+"näkyvät H:na ja E:nä; muu teksti on virhe."
+
 msgid "error"
 msgstr "virhe"
 
@@ -755,6 +1058,20 @@ msgstr "Vartio %(patrol)s poistettu."
 msgid ""
 "This deletes patrol %(patrol)s and the %(count)s results entered for it."
 msgstr "Tämä poistaa vartion %(patrol)s ja sille syötetyt %(count)s tulosta."
+
+msgid "Can't read the file. Save it as an Excel workbook (.xlsx) or as CSV."
+msgstr ""
+"Tiedostoa ei voi lukea. Tallenna se Excel-työkirjaksi (.xlsx) tai CSV-"
+"muotoon."
+
+msgid "The file is not in this character encoding."
+msgstr "Tiedosto ei ole tässä merkistössä."
+
+msgid "The file has too many rows."
+msgstr "Tiedostossa on liikaa rivejä."
+
+msgid "Can't read the Excel file."
+msgstr "Excel-tiedostoa ei voi lukea."
 
 msgid "Points entered directly"
 msgstr "Pisteet syötetään suoraan"
@@ -1079,6 +1396,10 @@ msgid "Role changed."
 msgstr "Rooli muutettu."
 
 #, python-format
+msgid "Tasks of %(user)s saved."
+msgstr "Käyttäjän %(user)s tehtävät tallennettu."
+
+#, python-format
 msgid "%(user)s removed."
 msgstr "%(user)s poistettu."
 
@@ -1132,6 +1453,12 @@ msgstr "Tulokset"
 
 msgid "Series and patrols"
 msgstr "Sarjat ja vartiot"
+
+msgid "Importing patrols"
+msgstr "Vartioiden tuonti"
+
+msgid "Rankings and selections"
+msgstr "Laskennat ja poiminnat"
 
 msgid "Checkpoints and routes"
 msgstr "Rastit ja reitit"
@@ -1561,9 +1888,6 @@ msgstr "Sivu"
 msgid "Series"
 msgstr "Sarjat"
 
-msgid "Tasks"
-msgstr "Tehtävät"
-
 msgid "Jury"
 msgstr "Tuomarineuvosto"
 
@@ -1652,6 +1976,21 @@ msgstr "Lisää testivartio"
 
 msgid "All tasks' test results"
 msgstr "Kaikkien tehtävien testitulokset"
+
+#, python-format
+msgid "Picked from the results of %(ranking)s: the same points and placements."
+msgstr ""
+"Poimittu laskennan %(ranking)s tuloksista: samat pisteet ja sijoitukset."
+
+msgid "Picked from the competition's results: the same points and placements."
+msgstr "Poimittu kisan tuloksista: samat pisteet ja sijoitukset."
+
+msgid ""
+"Only the patrols in this ranking; the others are left out and do not affect "
+"the points."
+msgstr ""
+"Vain tämän laskennan vartiot. Muut on jätetty pois, eivätkä ne vaikuta "
+"pisteisiin."
 
 msgid ""
 "Access codes let checkpoint judges enter results without an account. Each "
@@ -1781,6 +2120,9 @@ msgstr ""
 msgid "Progress"
 msgstr "Laskennan tilanne"
 
+msgid "Import patrols"
+msgstr "Tuo vartiot"
+
 msgid "Download backup"
 msgstr "Lataa varmuuskopio"
 
@@ -1856,11 +2198,31 @@ msgstr "Kirjaudu sisään tai syötä pääsykoodi nähdäksesi lisää."
 msgid "Forget access codes in this browser"
 msgstr "Unohda pääsykoodit tästä selaimesta"
 
+msgid "Limit tasks"
+msgstr "Rajaa tehtävät"
+
+#, python-format
+msgid "Tasks of judge %(user)s"
+msgstr "Tuomarin %(user)s tehtävät"
+
+msgid ""
+"The judge sees and may enter results only for the chosen tasks. With none "
+"chosen, the judge may enter all tasks."
+msgstr ""
+"Tuomari näkee ja saa syöttää tuloksia vain valituissa tehtävissä. Jos mitään "
+"ei valita, tuomari saa syöttää kaikkia tehtäviä."
+
+msgid "Cancel"
+msgstr "Peruuta"
+
 msgid "User"
 msgstr "Käyttäjä"
 
 msgid "Change"
 msgstr "Muuta"
+
+msgid "none"
+msgstr "ei yhtään"
 
 msgid "Add a member"
 msgstr "Lisää jäsen"
@@ -1872,6 +2234,59 @@ msgstr ""
 "Kirjoita olemassa olevan käyttäjän tunnus tai sähköpostiosoite. Jos "
 "osoitteella ei ole vielä tunnusta, Kipinä tekee kutsun."
 
+msgid "New rules: differences"
+msgstr "Uudet säännöt: erot"
+
+msgid ""
+"How the results would change if old Kipa's quirks were fixed. The results "
+"are still calculated with old Kipa's rules; this page only compares."
+msgstr ""
+"Miten tulokset muuttuisivat, jos vanhan Kipan omituisuudet korjattaisiin. "
+"Tulokset lasketaan yhä vanhan Kipan säännöillä; tämä sivu vain vertailee."
+
+msgid "Rules"
+msgstr "Säännöt"
+
+msgid "Rule"
+msgstr "Sääntö"
+
+msgid "What changes"
+msgstr "Mikä muuttuu"
+
+msgid "Patrols affected"
+msgstr "Vartioita"
+
+msgid ""
+"A patrol can be affected by several rules. Unchecked tasks show S in both."
+msgstr ""
+"Sama vartio voi muuttua usean säännön vuoksi. Tarkistamattomat tehtävät "
+"näkyvät molemmissa S:nä."
+
+msgid "No differences: the new rules give the same results."
+msgstr "Ei eroja: uudet säännöt antavat samat tulokset."
+
+#, python-format
+msgid "Max total: %(old)s → %(new)s"
+msgstr "Maksimisumma: %(old)s → %(new)s"
+
+msgid "Old rules"
+msgstr "Vanhat säännöt"
+
+msgid "New rules"
+msgstr "Uudet säännöt"
+
+msgid "Changed tasks"
+msgstr "Muuttuneet tehtävät"
+
+msgid "Several rules together"
+msgstr "Usea sääntö yhdessä"
+
+msgid "together"
+msgstr "yhdessä"
+
+msgid "No differences."
+msgstr "Ei eroja."
+
 msgid "Edit patrol"
 msgstr "Muokkaa vartiota"
 
@@ -1880,6 +2295,84 @@ msgstr "Maksimi"
 
 msgid "Entered values"
 msgstr "Syötetyt arvot"
+
+msgid ""
+"Add the patrols from a registration list: choose a file, or copy the rows "
+"from a spreadsheet and paste them. Next you choose which columns have the "
+"patrols' series, numbers and names, and see what will be added before "
+"anything is saved."
+msgstr ""
+"Lisää vartiot ilmoittautumislistasta: valitse tiedosto tai kopioi rivit "
+"taulukkolaskennasta ja liitä ne. Seuraavaksi valitset, missä sarakkeissa "
+"ovat vartioiden sarjat, numerot ja nimet, ja näet mitä lisätään, ennen kuin "
+"mitään tallennetaan."
+
+msgid "Next"
+msgstr "Seuraava"
+
+msgid "Choose another file"
+msgstr "Valitse toinen tiedosto"
+
+msgid "Reading the file"
+msgstr "Tiedoston lukeminen"
+
+msgid "Read the file again"
+msgstr "Lue tiedosto uudelleen"
+
+msgid "The beginning of the file"
+msgstr "Tiedoston alku"
+
+msgid "Row"
+msgstr "Rivi"
+
+msgid "Columns"
+msgstr "Sarakkeet"
+
+msgid "Show what will be imported"
+msgstr "Näytä mitä tuodaan"
+
+msgid "What will be imported"
+msgstr "Mitä tuodaan"
+
+#, python-format
+msgid ""
+"%(created)s new patrols, %(updated)s updated, %(skipped)s already in the "
+"competition and skipped."
+msgstr ""
+"%(created)s uutta vartiota, %(updated)s päivitetään, %(skipped)s on jo "
+"kisassa ja ohitetaan."
+
+#, python-format
+msgid "%(n)s row has problems and is skipped."
+msgid_plural "%(n)s rows have problems and are skipped."
+msgstr[0] "%(n)s rivillä on ongelmia, ja se ohitetaan."
+msgstr[1] "%(n)s rivillä on ongelmia, ja ne ohitetaan."
+
+#, python-format
+msgid ""
+"%(n)s row differs from the information already there. The file's information "
+"replaces the old: check the row marked below."
+msgid_plural ""
+"%(n)s rows differ from the information already there. The file's information "
+"replaces the old: check the rows marked below."
+msgstr[0] ""
+"%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: "
+"tarkista alla merkitty rivi."
+msgstr[1] ""
+"%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: "
+"tarkista alla merkityt rivit."
+
+msgid "new"
+msgstr "uusi"
+
+msgid "replaces"
+msgstr "korvaa"
+
+msgid "already in the competition"
+msgstr "on jo kisassa"
+
+msgid "skipped"
+msgstr "ohitetaan"
 
 msgid ""
 "Drag checkpoints into the series in the order the patrols do them. The order "
@@ -1896,6 +2389,75 @@ msgstr "osittain syötetty"
 
 msgid "entered"
 msgstr "syötetty"
+
+msgid "Patrols in rankings and selections"
+msgstr "Vartiot laskennoissa ja poiminnoissa"
+
+msgid ""
+"Every patrol is in the competition's results. A patrol can be in a selection "
+"only when it is in the ranking the selection is picked from."
+msgstr ""
+"Kaikki vartiot ovat kisan tuloksissa. Vartio voi olla poiminnassa vain, jos "
+"se on mukana laskennassa, josta poiminta tehdään."
+
+msgid "The competition has no rankings or selections yet."
+msgstr "Kisassa ei ole vielä laskentoja eikä poimintoja."
+
+msgid "The competition has no patrols yet."
+msgstr "Kisassa ei ole vielä vartioita."
+
+msgid "District or scout group"
+msgstr "Piiri tai lippukunta"
+
+msgid "Ranking or selection"
+msgstr "Laskenta tai poiminta"
+
+msgid "Add all"
+msgstr "Lisää kaikki"
+
+msgid "Remove all"
+msgstr "Poista kaikki"
+
+msgid ""
+"Adds the patrols of one district or scout group to a ranking or selection, "
+"or removes them."
+msgstr ""
+"Lisää yhden piirin tai lippukunnan vartiot laskentaan tai poimintaan, tai "
+"poistaa ne."
+
+#, python-format
+msgid "All of %(series)s in %(column)s"
+msgstr "Koko %(series)s: %(column)s"
+
+msgid ""
+"A ranking scores only its patrols, as if the others had not taken part (e.g. "
+"a district championship). A selection picks patrols from a ranking's results "
+"with their points and placements (e.g. rovers)."
+msgstr ""
+"Laskennassa pisteet lasketaan vain sen vartioiden kesken, ikään kuin muut "
+"eivät olisi osallistuneet (esim. piirinmestaruus). Poiminta poimii vartiot "
+"laskennan tuloksista pisteineen ja sijoituksineen (esim. vaeltajat)."
+
+msgid "Competition results"
+msgstr "Kisan tulokset"
+
+msgid "all patrols"
+msgstr "kaikki vartiot"
+
+msgid "Edit"
+msgstr "Muokkaa"
+
+msgid "New ranking"
+msgstr "Uusi laskenta"
+
+msgid "Add ranking"
+msgstr "Lisää laskenta"
+
+msgid "New selection"
+msgstr "Uusi poiminta"
+
+msgid "Add selection"
+msgstr "Lisää poiminta"
 
 msgid "Enter the code you got from the competition's results office."
 msgstr "Kirjoita kisan tulospalvelulta saamasi koodi."
@@ -1940,6 +2502,9 @@ msgstr "Tulosta"
 msgid "Projector screens' index page (for spectators)"
 msgstr "Heijastinnäkymien etusivu (yleisölle)"
 
+msgid "New rules: differences from old Kipa's calculation"
+msgstr "Uudet säännöt: erot vanhan Kipan laskentaan"
+
 msgid "Results by series"
 msgstr "Tulokset sarjoittain"
 
@@ -1974,15 +2539,6 @@ msgstr "Lisää vartio"
 msgid "Edit series"
 msgstr "Muokkaa sarjaa"
 
-msgid "Number"
-msgstr "Numero"
-
-msgid "Scout group"
-msgstr "Lippukunta"
-
-msgid "District"
-msgstr "Piiri"
-
 msgid "Status"
 msgstr "Tila"
 
@@ -1993,6 +2549,12 @@ msgstr "Keskeyttänyt tehtävästä %(n)s"
 #, python-format
 msgid "Outside the competition from task %(n)s"
 msgstr "Kilpailun ulkopuolella tehtävästä %(n)s"
+
+msgid "The competition's results"
+msgstr "Kisan tulokset"
+
+msgid "Also"
+msgstr "Myös"
 
 msgid "CSV for spreadsheets"
 msgstr "CSV taulukkolaskentaan"
@@ -2044,9 +2606,6 @@ msgstr "Poistetaanko %(name)s?"
 
 msgid "This cannot be undone. Make a backup first if you are unsure."
 msgstr "Poistoa ei voi perua. Ota ensin varmuuskopio, jos et ole varma."
-
-msgid "Cancel"
-msgstr "Peruuta"
 
 msgid "Save and add another"
 msgstr "Tallenna ja lisää seuraava"
@@ -2336,431 +2895,8 @@ msgstr "Sähköposti"
 msgid "Invited by"
 msgstr "Kutsuja"
 
+msgid "no tasks"
+msgstr "ei tehtäviä"
+
 msgid "No pending invitations."
 msgstr "Ei odottavia kutsuja."
-
-msgid "%(count)s patrols added to %(column)s."
-msgstr "%(count)s vartiota lisättiin: %(column)s."
-
-msgid "%(count)s patrols removed from %(column)s."
-msgstr "%(count)s vartiota poistettiin: %(column)s."
-
-msgid "%(count)s patrols were not added because they are not in the ranking the selection is picked from."
-msgstr "%(count)s vartiota jätettiin lisäämättä, koska ne eivät ole laskennassa, josta poiminta tehdään."
-
-msgid "%(name)s deleted."
-msgstr "%(name)s poistettiin."
-
-msgid "A ranking scores only its patrols, as if the others had not taken part (e.g. a district championship). A selection picks patrols from a ranking's results with their points and placements (e.g. rovers)."
-msgstr "Laskennassa pisteet lasketaan vain sen vartioiden kesken, ikään kuin muut eivät olisi osallistuneet (esim. piirinmestaruus). Poiminta poimii vartiot laskennan tuloksista pisteineen ja sijoituksineen (esim. vaeltajat)."
-
-msgid "Add all"
-msgstr "Lisää kaikki"
-
-msgid "Add ranking"
-msgstr "Lisää laskenta"
-
-msgid "Add selection"
-msgstr "Lisää poiminta"
-
-msgid "Adds the patrols of one district or scout group to a ranking or selection, or removes them."
-msgstr "Lisää yhden piirin tai lippukunnan vartiot laskentaan tai poimintaan, tai poistaa ne."
-
-msgid "All of %(series)s in %(column)s"
-msgstr "Koko %(series)s: %(column)s"
-
-msgid "Also"
-msgstr "Myös"
-
-msgid "Competition results"
-msgstr "Kisan tulokset"
-
-msgid "Competition results (all patrols)"
-msgstr "Kisan tulokset (kaikki vartiot)"
-
-msgid "District or scout group"
-msgstr "Piiri tai lippukunta"
-
-msgid "Edit"
-msgstr "Muokkaa"
-
-msgid "Every patrol is in the competition's results. A patrol can be in a selection only when it is in the ranking the selection is picked from."
-msgstr "Kaikki vartiot ovat kisan tuloksissa. Vartio voi olla poiminnassa vain, jos se on mukana laskennassa, josta poiminta tehdään."
-
-msgid "New ranking"
-msgstr "Uusi laskenta"
-
-msgid "New selection"
-msgstr "Uusi poiminta"
-
-msgid "Only the patrols in this ranking; the others are left out and do not affect the points."
-msgstr "Vain tämän laskennan vartiot. Muut on jätetty pois, eivätkä ne vaikuta pisteisiin."
-
-msgid "Patrols in rankings and selections"
-msgstr "Vartiot laskennoissa ja poiminnoissa"
-
-msgid "Picked from the competition's results: the same points and placements."
-msgstr "Poimittu kisan tuloksista: samat pisteet ja sijoitukset."
-
-msgid "Picked from the results of %(ranking)s: the same points and placements."
-msgstr "Poimittu laskennan %(ranking)s tuloksista: samat pisteet ja sijoitukset."
-
-msgid "Ranking %(name)s added."
-msgstr "Laskenta %(name)s lisättiin."
-
-msgid "Ranking or selection"
-msgstr "Laskenta tai poiminta"
-
-msgid "Rankings and selections"
-msgstr "Laskennat ja poiminnat"
-
-msgid "Remove all"
-msgstr "Poista kaikki"
-
-msgid "Saved."
-msgstr "Tallennettu."
-
-msgid "Selection %(name)s added."
-msgstr "Poiminta %(name)s lisättiin."
-
-msgid "The competition already has a ranking with this name."
-msgstr "Kisassa on jo samanniminen laskenta."
-
-msgid "The competition has no patrols yet."
-msgstr "Kisassa ei ole vielä vartioita."
-
-msgid "The competition has no rankings or selections yet."
-msgstr "Kisassa ei ole vielä laskentoja eikä poimintoja."
-
-msgid "The competition's results"
-msgstr "Kisan tulokset"
-
-msgid "This deletes the ranking %(name)s and its %(selections)s selections. The patrols and their results stay."
-msgstr "Tämä poistaa laskennan %(name)s ja sen %(selections)s poimintaa. Vartiot ja niiden tulokset säilyvät."
-
-msgid "This deletes the selection %(name)s. The patrols and their results stay."
-msgstr "Tämä poistaa poiminnan %(name)s. Vartiot ja niiden tulokset säilyvät."
-
-msgid "This ranking already has a selection with this name."
-msgstr "Laskennassa on jo samanniminen poiminta."
-
-msgid "all patrols"
-msgstr "kaikki vartiot"
-
-msgid "picked from"
-msgstr "poimitaan"
-
-msgid "ranking"
-msgstr "laskenta"
-
-msgid "rankings"
-msgstr "laskennat"
-
-msgid "selection"
-msgstr "poiminta"
-
-msgid "selections"
-msgstr "poiminnat"
-
-msgid "%(count)s rows with problems were skipped."
-msgstr "%(count)s riviä, joissa oli ongelmia, ohitettiin."
-
-msgid "(not in the file)"
-msgstr "(ei tiedostossa)"
-
-msgid "Add the patrols from a registration list: choose a file, or copy the rows from a spreadsheet and paste them. Next you choose which columns have the patrols' series, numbers and names, and see what will be added before anything is saved."
-msgstr "Lisää vartiot ilmoittautumislistasta: valitse tiedosto tai kopioi rivit taulukkolaskennasta ja liitä ne. Seuraavaksi valitset, missä sarakkeissa ovat vartioiden sarjat, numerot ja nimet, ja näet mitä lisätään, ennen kuin mitään tallennetaan."
-
-msgid "Can't read the Excel file."
-msgstr "Excel-tiedostoa ei voi lukea."
-
-msgid "Can't read the file. Save it as an Excel workbook (.xlsx) or as CSV."
-msgstr "Tiedostoa ei voi lukea. Tallenna se Excel-työkirjaksi (.xlsx) tai CSV-muotoon."
-
-msgid "Choose another file"
-msgstr "Valitse toinen tiedosto"
-
-msgid "Choose the series, or the column that has it."
-msgstr "Valitse sarja tai sarake, jossa sarja on."
-
-msgid "Columns"
-msgstr "Sarakkeet"
-
-msgid "Create the series that the competition does not have yet"
-msgstr "Luo sarjat, joita kisassa ei vielä ole"
-
-msgid "Each column can be used for one field only."
-msgstr "Kutakin saraketta voi käyttää vain yhteen tietoon."
-
-msgid "Import patrols"
-msgstr "Tuo vartiot"
-
-msgid "Importing patrols"
-msgstr "Vartioiden tuonti"
-
-msgid "Next"
-msgstr "Seuraava"
-
-msgid "No name."
-msgstr "Nimi puuttuu."
-
-msgid "No series."
-msgstr "Sarja puuttuu."
-
-msgid "Registration list"
-msgstr "Ilmoittautumislista"
-
-msgid "Row"
-msgstr "Rivi"
-
-msgid "Series of all patrols"
-msgstr "Kaikkien vartioiden sarja"
-
-msgid "Show what will be imported"
-msgstr "Näytä mitä tuodaan"
-
-msgid "The beginning of the file"
-msgstr "Tiedoston alku"
-
-msgid "The competition has no series %(name)s."
-msgstr "Kisassa ei ole sarjaa %(name)s."
-
-msgid "The file has no patrols."
-msgstr "Tiedostossa ei ole vartioita."
-
-msgid "The file has too many rows."
-msgstr "Tiedostossa on liikaa rivejä."
-
-msgid "The number is not a whole number."
-msgstr "Numero ei ole kokonaisluku."
-
-msgid "What will be imported"
-msgstr "Mitä tuodaan"
-
-msgid "When the file has no series column."
-msgstr "Kun tiedostossa ei ole sarjasaraketta."
-
-msgid "Without numbers the patrols get the next free numbers in their series."
-msgstr "Ilman numeroita vartiot saavat sarjansa seuraavat vapaat numerot."
-
-msgid "new"
-msgstr "uusi"
-
-msgid "%(n)s row has problems and is skipped."
-msgid_plural "%(n)s rows have problems and are skipped."
-msgstr[0] "%(n)s rivillä on ongelmia, ja se ohitetaan."
-msgstr[1] "%(n)s rivillä on ongelmia, ja ne ohitetaan."
-
-msgid "The file is not in this character encoding."
-msgstr "Tiedosto ei ole tässä merkistössä."
-
-msgid "Can't read the file with these settings."
-msgstr "Tiedostoa ei voi lukea näillä asetuksilla."
-
-msgid "The same as row %(line)s."
-msgstr "Sama kuin rivi %(line)s."
-
-msgid "Replaces row %(line)s, which had: %(values)s."
-msgstr "Korvaa rivin %(line)s, jossa oli: %(values)s."
-
-msgid "Replaced by row %(line)s."
-msgstr "Rivi %(line)s korvaa tämän."
-
-msgid "Number %(number)s is also in the series %(series)s (%(name)s)."
-msgstr "Numero %(number)s on myös sarjassa %(series)s (%(name)s)."
-
-msgid "A CSV file or an Excel workbook (.xlsx), e.g. exported from Kuksa."
-msgstr "CSV-tiedosto tai Excel-työkirja (.xlsx), esim. Kuksasta ladattu."
-
-msgid "Character encoding"
-msgstr "Merkistö"
-
-msgid "Western European (Windows-1252)"
-msgstr "Länsieurooppalainen (Windows-1252)"
-
-msgid "Separator"
-msgstr "Erotin"
-
-msgid "Semicolon (;)"
-msgstr "Puolipiste (;)"
-
-msgid "Comma (,)"
-msgstr "Pilkku (,)"
-
-msgid "Tab"
-msgstr "Sarkain"
-
-msgid "Space"
-msgstr "Välilyönti"
-
-msgid "Vertical bar (|)"
-msgstr "Pystyviiva (|)"
-
-msgid "Text delimiter"
-msgstr "Tekstin erotin"
-
-msgid "Double quote (\")"
-msgstr "Lainausmerkki (\")"
-
-msgid "Single quote (')"
-msgstr "Heittomerkki (')"
-
-msgid "(none)"
-msgstr "(ei mitään)"
-
-msgid "Rows to skip at the beginning"
-msgstr "Alusta ohitettavat rivit"
-
-msgid "Title and header rows. The last skipped row names the columns below."
-msgstr "Tiedoston alun otsikkorivit. Viimeinen ohitettu rivi nimeää alla olevat sarakkeet."
-
-msgid "%(created)s patrols added and %(updated)s updated. %(skipped)s were already in the competition and were skipped."
-msgstr "%(created)s vartiota lisättiin ja %(updated)s päivitettiin. %(skipped)s oli jo kisassa, ja ne ohitettiin."
-
-msgid "Row %(line)s, patrol %(number)s %(name)s: %(details)s"
-msgstr "Rivi %(line)s, vartio %(number)s %(name)s: %(details)s"
-
-msgid "…and %(count)s other rows with differing information."
-msgstr "…ja %(count)s muuta riviä, joiden tiedot poikkesivat."
-
-msgid "The file has only %(count)s rows."
-msgstr "Tiedostossa on vain %(count)s riviä."
-
-msgid "Reading the file"
-msgstr "Tiedoston lukeminen"
-
-msgid "Read the file again"
-msgstr "Lue tiedosto uudelleen"
-
-msgid "%(created)s new patrols, %(updated)s updated, %(skipped)s already in the competition and skipped."
-msgstr "%(created)s uutta vartiota, %(updated)s päivitetään, %(skipped)s on jo kisassa ja ohitetaan."
-
-msgid "replaces"
-msgstr "korvaa"
-
-msgid "already in the competition"
-msgstr "on jo kisassa"
-
-msgid "skipped"
-msgstr "ohitetaan"
-
-msgid "%(n)s row differs from the information already there. The file's information replaces the old: check the row marked below."
-msgid_plural "%(n)s rows differ from the information already there. The file's information replaces the old: check the rows marked below."
-msgstr[0] "%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: tarkista alla merkitty rivi."
-msgstr[1] "%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: tarkista alla merkityt rivit."
-
-msgid "Or paste the rows here"
-msgstr "Tai liitä rivit tähän"
-
-msgid "Select the cells in Excel or another spreadsheet program, copy them and paste here."
-msgstr "Valitse solut Excelissä tai muussa taulukkolaskentaohjelmassa, kopioi ne ja liitä tähän."
-
-msgid "Choose a file or paste the rows, not both."
-msgstr "Valitse tiedosto tai liitä rivit, älä molempia."
-
-msgid "Choose a file or paste the rows."
-msgstr "Valitse tiedosto tai liitä rivit."
-
-msgid "Pasted text"
-msgstr "Liitetty teksti"
-
-msgid "Tie-break 3 is used even when tie-break 2 is not set."
-msgstr "Kolmatta tasapistesääntöä käytetään, vaikka toista ei ole asetettu."
-
-msgid ""
-"A tie-break task without points (S, H, E, K, error) counts as the lowest "
-"score. Old Kipa then ignored all tie-breaks of the series."
-msgstr ""
-"Tasapistetehtävä ilman pisteitä (S, H, E, K, virhe) lasketaan pienimmäksi "
-"tulokseksi. Vanha Kipa jätti silloin sarjan kaikki tasapistesäännöt "
-"huomiotta."
-
-msgid ""
-"Patrols still equal after the tie-breaks share a placement (1, 1, 3), and "
-"only they are marked tied. Old Kipa numbered them 1, 2, 3 and marked every "
-"equal total."
-msgstr ""
-"Tasapistesääntöjen jälkeenkin tasan olevat vartiot jakavat sijoituksen (1, "
-"1, 3), ja vain ne merkitään tasapisteisiksi. Vanha Kipa numeroi ne 1, 2, 3 "
-"ja merkitsi kaikki samat yhteispisteet."
-
-msgid ""
-"Points above the task's max points count as the max points. Old Kipa left "
-"the whole task out of the total."
-msgstr ""
-"Tehtävän maksimipisteet ylittävät pisteet lasketaan maksimipisteinä. Vanha "
-"Kipa jätti koko tehtävän pois yhteispisteistä."
-
-msgid "Max points with decimals count in the series' max total."
-msgstr "Desimaaliset maksimipisteet lasketaan mukaan sarjan maksimisummaan."
-
-msgid ""
-"A patrol that dropped out gets K from the task whose number is its dropout "
-"task (differs from old Kipa only when task numbers have gaps)."
-msgstr ""
-"Keskeyttänyt vartio saa K:n siitä tehtävästä alkaen, jonka numero on sen "
-"keskeytystehtävä (eroaa vanhasta Kipasta vain, jos tehtävänumeroissa on "
-"aukkoja)."
-
-msgid ""
-"Jury points are rounded to 0.1, and jury markers (h, e) show as H and E; "
-"other text is an error."
-msgstr ""
-"Tuomarineuvoston pisteet pyöristetään 0,1:n tarkkuuteen, ja merkinnät (h, e) "
-"näkyvät H:na ja E:nä; muu teksti on virhe."
-
-msgid "New rules: differences"
-msgstr "Uudet säännöt: erot"
-
-msgid ""
-"How the results would change if old Kipa's quirks were fixed. The results "
-"are still calculated with old Kipa's rules; this page only compares."
-msgstr ""
-"Miten tulokset muuttuisivat, jos vanhan Kipan omituisuudet korjattaisiin. "
-"Tulokset lasketaan yhä vanhan Kipan säännöillä; tämä sivu vain vertailee."
-
-msgid "Rules"
-msgstr "Säännöt"
-
-msgid "Rule"
-msgstr "Sääntö"
-
-msgid "What changes"
-msgstr "Mikä muuttuu"
-
-msgid "Patrols affected"
-msgstr "Vartioita"
-
-msgid ""
-"A patrol can be affected by several rules. Unchecked tasks show S in both."
-msgstr ""
-"Sama vartio voi muuttua usean säännön vuoksi. Tarkistamattomat tehtävät "
-"näkyvät molemmissa S:nä."
-
-msgid "No differences: the new rules give the same results."
-msgstr "Ei eroja: uudet säännöt antavat samat tulokset."
-
-#, python-format
-msgid "Max total: %(old)s → %(new)s"
-msgstr "Maksimisumma: %(old)s → %(new)s"
-
-msgid "Old rules"
-msgstr "Vanhat säännöt"
-
-msgid "New rules"
-msgstr "Uudet säännöt"
-
-msgid "Changed tasks"
-msgstr "Muuttuneet tehtävät"
-
-msgid "Several rules together"
-msgstr "Usea sääntö yhdessä"
-
-msgid "together"
-msgstr "yhdessä"
-
-msgid "No differences."
-msgstr "Ei eroja."
-
-msgid "New rules: differences from old Kipa's calculation"
-msgstr "Uudet säännöt: erot vanhan Kipan laskentaan"

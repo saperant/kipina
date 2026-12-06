@@ -84,6 +84,14 @@ class Invitation(models.Model):
     role = models.CharField(
         _("role"), max_length=20, blank=True, help_text=_("Role in the competition.")
     )
+    tasks_limited = models.BooleanField(_("limited to tasks"), default=False)
+    tasks = models.ManyToManyField(
+        "competitions.Task",
+        blank=True,
+        related_name="invitations",
+        verbose_name=_("tasks"),
+        help_text=_("A judge invited for these tasks only."),
+    )
     can_create_competitions = models.BooleanField(_("may create competitions"), default=False)
     created_at = models.DateTimeField(_("created"), auto_now_add=True)
     expires_at = models.DateTimeField(_("expires"))

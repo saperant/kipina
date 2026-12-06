@@ -14,7 +14,14 @@ from accounts.services import create_and_send_invitation
 
 from .access import Perm, forget_access_codes, remember_access_code, visible_competitions
 from .decorators import competition_view
-from .forms import AccessCodeForm, AddMemberForm, ChangeRoleForm, CompetitionForm, RedeemCodeForm
+from .forms import (
+    AccessCodeForm,
+    AddMemberForm,
+    ChangeRoleForm,
+    CompetitionForm,
+    MemberTasksForm,
+    RedeemCodeForm,
+)
 from .models import AccessCode, Membership, Role
 
 
@@ -84,11 +91,12 @@ def competition_delete(request, competition, access):
 @competition_view(Perm.MANAGE_ACCESS)
 def members(request, competition, access):
     roles = access.assignable_roles
-    form = AddMemberForm(request.POST or None, roles=roles)
+    form = AddMemberForm(request.POST or None, roles=roles, competition=competition)
     created_invitation = None
     if form.is_valid():
         role = Role(form.cleaned_data["role"])
         user = form.cleaned_data["user"]
+        tasks = form.cleaned_data["tasks"] if role == Role.JUDGE else []
         if user is not None:
             membership = Membership.objects.filter(competition=competition, user=user).first()
             if membership and not access.can_assign(membership.role):
@@ -96,11 +104,15 @@ def members(request, competition, access):
             elif membership:
                 membership.role = role
                 membership.save(update_fields=["role"])
+                membership.set_tasks(tasks)
                 messages.success(
                     request, _("%(user)s is now %(role)s.") % {"user": user, "role": role.label}
                 )
             else:
-                Membership.objects.create(competition=competition, user=user, role=role)
+                membership = Membership.objects.create(
+                    competition=competition, user=user, role=role
+                )
+                membership.set_tasks(tasks)
                 messages.success(
                     request, _("%(user)s added as %(role)s.") % {"user": user, "role": role.label}
                 )
@@ -110,11 +122,16 @@ def members(request, competition, access):
             email=form.cleaned_data["identifier"],
             competition=competition,
             role=role,
+            tasks=tasks,
         )
         created_invitation = {"invitation": invitation, "url": url, "emailed": emailed}
-        form = AddMemberForm(roles=roles)
+        form = AddMemberForm(roles=roles, competition=competition)
 
-    memberships = competition.memberships.select_related("user").order_by("role", "user__username")
+    memberships = (
+        competition.memberships.select_related("user")
+        .prefetch_related("tasks__series")
+        .order_by("role", "user__username")
+    )
     rows = [
         {
             "membership": m,
@@ -132,7 +149,9 @@ def members(request, competition, access):
             "rows": rows,
             "form": form,
             "created_invitation": created_invitation,
-            "pending_invitations": Invitation.objects.pending().filter(competition=competition),
+            "pending_invitations": Invitation.objects.pending()
+            .filter(competition=competition)
+            .prefetch_related("tasks__series"),
         },
     )
 
@@ -152,8 +171,33 @@ def member_change_role(request, competition, access, pk):
     if form.is_valid():
         membership.role = form.cleaned_data["role"]
         membership.save(update_fields=["role"])
+        if membership.role != Role.JUDGE:
+            membership.set_tasks([])  # only judges are limited to tasks
         messages.success(request, _("Role changed."))
     return redirect("competitions:members", slug=competition.slug)
+
+
+@competition_view(Perm.MANAGE_ACCESS)
+def member_tasks(request, competition, access, pk):
+    """Limit a judge membership to chosen tasks (or lift the limit)."""
+    membership = _editable_membership(request, competition, access, pk)
+    if membership.role != Role.JUDGE:
+        messages.error(request, _("Only judges can be limited to tasks."))
+        return redirect("competitions:members", slug=competition.slug)
+    form = MemberTasksForm(
+        request.POST if request.method == "POST" else None,
+        competition=competition,
+        initial={"tasks": list(membership.tasks.all()) if membership.tasks_limited else []},
+    )
+    if form.is_valid():
+        membership.set_tasks(form.cleaned_data["tasks"])
+        messages.success(request, _("Tasks of %(user)s saved.") % {"user": membership.user})
+        return redirect("competitions:members", slug=competition.slug)
+    return render(
+        request,
+        "competitions/member_tasks.html",
+        {"competition": competition, "access": access, "membership": membership, "form": form},
+    )
 
 
 @require_POST

@@ -13,13 +13,19 @@ def invitation_url(request, token):
     return request.build_absolute_uri(reverse("accounts:invitation", kwargs={"token": token}))
 
 
-def create_and_send_invitation(request, *, email, **kwargs):
+def create_and_send_invitation(request, *, email, tasks=(), **kwargs):
     """Create an invitation and email it if email is configured.
 
-    Returns ``(invitation, url, emailed)``. The URL must be shown to the
-    inviter when it was not emailed, as it cannot be recovered later.
+    ``tasks`` limits an invited judge to those tasks. Returns
+    ``(invitation, url, emailed)``. The URL must be shown to the inviter when
+    it was not emailed, as it cannot be recovered later.
     """
-    invitation, token = Invitation.create(email=email, invited_by=request.user, **kwargs)
+    tasks = list(tasks)
+    invitation, token = Invitation.create(
+        email=email, invited_by=request.user, tasks_limited=bool(tasks), **kwargs
+    )
+    if tasks:
+        invitation.tasks.set(tasks)
     url = invitation_url(request, token)
     emailed = False
     if settings.EMAIL_ENABLED:
@@ -52,10 +58,27 @@ def accept_invitation(invitation, user):
             user=user,
             defaults={"role": invitation.role},
         )
-        # Never downgrade an existing membership through an invitation.
-        if not created and ROLE_RANK[Role(invitation.role)] > ROLE_RANK[Role(membership.role)]:
+        tasks = list(invitation.tasks.all()) if invitation.tasks_limited else []
+        limited = invitation.role == Role.JUDGE and invitation.tasks_limited
+        if created:
+            if limited:
+                membership.tasks_limited = True
+                membership.save(update_fields=["tasks_limited"])
+                membership.tasks.set(tasks)
+        elif ROLE_RANK[Role(invitation.role)] > ROLE_RANK[Role(membership.role)]:
             membership.role = invitation.role
             membership.save(update_fields=["role"])
+            membership.set_tasks(tasks)
+            if limited and not tasks:  # the invited-for tasks were deleted meanwhile
+                membership.tasks_limited = True
+                membership.save(update_fields=["tasks_limited"])
+        elif membership.role == invitation.role == Role.JUDGE and membership.tasks_limited:
+            # Never narrow an existing membership through an invitation:
+            # an unlimited invitation lifts the limit, a limited one adds tasks.
+            if limited:
+                membership.tasks.add(*tasks)
+            else:
+                membership.set_tasks([])
     invitation.accepted_at = timezone.now()
     invitation.accepted_by = user
     invitation.save(update_fields=["accepted_at", "accepted_by"])

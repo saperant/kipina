@@ -82,6 +82,30 @@ who can set a password in the admin or with `manage.py changepassword`.
 * Nobody can change their own role or remove themselves through the members
   page (use *Leave competition*). The last owner cannot leave.
 
+## Judges limited to tasks
+
+A judge *membership* can be limited to chosen tasks, like an access code
+(`Membership.tasks`, set with `Membership.set_tasks()`). Owners and organisers
+choose the tasks when adding a judge or later on the members page
+(*Limit tasks*). A limited judge sees and may enter only those tasks; viewing
+results is not limited.
+
+* Only judges are limited. Changing the role to anything else removes the
+  limit, and owners, organisers and superusers are never limited.
+* Unlike access codes, the limit is a flag (`tasks_limited`) next to the task
+  list. If all of a judge's tasks are deleted the judge may enter **nothing**,
+  instead of silently gaining every task.
+* An invitation can carry the same limit (`Invitation.tasks`). Accepting it
+  never narrows an existing membership: an unlimited invitation lifts a
+  judge's limit, a limited one adds its tasks, and a limited invitation does
+  not limit an unlimited judge.
+* Replacing a competition from a backup relinks the limit to the tasks with
+  the same series and task name; tasks that are not found drop out (with a
+  warning) and the judge stays limited.
+* A visitor may enter a task if their membership **or** any redeemed code
+  allows it, so a limited judge who redeems an unlimited judge code may enter
+  every task.
+
 ## Access codes
 
 For checkpoint judges who should not need an account. An owner or organiser
@@ -94,7 +118,8 @@ A judge code can be **limited to chosen tasks** (e.g. one checkpoint's
 task); with none chosen it allows entry for all tasks. A code limited to one
 task opens that task's entry grid directly when redeemed, which makes a
 printed QR code at the checkpoint a one-step login. Members' rights are never
-limited by codes they redeem.
+limited by codes they redeem (a member is limited only by their own
+membership, see above).
 
 Redeeming a code stores the code's id in the browser session. Every request
 re-checks that the code is still valid, so **revoking a code takes effect
@@ -118,5 +143,4 @@ When adding a feature, add a `Perm` if none fits, map it to roles in
 
 ## Planned
 
-* Limit judge *memberships* to specific tasks (access codes already can be).
 * SSO and two-factor authentication via django-allauth, when needed.
