@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "Page not found" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "Page not found" %}</h1>
+  <p>{% translate "There is no such page. The address may be mistyped, or the competition, series or task has been deleted." %}</p>
+  <p><a href="{% url 'competitions:list' %}">{% translate "Competitions" %}</a></p>
+</article>
+{% endblock %}

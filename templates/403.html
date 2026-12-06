@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load i18n %}
+{% block title %}{% translate "No access" %}{% endblock %}
+{% block content %}
+<article class="narrow">
+  <h1>{% translate "No access" %}</h1>
+  <p>{% translate "You do not have permission to open this page." %}</p>
+  <p>{% translate "An access code may allow entering results only for some tasks. Ask the results office if you need more." %}</p>
+  <p><a href="{% url 'competitions:list' %}">{% translate "Competitions" %}</a>{% if not user.is_authenticated %} · <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">{% translate "Log in" %}</a>{% endif %} · <a href="{% url 'competitions:redeem_code' %}">{% translate "Access code" %}</a></p>
+</article>
+{% endblock %}
