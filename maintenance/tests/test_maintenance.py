@@ -128,3 +128,19 @@ def test_unknown_action_and_get_are_rejected(admin_client):
 def test_backup_refuses_to_run_inside_transaction():
     with pytest.raises(RuntimeError):
         backup.create_backup()
+
+
+def test_version_comes_from_pyproject_when_not_installed(tmp_path, settings, monkeypatch):
+    from importlib.metadata import PackageNotFoundError
+
+    from maintenance import status
+
+    def not_installed(name):
+        raise PackageNotFoundError(name)
+
+    monkeypatch.setattr(status, "version", not_installed)
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "kipina"\nversion = "1.2.3"\n')
+    settings.BASE_DIR = tmp_path
+    assert status.kipina_version() == "1.2.3"
+    (tmp_path / "pyproject.toml").unlink()
+    assert status.kipina_version() == "dev"

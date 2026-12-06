@@ -33,6 +33,12 @@ To work against PostgreSQL: `uv sync --extra postgres` and
 * New UI strings must be translated (`docs/ui.md#translations`); a test
   enforces it.
 * Adding a dependency needs a reason in the commit message.
+* Releases: set `version` in `pyproject.toml`, commit, then tag the commit
+  `v<version>` (e.g. `v0.1.0`) and push the tag. CI publishes the image as
+  `0.1.0` and `0.1`. The maintenance page shows the version from
+  `pyproject.toml`, since Kipinä runs from a checkout, not an installed
+  package. Before a release, rehearse a competition on the laptop setup
+  (`docs/deployment.md`).
 
 ## Layout
 

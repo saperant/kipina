@@ -1,6 +1,7 @@
 """System status shown on the admin maintenance page."""
 
 import platform
+import tomllib
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
@@ -17,9 +18,16 @@ from competitions.models import AccessCode, Competition
 
 
 def kipina_version():
+    """The installed package's version, else the one in ``pyproject.toml``
+    (Kipinä runs from a source checkout and is not installed as a package)."""
     try:
         return version("kipina")
     except PackageNotFoundError:
+        pass
+    try:
+        with open(Path(settings.BASE_DIR) / "pyproject.toml", "rb") as file:
+            return tomllib.load(file)["project"]["version"]
+    except (OSError, KeyError, tomllib.TOMLDecodeError):
         return "dev"
 
 
