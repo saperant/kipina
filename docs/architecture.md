@@ -134,8 +134,9 @@ See [deployment.md](deployment.md).
 
 * Formula language: keep the legacy syntax as the user-facing language, or a
   cleaner syntax with automatic translation of imported formulas.
-* Whether imported competitions reproduce legacy results exactly, or use fixed
-  rules with a difference report.
+* Whether competitions can switch to the "new rules" profile. The profile and
+  its difference report exist (scoring.md); results are still always
+  calculated with the legacy rules.
 * Task-scoped judge memberships (access codes can already be limited to
   tasks).
 * Organisations (multi-tenancy) above competitions, if a hosted instance

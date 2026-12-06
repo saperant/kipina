@@ -75,3 +75,11 @@ def input_name(index):
 def spaced(name):
     """A task name for reading: underscores (needed in formulas) as spaces."""
     return (name or "").replace("_", " ")
+
+
+@register.filter
+def rule_code(name):
+    """The code (R1, R2, …) of a rule switch of ``scoring.rules``."""
+    from scoring.rules import CODES
+
+    return CODES.get(name, name)

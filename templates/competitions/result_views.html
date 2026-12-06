@@ -34,4 +34,5 @@
 </section>
 {% endfor %}
 <p><small><a href="{% url 'competitions:screen_index' slug=competition.slug %}" target="_blank" rel="noopener">{% translate "Projector screens' index page (for spectators)" %}</a></small></p>
+{% if "edit_setup" in access.permissions %}<p><small><a href="{% url 'competitions:new_rules' slug=competition.slug %}">{% translate "New rules: differences from old Kipa's calculation" %}</a></small></p>{% endif %}
 {% endblock %}

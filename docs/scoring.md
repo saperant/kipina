@@ -37,6 +37,8 @@ model (Series, Patrol, Task, SubTask, InputDef, InputValue, JuryResult)
 | `evaluator.py` | Tree evaluation, error mapping (`S` / `None`), memoisation |
 | `legacy_formula.py` | Parameter substitution, `muk`/`suor` shortcuts, relative → absolute names |
 | `calculate.py` | One series: cells, post-processing, totals, ranking |
+| `rules.py` | Profiles: `LEGACY` (old Kipa) and `NEW` (new rules), one switch per fix |
+| `compare.py` | Difference report between the two profiles |
 | `legacy_xml.py` | Reads legacy XML backups (safely, with defusedxml) into the model |
 | `golden.py` | Snapshot format and comparison with legacy results |
 
@@ -131,10 +133,55 @@ data version and aren't cached; the calculation is small. Saving a cell
 re-renders every test patrol's points (out of band), since each patrol's
 points can depend on the others (medians).
 
-## Planned
+## Profiles: legacy and new rules (`scoring/rules.py`, `scoring/compare.py`)
 
-* A "new rules" profile that fixes the quirks in legacy/kipa-spec/07
-  (C1–C16), with a report of differences against the legacy profile.
+`calculate_series(competition, series, rules=LEGACY)` takes a profile.
+`LEGACY` is old Kipa exactly (the golden tests use it, and so does every
+results page). `NEW` ("Uudet säännöt") fixes old Kipa's post-processing
+quirks. The formula language and the evaluated cells are the same in both:
+a profile only changes what happens after the formulas
+(`evaluate_cells` → post-processing), so the formulas are evaluated once
+and the report post-processes the same cells with each profile.
+
+Each fix is a separate switch of `Rules`:
+
+| Code | Switch | Legacy | New rules |
+|---|---|---|---|
+| R1 | `tie_break_3_alone` | tie-break 3 is ignored unless tie-break 2 is set | used on its own |
+| R2 | `tie_break_robust` | one non-number tie-break cell (S, H, E, K, error), or two patrols equal in every *set* tie-break, makes the sort fail and drops all tie-breaks of the series | a cell without points is the lowest value; unset tie-breaks are skipped |
+| R3 | `shared_placement` | placements 1, 2, 3 for equal totals; every equal total marked `!`, even when a tie-break separated them | patrols equal in total and every tie-break share a placement (1, 1, 3) and only they are marked |
+| R4 | `over_max_capped` | score above max points shows `x (?)` and the task counts 0 in the total | counts as the max points; `SeriesResult.capped` lists the cells |
+| R5 | `decimal_max_points` | max points with decimals are left out of the max total | counted (Decimal) |
+| R6 | `dropout_by_number` | `K` from the dropout number used as a *position* | from the first task whose number is at least the dropout number (as the reference sets already do); differs only with gaps in task numbers |
+| R7 | `jury_rounded` | jury points as entered (not rounded); other text shown as is and not counted | rounded to 0.1 half up; `h`/`e`/`kesk` become `H`/`E`/`K`; other text is an error cell |
+
+Every profile other than legacy also ranks patrols outside the competition
+and dropped-out patrols in separate groups (what `results.split_out` does to
+legacy results), so `split_out` returns such results unchanged.
+
+Not changed by new rules: unchecked tasks still show `S` (checking is a
+workflow feature, not a quirk); the formula language, value types and
+rounding of formula results are identical. Tie-break settings stay task
+*positions* (Kipinä stores and maintains them so; the importer warns when an
+old backup's position and number differ).
+
+`compare_series(competition, series)` returns a `SeriesComparison`: the
+legacy result (through `legacy_display`, i.e. `split_out` on the Django side),
+the new result, and a `PatrolDifference` for every patrol whose group,
+placement, tie mark, total or cells change, with the switches that cause it
+on their own (legacy rules plus that one switch). A difference that only
+switches together cause has no cause listed ("together" on the page).
+
+The page `/c/<slug>/new-rules/` (organisers, `EDIT_SETUP`; linked from
+*Result views*) shows the report for every series, cached per series like
+results. On the 41 test fixtures the new rules change 23 series; most
+differences are shared placements (R3).
+
+Old Kipa's spec (legacy/kipa-spec/07, C1–C16) is not in the repository; the
+switches above were derived from the legacy code paths in `calculate.py`.
+A per-competition choice of profile (results calculated with new rules) is
+not implemented yet: results, screens, CSV, test patrols, the task editor's
+preview and backups would all need to follow it.
 
 ## Regenerating golden results
 

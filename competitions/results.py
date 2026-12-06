@@ -254,7 +254,10 @@ def split_out(result):
     others. Here the patrols that dropped out get their own group after the
     ones outside the competition; each keeps its order by points, the
     placements continue after the competing patrols, and a tie is marked
-    only between patrols of the same group."""
+    only between patrols of the same group. Results of other profiles than
+    legacy are already grouped so by the engine and are returned as they are."""
+    if not result.rules.is_legacy:
+        return result
     inside = [row for row in result.rows if row.group == INSIDE]
     rest = [row for row in result.rows if row.group != INSIDE]
     outside = [row for row in rest if row.patrol.dropped_out_from is None]

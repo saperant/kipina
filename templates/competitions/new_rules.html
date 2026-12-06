@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load i18n guide results %}
+{% block title %}{% translate "New rules: differences" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "results" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{% translate "New rules: differences" %}</h1>
+  <p>{% translate "How the results would change if old Kipa's quirks were fixed. The results are still calculated with old Kipa's rules; this page only compares." %}</p>
+</hgroup>
+<section>
+  <h2>{% translate "Rules" %}</h2>
+  <table class="new-rules-list">
+    <thead><tr><th scope="col">{% translate "Rule" %}</th><th scope="col">{% translate "What changes" %}</th><th scope="col" class="num">{% translate "Patrols affected" %}</th></tr></thead>
+    <tbody>
+    {% for rule in rules %}<tr><th scope="row">{{ rule.code }}</th><td>{{ rule.text }}</td><td class="num">{{ rule.count }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="muted"><small>{% translate "A patrol can be affected by several rules. Unchecked tasks show S in both." %}</small></p>
+</section>
+{% if not changed %}<p><strong>{% translate "No differences: the new rules give the same results." %}</strong></p>{% endif %}
+{% for section in sections %}{% with comparison=section.comparison %}
+<section class="new-rules-series">
+  <h2><a href="{% url 'competitions:series_results' slug=competition.slug series_pk=section.series.pk %}">{{ section.series.name }}</a></h2>
+  {% if comparison.max_total_changed %}<p>{% blocktranslate with old=comparison.legacy.max_total new=comparison.new.max_total %}Max total: {{ old }} → {{ new }}{% endblocktranslate %}</p>{% endif %}
+  {% if comparison.patrols %}
+  <div class="table-scroll">
+  <table class="new-rules-diff">
+    <thead><tr>
+      <th scope="col">{% translate "Patrol" %}</th>
+      <th scope="col">{% translate "Old rules" %}</th>
+      <th scope="col">{% translate "New rules" %}</th>
+      <th scope="col">{% translate "Changed tasks" %}</th>
+      <th scope="col">{% translate "Rule" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for diff in comparison.patrols %}
+      <tr>
+        <th scope="row"><span class="patrol-number">{{ diff.patrol.number }}</span> {{ diff.patrol.name }}</th>
+        <td>{% if diff.legacy.tie %}!{% endif %}{{ diff.legacy.placement }}. · {{ diff.legacy.total|cell }}</td>
+        <td>{% if diff.new.tie %}!{% endif %}{% if diff.placement_changed %}<strong>{{ diff.new.placement }}.</strong>{% else %}{{ diff.new.placement }}.{% endif %} · {% if diff.total_changed %}<strong>{{ diff.new.total|cell }}</strong>{% else %}{{ diff.new.total|cell }}{% endif %}</td>
+        <td>{% for change in diff.cells %}{{ change.task.number }}. {{ change.task.name }}: {{ change.legacy|cell }} → {{ change.new|cell }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="muted">–</span>{% endfor %}</td>
+        <td>{% for name in diff.causes %}{{ name|rule_code }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted" title="{% translate 'Several rules together' %}">{% translate "together" %}</span>{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% elif not comparison.max_total_changed %}<p class="muted">{% translate "No differences." %}</p>{% endif %}
+</section>
+{% endwith %}{% empty %}
+<p class="muted">{% translate "This competition has no series yet." %}</p>
+{% endfor %}
+{% endblock %}
