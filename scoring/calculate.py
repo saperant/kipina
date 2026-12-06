@@ -3,9 +3,12 @@
 This implements the *legacy profile*: the rules of old Kipa, including the
 quirks listed in legacy/kipa-spec/07 (unchecked tasks show S, an over-max
 score is dropped from the total, tie-break settings are task positions, …),
-so that imported competitions give exactly the old results.
+so that imported competitions give exactly the old results. Other profiles
+(``scoring.rules``) change the post-processing after the formulas have been
+evaluated; with the default ``LEGACY`` rules the code paths are the legacy ones.
 """
 
+import contextlib
 import operator
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -13,6 +16,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from .evaluator import Evaluation, compile_formula
 from .legacy_formula import task_formula
+from .rules import LEGACY, Rules
 from .runtime import Num, Set
 
 TENTH = Decimal("0.1")
@@ -33,6 +37,9 @@ class SeriesResult:
     series: object
     max_total: int
     rows: list = field(default_factory=list)
+    rules: Rules = LEGACY
+    #: (patrol id, task id) of scores lowered to the task's max points (new rules)
+    capped: set = field(default_factory=set)
 
 
 class _Inputs:
@@ -110,15 +117,18 @@ def variable_tree(series, inputs):
     return Set(tasks)
 
 
-def calculate_series(competition, series):
+def evaluate_cells(competition, series):
+    """Evaluate every task formula for every patrol, rounded to 0.1.
+
+    This is the expensive part and the same in every profile, so the
+    difference report evaluates once and post-processes with each profile.
+    Returns ``(inputs, table)``; ``table[patrol][task]`` is a cell value."""
     inputs = _Inputs(competition)
-    patrols = series.patrols
-    tasks = series.tasks
     evaluation = Evaluation(variable_tree(series, inputs))
-    compiled = [compile_formula(task_formula(task)) for task in tasks]
+    compiled = [compile_formula(task_formula(task)) for task in series.tasks]
 
     table = []
-    for patrol in patrols:
+    for patrol in series.patrols:
         row = []
         for formula in compiled:
             value = evaluation.evaluate(formula, str(patrol.number))
@@ -129,6 +139,18 @@ def calculate_series(competition, series):
                     value = None
             row.append(value)
         table.append(row)
+    return inputs, table
+
+
+def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
+    """Results of ``series`` under ``rules`` (default: the legacy profile).
+
+    ``evaluated`` is a result of :func:`evaluate_cells` to reuse."""
+    inputs, evaluated_table = evaluated or evaluate_cells(competition, series)
+    table = [list(row) for row in evaluated_table]  # post-processing changes cells
+    patrols = series.patrols
+    tasks = series.tasks
+    capped = set()
 
     moved = []
     for i, patrol in enumerate(patrols):
@@ -144,18 +166,32 @@ def calculate_series(competition, series):
                 cells[t] = "S"
         if patrol.dropped_out_from is not None or patrol.outside_from is not None:
             if patrol.dropped_out_from is not None:
-                for t in range(patrol.dropped_out_from - 1, len(cells)):
-                    cells[t] = "K"
+                if rules.dropout_by_number:
+                    for t, task in enumerate(tasks):
+                        if task.number >= patrol.dropped_out_from:
+                            cells[t] = "K"
+                else:
+                    for t in range(patrol.dropped_out_from - 1, len(cells)):
+                        cells[t] = "K"
             moved.append(i)
         for t, task in enumerate(tasks):
             jury = inputs.jury.get((patrol.id, task.id))
             if jury:
+                if rules.jury_rounded:
+                    cells[t] = _jury_cell(jury[0].points)
+                    continue
                 try:
                     cells[t] = Decimal(jury[0].points)
                 except Exception:  # noqa: BLE001 - legacy keeps the raw text
                     cells[t] = jury[0].points
         for t, task in enumerate(tasks):
             points = cells[t]
+            if rules.over_max_capped:
+                limit = _decimal(task.max_points)
+                if type(points) is Decimal and limit is not None and points > limit:
+                    cells[t] = limit
+                    capped.add((patrol.id, task.id))
+                continue
             if points and type(points) is not str and task.max_points != "":  # noqa: SIM102
                 if points > float(task.max_points):
                     cells[t] = str(cells[t]) + " (?)"
@@ -165,34 +201,133 @@ def calculate_series(competition, series):
                 total += cell
         table[i] = [patrol, total, *cells]
 
-    inside = [row for i, row in enumerate(table) if i not in moved]
-    outside = [row for i, row in enumerate(table) if i in moved]
-
     max_total = 0
     for task in tasks:
+        if rules.decimal_max_points:
+            max_total += _decimal(task.max_points) or 0
+            continue
         try:
             if int(task.max_points):
                 max_total += int(task.max_points)
         except Exception:  # noqa: BLE001, S112 - legacy skips non-integers
             continue
 
-    ties = _rank(series, inside, outside)
-    result = SeriesResult(series=series, max_total=max_total)
+    result = SeriesResult(series=series, max_total=max_total, rules=rules, capped=capped)
+    if rules.is_legacy:
+        inside = [row for i, row in enumerate(table) if i not in moved]
+        outside = [row for i, row in enumerate(table) if i in moved]
+        ties = _rank(series, inside, outside)
+        placement = 1
+        for group, rows in (("mukana", inside), ("ulkona", outside)):
+            for row in rows:
+                result.rows.append(
+                    ResultRow(
+                        patrol=row[0],
+                        group=group,
+                        placement=placement,
+                        tie=id(row) in ties,
+                        total=row[1],
+                        cells=row[2:],
+                    )
+                )
+                placement += 1
+        return result
+
+    groups = {"mukana": [], "ulkona": [], "keskeyttanyt": []}
+    for i, row in enumerate(table):
+        if i not in moved:
+            groups["mukana"].append(row)
+        elif row[0].dropped_out_from is not None:
+            groups["keskeyttanyt"].append(row)
+        else:
+            groups["ulkona"].append(row)
     placement = 1
-    for group, rows in (("mukana", inside), ("ulkona", outside)):
-        for row in rows:
+    for group, rows in groups.items():
+        for row, place, tie in _rank_rows(series, rows, rules):
             result.rows.append(
                 ResultRow(
                     patrol=row[0],
                     group=group,
-                    placement=placement,
-                    tie=id(row) in ties,
+                    placement=placement + place,
+                    tie=tie,
                     total=row[1],
                     cells=row[2:],
                 )
             )
-            placement += 1
+        placement += len(rows)
     return result
+
+
+def _decimal(text):
+    """``text`` as a Decimal (decimal comma accepted), or None."""
+    try:
+        value = Decimal(str(text).strip().replace(",", "."))
+    except InvalidOperation:
+        return None
+    return value if value.is_finite() else None
+
+
+_JURY_MARKERS = {"h": "H", "e": "E", "kesk": "K", "k": "K", "s": "S"}
+
+
+def _jury_cell(text):
+    """A jury decision as a cell (new rules): rounded points, a marker or an error."""
+    marker = _JURY_MARKERS.get(str(text).strip().lower())
+    if marker:
+        return marker
+    value = _decimal(text)
+    if value is None:
+        return None
+    try:
+        return value.quantize(TENTH, rounding=ROUND_HALF_UP)
+    except InvalidOperation:
+        return None
+
+
+def _rank_rows(series, rows, rules):
+    """Sort one group's rows (rules other than legacy).
+
+    Yields ``(row, place in group from 0, tied)``."""
+    t1, t2, t3 = series.tie_break
+    if not (rules.tie_break_3_alone or t2):
+        t3 = None
+    settings = [t for t in (t1, t2, t3) if t]
+
+    if rules.tie_break_robust:
+
+        def key(row):
+            values = []
+            for setting in settings:
+                cell = row[1 + setting] if 1 + setting < len(row) else None
+                values.append((1, cell) if type(cell) is Decimal else (0, 0))
+            return (row[1], *values)
+
+        rows.sort(key=key, reverse=True)
+    else:
+        key = None
+        indices = [t + 1 if t else 0 for t in (t1, t2, t3)]
+        rows.sort(key=operator.itemgetter(1), reverse=True)
+        # As legacy: a failing comparison keeps the order by total alone.
+        with contextlib.suppress(Exception):
+            rows.sort(key=operator.itemgetter(1, *indices), reverse=True)
+
+    if not rules.shared_placement:
+        for i, row in enumerate(rows):
+            tied = any(0 <= j < len(rows) and rows[j][1] == row[1] for j in (i - 1, i + 1))
+            yield row, i, tied
+        return
+
+    def same(a, b):
+        if key is not None:
+            return key(a) == key(b)
+        return a[1] == b[1] and all(a[1 + s] == b[1 + s] for s in settings if 1 + s < len(a))
+
+    place = 0
+    for i, row in enumerate(rows):
+        if i == 0 or not same(rows[i - 1], row):
+            place = i
+        tied = (i > 0 and same(rows[i - 1], row)) or (i + 1 < len(rows) and same(rows[i + 1], row))
+        yield row, place, tied
 
 
 def _rank(series, inside, outside):
