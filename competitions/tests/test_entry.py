@@ -254,7 +254,7 @@ def two_tasks(db, user):
 def test_task_scoped_code_enters_only_its_task(client, two_tasks):
     competition, tasks = two_tasks
     code_obj, code = AccessCode.create(competition=competition, label="Rasti 1")
-    code_obj.tasks.set([tasks[0]])
+    code_obj.set_tasks([tasks[0]])
     response = client.post(reverse("competitions:redeem_code"), {"code": code})
     # A single-task code goes straight to that task's grid.
     assert response.url == reverse(
@@ -280,7 +280,7 @@ def test_task_scoped_code_enters_only_its_task(client, two_tasks):
 def test_members_are_not_limited_by_codes(client, user, two_tasks):
     competition, tasks = two_tasks
     code_obj, code = AccessCode.create(competition=competition, label="Rasti 1")
-    code_obj.tasks.set([tasks[0]])
+    code_obj.set_tasks([tasks[0]])
     client.force_login(user)
     client.post(reverse("competitions:redeem_code"), {"code": code})
     other = reverse(

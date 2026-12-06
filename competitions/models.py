@@ -175,6 +175,9 @@ class AccessCode(models.Model):
     expires_at = models.DateTimeField(_("expires"), null=True, blank=True)
     revoked_at = models.DateTimeField(_("revoked"), null=True, blank=True)
     last_used_at = models.DateTimeField(_("last used"), null=True, blank=True)
+    # As for memberships, the flag says whether the code is limited, so that
+    # deleting its tasks never turns it into a code for every task.
+    tasks_limited = models.BooleanField(_("limited to tasks"), default=False)
     tasks = models.ManyToManyField(
         "Task",
         blank=True,
@@ -206,6 +209,14 @@ class AccessCode(models.Model):
         if len(normalised) != ACCESS_CODE_LENGTH:
             return None
         return cls.objects.usable().filter(code_hash=hash_token(normalised)).first()
+
+    def set_tasks(self, tasks):
+        """Limit the code to ``tasks``; an empty list removes the limit."""
+        tasks = list(tasks)
+        if self.tasks_limited != bool(tasks):
+            self.tasks_limited = bool(tasks)
+            self.save(update_fields=["tasks_limited"])
+        self.tasks.set(tasks)
 
     @property
     def is_usable(self):

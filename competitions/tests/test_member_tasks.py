@@ -321,3 +321,23 @@ def test_admin_shows_the_limit_read_only(client, make_user, two_tasks, judge):
     client.force_login(admin)
     url = reverse("admin:competitions_competition_change", args=[competition.pk])
     assert client.get(url).status_code == 200
+
+
+def test_deleting_the_tasks_of_a_code_never_widens_it(client, two_tasks):
+    competition, tasks = two_tasks
+    code_obj, code = AccessCode.create(competition=competition, label="Rasti 1")
+    code_obj.set_tasks([tasks[0]])
+    client.post(reverse("competitions:redeem_code"), {"code": code})
+    tasks[0].delete()
+    assert client.get(entry_url(competition, tasks[1])).status_code == 403
+    assert listed_tasks(client, competition) == []
+
+
+def test_created_code_is_marked_limited(client, user, two_tasks):
+    competition, tasks = two_tasks
+    client.force_login(user)
+    url = reverse("competitions:access_codes", kwargs={"slug": competition.slug})
+    client.post(url, {"label": "Rasti 2", "role": "judge", "tasks": [tasks[1].pk]})
+    client.post(url, {"label": "Kaikki", "role": "judge"})
+    assert AccessCode.objects.get(label="Rasti 2").tasks_limited
+    assert not AccessCode.objects.get(label="Kaikki").tasks_limited

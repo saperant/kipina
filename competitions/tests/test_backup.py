@@ -72,7 +72,7 @@ def test_replace_keeps_members_and_relinks_codes(user, kisa_a, make_user):
     Membership.objects.create(competition=kisa_a, user=judge, role=Role.JUDGE)
     task = Task.objects.filter(series__competition=kisa_a).first()
     code, _raw = AccessCode.create(competition=kisa_a, label="Rasti 1")
-    code.tasks.set([task])
+    code.set_tasks([task])
     key = (task.series.name, task.name)
     backup = exported(kisa_a)
     before = golden.snapshot(scoring_model(kisa_a))
@@ -93,7 +93,7 @@ def test_replace_revokes_codes_whose_tasks_are_gone(user, kisa_a):
     other = import_backup(DATA / "summa.xml.gz", name="S", slug="s", owner=user).competition
     task = Task.objects.filter(series__competition=kisa_a).first()
     code, _raw = AccessCode.create(competition=kisa_a, label="Rasti 1")
-    code.tasks.set([task])
+    code.set_tasks([task])
     report = replace_from_backup(kisa_a, exported(other))
     code.refresh_from_db()
     assert code.revoked_at is not None

@@ -92,9 +92,9 @@ results is not limited.
 
 * Only judges are limited. Changing the role to anything else removes the
   limit, and owners, organisers and superusers are never limited.
-* Unlike access codes, the limit is a flag (`tasks_limited`) next to the task
-  list. If all of a judge's tasks are deleted the judge may enter **nothing**,
-  instead of silently gaining every task.
+* The limit is a flag (`tasks_limited`) next to the task list, as for access
+  codes. If all of a judge's tasks are deleted the judge may enter
+  **nothing**, instead of silently gaining every task.
 * An invitation can carry the same limit (`Invitation.tasks`). Accepting it
   never narrows an existing membership: an unlimited invitation lifts a
   judge's limit, a limited one adds its tasks, and a limited invitation does
@@ -115,7 +115,9 @@ alphabet without look-alike characters, ~59 bits) and a link containing it
 are shown once; only the hash is stored.
 
 A judge code can be **limited to chosen tasks** (e.g. one checkpoint's
-task); with none chosen it allows entry for all tasks. A code limited to one
+task); with none chosen it allows entry for all tasks. Whether a code is
+limited is stored as a flag (`AccessCode.tasks_limited`), so a limited code
+whose tasks are all deleted allows entry for nothing. A code limited to one
 task opens that task's entry grid directly when redeemed, which makes a
 printed QR code at the checkpoint a one-step login. Members' rights are never
 limited by codes they redeem (a member is limited only by their own

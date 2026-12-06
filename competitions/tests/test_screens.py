@@ -204,7 +204,7 @@ def test_progress_page(client, user, imported, make_user):
 def test_progress_links_only_enterable_tasks(client, imported):
     tasks = list(imported.series.first().tasks.all())
     code_obj, code = AccessCode.create(competition=imported, label="Rasti")
-    code_obj.tasks.set([tasks[0]])
+    code_obj.set_tasks([tasks[0]])
     client.post(reverse("competitions:redeem_code"), {"code": code})
     content = client.get(url("progress", imported)).content.decode()
     assert url("task_entry", imported, task_pk=tasks[0].pk) in content

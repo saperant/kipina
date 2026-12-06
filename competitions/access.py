@@ -103,8 +103,7 @@ class Access:
         for code in self.access_codes:
             if Perm.ENTER_RESULTS not in ROLE_PERMISSIONS.get(Role(code.role), ()):
                 continue
-            task_ids = {t.pk for t in code.tasks.all()}
-            if not task_ids or task.pk in task_ids:
+            if not code.tasks_limited or task.pk in {t.pk for t in code.tasks.all()}:
                 return True
         return False
 

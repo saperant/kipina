@@ -173,12 +173,10 @@ def replace_from_backup(competition, source):
     """
     model, warnings = _read(source)
     limited = {}
-    for code in AccessCode.objects.filter(competition=competition).prefetch_related(
-        "tasks__series"
-    ):
-        tasks = [(t.series.name, t.name) for t in code.tasks.all()]
-        if tasks:
-            limited[code.pk] = tasks
+    for code in AccessCode.objects.filter(
+        competition=competition, tasks_limited=True
+    ).prefetch_related("tasks__series"):
+        limited[code.pk] = [(t.series.name, t.name) for t in code.tasks.all()]
     limited_judges = {
         m.pk: [(t.series.name, t.name) for t in m.tasks.all()]
         for m in competition.memberships.filter(tasks_limited=True).prefetch_related(

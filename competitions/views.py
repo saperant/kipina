@@ -256,7 +256,7 @@ def access_codes(request, competition, access):
             role=form.cleaned_data["role"],
             expires_at=form.cleaned_data["expires_at"],
         )
-        code_obj.tasks.set(form.cleaned_data["tasks"])
+        code_obj.set_tasks(form.cleaned_data["tasks"])
         url = request.build_absolute_uri(
             reverse("competitions:redeem_code_link", kwargs={"code": code})
         )
