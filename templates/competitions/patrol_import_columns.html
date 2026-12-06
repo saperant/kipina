@@ -7,29 +7,40 @@
   <h1>{% translate "Import patrols" %}</h1>
   <p>{{ file }} · <a href="{% url 'competitions:patrol_import' slug=competition.slug %}">{% translate "Choose another file" %}</a></p>
 </hgroup>
-<h2>{% translate "The beginning of the file" %}</h2>
-<div class="table-scroll">
-<table class="import-preview">
-  <thead><tr>{% for letter in letters %}<th scope="col">{{ letter }}</th>{% endfor %}</tr></thead>
-  <tbody>{% for row in preview %}<tr{% if forloop.first %} class="header-row"{% endif %}>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-</table>
-</div>
 <form method="post">
+  <input type="hidden" name="read_as" value="{{ read_as }}">
+  <h2>{% translate "Reading the file" %}</h2>
+  {% if format_form.non_field_errors %}<p class="message message-error">{{ format_form.non_field_errors|join:" " }}</p>{% endif %}
+  <div class="import-format">
+    {% for field in format_form %}<div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% if field.errors %}<small class="message-error">{{ field.errors|join:" " }}</small>{% elif field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}
+  </div>
+  <button type="submit" name="reread" value="1" class="secondary" formnovalidate>{% translate "Read the file again" %}</button>
+  <h2>{% translate "The beginning of the file" %}</h2>
+  <div class="table-scroll">
+  <table class="import-preview">
+    <thead><tr><th scope="col">{% translate "Row" %}</th>{% for letter in letters %}<th scope="col">{{ letter }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in preview %}<tr{% if row.kind %} class="{{ row.kind }}-row"{% endif %}><th scope="row">{{ row.line }}</th>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
   <h2>{% translate "Columns" %}</h2>
   <article class="narrow">{% include "form_snippet.html" %}</article>
   <button type="submit" name="preview" value="1"{% if plan %} class="secondary"{% endif %}>{% translate "Show what will be imported" %}</button>
   {% if plan %}
+  <input type="hidden" name="previewed" value="{{ choices }}">
   <h2>{% translate "What will be imported" %}</h2>
-  <p>{% blocktranslate with created=plan.created updated=plan.updated %}{{ created }} new patrols, {{ updated }} updated.{% endblocktranslate %}
+  <p>{% blocktranslate with created=plan.created updated=plan.updated skipped=plan.skipped %}{{ created }} new patrols, {{ updated }} updated, {{ skipped }} already in the competition and skipped.{% endblocktranslate %}
     {% if plan.new_series %}{% translate "New series" %}: {{ plan.new_series|join:", " }}.{% endif %}
     {% if plan.errors %}<strong class="message-error">{% blocktranslate count n=plan.errors|length %}{{ n }} row has problems and is skipped.{% plural %}{{ n }} rows have problems and are skipped.{% endblocktranslate %}</strong>{% endif %}</p>
+  {% if plan.conflicts %}<p class="message message-warning">{% blocktranslate count n=plan.conflicts|length %}{{ n }} row differs from the information already there. The file's information replaces the old: check the row marked below.{% plural %}{{ n }} rows differ from the information already there. The file's information replaces the old: check the rows marked below.{% endblocktranslate %}</p>{% endif %}
   <div class="table-scroll">
   <table>
     <thead><tr><th scope="col">{% translate "Row" %}</th><th scope="col">{% translate "series" as series_label %}{{ series_label|capfirst }}</th><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Scout group" %}</th><th scope="col">{% translate "District" %}</th><th scope="col"></th></tr></thead>
     <tbody>
     {% for row in plan.rows %}
-      <tr><td>{{ row.line }}</td><td>{{ row.series_name }}</td><td>{{ row.number|default_if_none:"" }}</td><td>{{ row.name }}</td><td>{{ row.group }}</td><td>{{ row.district }}</td>
-        <td>{% if row.action == "create" %}{% translate "new" %}{% elif row.action == "update" %}{% translate "updated" %}{% elif row.action == "same" %}<span class="muted">{% translate "no changes" %}</span>{% else %}<span class="message-error">{{ row.error }}</span>{% endif %}</td></tr>
+      <tr{% if row.conflict %} class="import-conflict"{% endif %}><td>{{ row.line }}</td><td>{{ row.series_name }}</td><td>{{ row.number|default_if_none:"" }}</td><td>{{ row.name }}</td><td>{{ row.group }}</td><td>{{ row.district }}</td>
+        <td>{% if row.action == "create" %}{% translate "new" %}{% elif row.action == "update" %}<strong>{% translate "replaces" %}</strong>: {% for change in row.changes %}{{ change.label|lower }} {{ change.old|default:"–" }} → {{ change.new }}{% if not forloop.last %}, {% endif %}{% endfor %}{% elif row.action == "same" %}<span class="muted">{% translate "already in the competition" %}</span>{% elif row.action == "repeat" %}<span class="muted">{% translate "skipped" %}</span>{% else %}<span class="message-error">{{ row.error }}</span>{% endif %}
+          {% for note in row.notes %}<br><small>{{ note }}</small>{% endfor %}</td></tr>
     {% endfor %}
     </tbody>
   </table>

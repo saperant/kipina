@@ -2465,20 +2465,11 @@ msgstr "poiminnat"
 msgid "%(count)s rows with problems were skipped."
 msgstr "%(count)s riviä, joissa oli ongelmia, ohitettiin."
 
-msgid "%(created)s new patrols, %(updated)s updated."
-msgstr "%(created)s uutta vartiota, %(updated)s päivitetään."
-
-msgid "%(created)s patrols added and %(updated)s updated."
-msgstr "%(created)s vartiota lisättiin ja %(updated)s päivitettiin."
-
 msgid "(not in the file)"
 msgstr "(ei tiedostossa)"
 
 msgid "Add the patrols from a registration list. Next you choose which columns have the patrols' series, numbers and names, and see what will be added before anything is saved."
 msgstr "Lisää vartiot ilmoittautumislistasta. Seuraavaksi valitset, missä sarakkeissa ovat vartioiden sarjat, numerot ja nimet, ja näet mitä lisätään, ennen kuin mitään tallennetaan."
-
-msgid "An Excel workbook (.xlsx) or a CSV file, e.g. exported from Kuksa."
-msgstr "Excel-työkirja (.xlsx) tai CSV-tiedosto, esim. Kuksasta ladattu."
 
 msgid "Can't read the Excel file."
 msgstr "Excel-tiedostoa ei voi lukea."
@@ -2543,9 +2534,6 @@ msgstr "Tiedostossa on liikaa rivejä."
 msgid "The number is not a whole number."
 msgstr "Numero ei ole kokonaisluku."
 
-msgid "The same patrol is twice in the file."
-msgstr "Sama vartio on tiedostossa kahdesti."
-
 msgid "What will be imported"
 msgstr "Mitä tuodaan"
 
@@ -2558,13 +2546,105 @@ msgstr "Ilman numeroita vartiot saavat sarjansa seuraavat vapaat numerot."
 msgid "new"
 msgstr "uusi"
 
-msgid "no changes"
-msgstr "ei muutoksia"
-
-msgid "updated"
-msgstr "päivitetään"
-
 msgid "%(n)s row has problems and is skipped."
 msgid_plural "%(n)s rows have problems and are skipped."
 msgstr[0] "%(n)s rivillä on ongelmia, ja se ohitetaan."
 msgstr[1] "%(n)s rivillä on ongelmia, ja ne ohitetaan."
+
+msgid "The file is not in this character encoding."
+msgstr "Tiedosto ei ole tässä merkistössä."
+
+msgid "Can't read the file with these settings."
+msgstr "Tiedostoa ei voi lukea näillä asetuksilla."
+
+msgid "The same as row %(line)s."
+msgstr "Sama kuin rivi %(line)s."
+
+msgid "Replaces row %(line)s, which had: %(values)s."
+msgstr "Korvaa rivin %(line)s, jossa oli: %(values)s."
+
+msgid "Replaced by row %(line)s."
+msgstr "Rivi %(line)s korvaa tämän."
+
+msgid "Number %(number)s is also in the series %(series)s (%(name)s)."
+msgstr "Numero %(number)s on myös sarjassa %(series)s (%(name)s)."
+
+msgid "A CSV file or an Excel workbook (.xlsx), e.g. exported from Kuksa."
+msgstr "CSV-tiedosto tai Excel-työkirja (.xlsx), esim. Kuksasta ladattu."
+
+msgid "Character encoding"
+msgstr "Merkistö"
+
+msgid "Western European (Windows-1252)"
+msgstr "Länsieurooppalainen (Windows-1252)"
+
+msgid "Separator"
+msgstr "Erotin"
+
+msgid "Semicolon (;)"
+msgstr "Puolipiste (;)"
+
+msgid "Comma (,)"
+msgstr "Pilkku (,)"
+
+msgid "Tab"
+msgstr "Sarkain"
+
+msgid "Space"
+msgstr "Välilyönti"
+
+msgid "Vertical bar (|)"
+msgstr "Pystyviiva (|)"
+
+msgid "Text delimiter"
+msgstr "Tekstin erotin"
+
+msgid "Double quote (\")"
+msgstr "Lainausmerkki (\")"
+
+msgid "Single quote (')"
+msgstr "Heittomerkki (')"
+
+msgid "(none)"
+msgstr "(ei mitään)"
+
+msgid "Rows to skip at the beginning"
+msgstr "Alusta ohitettavat rivit"
+
+msgid "Title and header rows. The last skipped row names the columns below."
+msgstr "Tiedoston alun otsikkorivit. Viimeinen ohitettu rivi nimeää alla olevat sarakkeet."
+
+msgid "%(created)s patrols added and %(updated)s updated. %(skipped)s were already in the competition and were skipped."
+msgstr "%(created)s vartiota lisättiin ja %(updated)s päivitettiin. %(skipped)s oli jo kisassa, ja ne ohitettiin."
+
+msgid "Row %(line)s, patrol %(number)s %(name)s: %(details)s"
+msgstr "Rivi %(line)s, vartio %(number)s %(name)s: %(details)s"
+
+msgid "…and %(count)s other rows with differing information."
+msgstr "…ja %(count)s muuta riviä, joiden tiedot poikkesivat."
+
+msgid "The file has only %(count)s rows."
+msgstr "Tiedostossa on vain %(count)s riviä."
+
+msgid "Reading the file"
+msgstr "Tiedoston lukeminen"
+
+msgid "Read the file again"
+msgstr "Lue tiedosto uudelleen"
+
+msgid "%(created)s new patrols, %(updated)s updated, %(skipped)s already in the competition and skipped."
+msgstr "%(created)s uutta vartiota, %(updated)s päivitetään, %(skipped)s on jo kisassa ja ohitetaan."
+
+msgid "replaces"
+msgstr "korvaa"
+
+msgid "already in the competition"
+msgstr "on jo kisassa"
+
+msgid "skipped"
+msgstr "ohitetaan"
+
+msgid "%(n)s row differs from the information already there. The file's information replaces the old: check the row marked below."
+msgid_plural "%(n)s rows differ from the information already there. The file's information replaces the old: check the rows marked below."
+msgstr[0] "%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: tarkista alla merkitty rivi."
+msgstr[1] "%(n)s rivin tiedot poikkeavat aiemmista. Tiedoston tiedot korvaavat vanhat: tarkista alla merkityt rivit."

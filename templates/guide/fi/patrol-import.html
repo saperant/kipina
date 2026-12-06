@@ -1,14 +1,29 @@
-<p>Vartiot voi tuoda ilmoittautumislistasta, esimerkiksi Kuksasta ladatusta Excel-tiedostosta, eikä niitä tarvitse kirjoittaa käsin. Tuonti löytyy kisan etusivulta kohdasta <strong>Tuo vartiot</strong>.</p>
+<p>Vartiot voi tuoda ilmoittautumislistasta, esimerkiksi Kuksasta ladatusta CSV- tai Excel-tiedostosta, eikä niitä tarvitse kirjoittaa käsin. Tuonti löytyy kisan etusivulta kohdasta <strong>Tuo vartiot</strong>. Listassa on rivi kutakin vartiota kohti ja sarakkeissa vartion kisanumero, nimi, lippukunta, piiri ja sarja.</p>
 <h3>1. Tiedosto</h3>
-<p>Valitse Excel-työkirja (<code>.xlsx</code>) tai CSV-tiedosto. Tiedoston ensimmäinen taulukko luetaan. Vanha <code>.xls</code>-muoto ei käy: tallenna tiedosto Excelissä tai LibreOfficessa ensin <code>.xlsx</code>-muotoon.</p>
-<h3>2. Sarakkeet</h3>
-<p>Kipinä näyttää tiedoston alun ja arvaa otsikkorivin perusteella, missä sarakkeessa on mikin tieto (esim. <em>Sarja</em>, <em>Numero</em>, <em>Vartion nimi</em>, <em>Lippukunta</em>, <em>Piiri</em>). Otsikkoriviä edeltävät otsikko- ja tyhjät rivit ohitetaan. Tarkista valinnat ja korjaa ne tarvittaessa.</p>
+<p>Valitse CSV-tiedosto (<code>.csv</code>, <code>.tsv</code> tai <code>.txt</code>) tai Excel-työkirja (<code>.xlsx</code>, ensimmäinen taulukko luetaan). Vanha <code>.xls</code>-muoto ei käy: tallenna tiedosto Excelissä tai LibreOfficessa ensin CSV- tai <code>.xlsx</code>-muotoon.</p>
+<h3>2. Tiedoston lukeminen</h3>
+<p>Kuten taulukkolaskentaohjelman tekstintuonnissa, valitset miten tiedosto luetaan. Kipinä arvaa asetukset, ja niiden alla näkyy tiedoston alku niillä luettuna. Jos sarakkeet tai kirjaimet å, ä ja ö näyttävät vääriltä, muuta asetuksia ja paina <strong>Lue tiedosto uudelleen</strong>.</p>
+<ul>
+  <li><strong>Merkistö</strong>: UTF-8, länsieurooppalainen (Windows-1252, Excelin CSV Windowsissa) tai UTF-16 (Excelin ”Unicode-teksti”).</li>
+  <li><strong>Erotin</strong> sarakkeiden välissä: puolipiste, pilkku, sarkain, välilyönti tai pystyviiva.</li>
+  <li><strong>Tekstin erotin</strong>: lainausmerkki sellaisen tekstin ympärillä, jossa on erotinmerkki.</li>
+  <li><strong>Alusta ohitettavat rivit</strong>: otsikkorivit ennen vartioita. Viimeinen ohitettu rivi antaa sarakkeille nimet alla oleviin valintoihin; arvolla 0 vartiot alkavat tiedoston ensimmäiseltä riviltä. Ohitetut rivit näkyvät esikatselussa yliviivattuina. Tyhjillä riveillä ei ole väliä.</li>
+</ul>
+<p>Excel-työkirjalle valitaan vain ohitettavat rivit.</p>
+<h3>3. Sarakkeet</h3>
+<p>Kipinä arvaa otsikkorivin perusteella, missä sarakkeessa on mikin tieto (esim. <em>Sarja</em>, <em>Numero</em>, <em>Vartion nimi</em>, <em>Lippukunta</em>, <em>Piiri</em>). Tarkista valinnat ja korjaa ne tarvittaessa.</p>
 <ul>
   <li><strong>Sarja</strong>: sarja tunnistetaan nimestä (isoilla ja pienillä kirjaimilla ei ole väliä). Jos tiedostossa ei ole sarjasaraketta, valitse sarja, johon kaikki vartiot tuodaan. Valitse <strong>Luo sarjat, joita kisassa ei vielä ole</strong>, jos sarjat pitää luoda samalla.</li>
-  <li><strong>Numero</strong>: jos tiedostossa ei ole numeroita, vartiot numeroidaan sarjan seuraavista vapaista numeroista tiedoston järjestyksessä.</li>
+  <li><strong>Numero</strong>: vartion kisanumero. Jos tiedostossa ei ole numeroita, vartiot numeroidaan sarjan seuraavista vapaista numeroista tiedoston järjestyksessä.</li>
   <li><strong>Nimi</strong> on pakollinen. Lippukunta ja piiri ovat vapaaehtoisia. Piirin ja lippukunnan perusteella vartioita voi myöhemmin lisätä laskentoihin kerralla (ks. <a href="/help/rankings/">Laskennat ja poiminnat</a>).</li>
 </ul>
-<h3>3. Esikatselu ja tuonti</h3>
-<p><strong>Näytä mitä tuodaan</strong> listaa jokaisen rivin: uusi vartio, päivitettävä vartio, ei muutoksia tai virhe (esim. puuttuva nimi tai sarja, tai sama vartio tiedostossa kahdesti). Mitään ei tallenneta ennen kuin painat <strong>Tuo</strong>. Virheelliset rivit ohitetaan.</p>
-<h3>Uudelleentuonti</h3>
-<p>Kun ilmoittautumiset muuttuvat, tuo uusi lista samalla tavalla. Vartio, joka on jo kisassa, päivitetään: sama numero samassa sarjassa (tai saman niminen vartio, jos tiedostossa ei ole numeroita). Uuden listan tiedot korvaavat vanhat. Tuonti ei poista vartioita: listalta puuttuvat vartiot poistetaan käsin.</p>
+<h3>4. Esikatselu ja tuonti</h3>
+<p><strong>Näytä mitä tuodaan</strong> listaa jokaisen rivin: uusi vartio, jo kisassa oleva vartio, korvattavat tiedot tai virhe (esim. puuttuva nimi tai sarja). Mitään ei tallenneta ennen kuin painat <strong>Tuo</strong>. Virheelliset rivit ohitetaan. Jos muutat asetuksia esikatselun jälkeen, uusi esikatselu näytetään ensin.</p>
+<h3>Tuonti useassa erässä</h3>
+<p>Vartiot voi tuoda niin monessa erässä kuin on tarpeen, esimerkiksi sarja kerrallaan tai uudesta listasta, kun ilmoittautumiset muuttuvat. Vartio on sama, kun sillä on sama numero samassa sarjassa (tai sama nimi, jos tiedostossa ei ole numeroita).</p>
+<ul>
+  <li><strong>On jo kisassa</strong> samoilla tiedoilla: rivi ohitetaan. Samoin ohitetaan rivi, joka toistaa tiedoston aiemman rivin.</li>
+  <li><strong>Tiedot poikkeavat</strong>: tiedoston tiedot korvaavat vanhat, ja Kipinä kertoo, mikä muuttui, sekä esikatselussa (korostetut rivit, esim. <em>nimi Haukat → Haukat II</em>) että tuonnin jälkeen. Jos tiedoston kaksi riviä ovat ristiriidassa, jälkimmäinen voittaa. Tyhjä solu ei koskaan poista tietoa.</li>
+  <li>Numero, joka on jo käytössä <em>toisessa</em> sarjassa, tuodaan uutena vartiona, ja siitä huomautetaan: tarkista, että sarja on oikea.</li>
+</ul>
+<p>Tuonti ei poista vartioita: listalta puuttuvat vartiot poistetaan käsin.</p>

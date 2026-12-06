@@ -1,14 +1,29 @@
-<p>Patrols can be imported from a registration list, for example an Excel file downloaded from Kuksa, instead of typing them in. The import is under <strong>Import patrols</strong> on the competition's home page.</p>
+<p>Patrols can be imported from a registration list, for example a CSV or Excel file downloaded from Kuksa, instead of typing them in. The import is under <strong>Import patrols</strong> on the competition's home page. The list has a row for each patrol, with its competition number, name, scout group, district and series in columns.</p>
 <h3>1. The file</h3>
-<p>Choose an Excel workbook (<code>.xlsx</code>) or a CSV file. The file's first sheet is read. The old <code>.xls</code> format doesn't work: save the file as <code>.xlsx</code> in Excel or LibreOffice first.</p>
-<h3>2. Columns</h3>
-<p>Kipinä shows the beginning of the file and guesses from the header row which column has which information (e.g. <em>Sarja</em>, <em>Numero</em>, <em>Vartion nimi</em>, <em>Lippukunta</em>, <em>Piiri</em>). Title and empty rows above the header row are skipped. Check the choices and correct them if needed.</p>
+<p>Choose a CSV file (<code>.csv</code>, <code>.tsv</code> or <code>.txt</code>) or an Excel workbook (<code>.xlsx</code>, the first sheet is read). The old <code>.xls</code> format doesn't work: save the file as CSV or <code>.xlsx</code> in Excel or LibreOffice first.</p>
+<h3>2. Reading the file</h3>
+<p>As in a spreadsheet program's text import, you choose how the file is read. Kipinä guesses the settings, and the beginning of the file is shown below them as it is read with them. Change the settings if the columns or the letters å, ä and ö look wrong, and press <strong>Read the file again</strong>.</p>
+<ul>
+  <li><strong>Character encoding</strong>: UTF-8, Western European (Windows-1252, Excel's CSV on Windows) or UTF-16 (Excel's "Unicode text").</li>
+  <li><strong>Separator</strong> between the columns: semicolon, comma, tab, space or vertical bar.</li>
+  <li><strong>Text delimiter</strong>: the quote around a text that has the separator in it.</li>
+  <li><strong>Rows to skip at the beginning</strong>: the title and header rows before the patrols. The last skipped row gives the columns their names in the choices below; with 0 the file has patrols from its first row. Skipped rows are struck through in the preview. Empty rows don't matter.</li>
+</ul>
+<p>An Excel workbook has only the rows to skip.</p>
+<h3>3. Columns</h3>
+<p>Kipinä guesses from the header row which column has which information (e.g. <em>Sarja</em>, <em>Numero</em>, <em>Vartion nimi</em>, <em>Lippukunta</em>, <em>Piiri</em>). Check the choices and correct them if needed.</p>
 <ul>
   <li><strong>Series</strong>: found by name (upper and lower case don't matter). If the file has no series column, choose the series all patrols go to. Tick <strong>Create the series that the competition does not have yet</strong> if they should be created at the same time.</li>
-  <li><strong>Number</strong>: without numbers the patrols get the next free numbers of their series in the file's order.</li>
+  <li><strong>Number</strong>: the patrol's competition number. Without numbers the patrols get the next free numbers of their series in the file's order.</li>
   <li><strong>Name</strong> is required. Scout group and district are optional. By district and scout group the patrols can later be added to rankings at once (see <a href="/help/rankings/">Rankings and selections</a>).</li>
 </ul>
-<h3>3. Preview and import</h3>
-<p><strong>Show what will be imported</strong> lists every row: a new patrol, an updated patrol, no changes, or a problem (e.g. a missing name or series, or the same patrol twice in the file). Nothing is saved before you press <strong>Import</strong>. Rows with problems are skipped.</p>
-<h3>Importing again</h3>
-<p>When the registrations change, import the new list the same way. A patrol already in the competition is updated: the same number in the same series (or the same name, if the file has no numbers). The new list's information replaces the old. The import never deletes patrols: remove the ones no longer on the list by hand.</p>
+<h3>4. Preview and import</h3>
+<p><strong>Show what will be imported</strong> lists every row: a new patrol, a patrol already in the competition, information that is replaced, or a problem (e.g. a missing name or series). Nothing is saved before you press <strong>Import</strong>. Rows with problems are skipped. If you change the settings after the preview, the new preview is shown first.</p>
+<h3>Importing in several batches</h3>
+<p>The patrols can be imported in as many batches as needed, for example one file per series or a new list when the registrations change. A patrol is the same when it has the same number in the same series (or the same name, if the file has no numbers).</p>
+<ul>
+  <li><strong>Already in the competition</strong> with the same information: the row is skipped. So is a row that repeats an earlier row of the file.</li>
+  <li><strong>Differing information</strong>: the file's information replaces the old, and Kipinä tells what changed, both in the preview (highlighted rows, e.g. <em>name Haukat → Haukat II</em>) and after the import. If two rows of the file disagree, the later one wins. An empty cell never removes information.</li>
+  <li>A number that is already used in <em>another</em> series is imported as a new patrol, with a note: check that the series is right.</li>
+</ul>
+<p>The import never deletes patrols: remove the ones no longer on the list by hand.</p>

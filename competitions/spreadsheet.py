@@ -2,7 +2,9 @@
 
 An .xlsx file is a zip of XML parts; only the first worksheet's cell values
 are needed, so it is read with the standard library and defusedxml instead
-of a spreadsheet library. Every cell becomes text; empty rows are dropped.
+of a spreadsheet library. CSV is read with the encoding, delimiter and quote
+character given (as in a spreadsheet program's text import). Every cell
+becomes text.
 """
 
 import csv
@@ -25,36 +27,74 @@ class SpreadsheetError(Exception):
     pass
 
 
-def read_table(data: bytes, filename: str) -> list[list[str]]:
-    """The rows of the file's first sheet as lists of text (trailing blanks cut)."""
-    if filename.lower().endswith(".csv"):
-        rows = _csv_rows(data)
-    elif zipfile.is_zipfile(io.BytesIO(data)):
-        rows = _xlsx_rows(data)
-    else:
+TEXT_SUFFIXES = (".csv", ".tsv", ".txt")
+ENCODINGS = {"utf-8": "utf-8-sig", "cp1252": "cp1252", "utf-16": "utf-16"}
+DELIMITERS = {"semicolon": ";", "comma": ",", "tab": "\t", "space": " ", "pipe": "|"}
+QUOTES = {"double": '"', "single": "'", "none": None}
+
+
+def is_text(filename: str) -> bool:
+    """Whether the file is delimited text (CSV), read with ``csv_table``."""
+    return filename.lower().endswith(TEXT_SUFFIXES)
+
+
+def xlsx_table(data: bytes) -> list[list[str]]:
+    """The rows of the workbook's first sheet as lists of text."""
+    if not zipfile.is_zipfile(io.BytesIO(data)):
         raise SpreadsheetError(
             _("Can't read the file. Save it as an Excel workbook (.xlsx) or as CSV.")
         )
+    return _table(_xlsx_rows(data))
+
+
+def csv_table(data: bytes, *, encoding, delimiter, quote) -> list[list[str]]:
+    """The rows of a delimited text file. The options are keys of
+    ``ENCODINGS``, ``DELIMITERS`` and ``QUOTES``; ``detect_csv`` guesses them."""
+    try:
+        # cp1252 has a few unused bytes; it is the fallback, so it never fails
+        text = data.decode(ENCODINGS[encoding], "replace" if encoding == "cp1252" else "strict")
+    except UnicodeError as exc:
+        raise SpreadsheetError(_("The file is not in this character encoding.")) from exc
+    quotechar = QUOTES[quote]
+    reader = csv.reader(
+        io.StringIO(text, newline=""),
+        delimiter=DELIMITERS[delimiter],
+        quotechar=quotechar,
+        quoting=csv.QUOTE_MINIMAL if quotechar else csv.QUOTE_NONE,
+    )
+    try:
+        return _table(reader)
+    except csv.Error as exc:
+        raise SpreadsheetError(_("Can't read the file with these settings.")) from exc
+
+
+def detect_csv(data: bytes) -> dict:
+    """The likely encoding, delimiter and quote character of a text file."""
+    encoding = "utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8"
+    try:
+        text = data.decode(ENCODINGS[encoding])
+    except UnicodeError:
+        encoding = "cp1252"  # Excel's "CSV" on Windows
+        text = data.decode("cp1252", errors="replace")
+    start = "\n".join(text.splitlines()[:10])
+    delimiter = max(("semicolon", "comma", "tab"), key=lambda name: start.count(DELIMITERS[name]))
+    return {"encoding": encoding, "delimiter": delimiter, "quote": "double"}
+
+
+def _table(rows):
+    """Rows as stripped text with trailing blanks cut. Empty rows are kept
+    (as ``[]``) so that row numbers match the file, except at the end."""
     table = []
     for row in rows:
         row = [cell.strip() for cell in row]
         while row and not row[-1]:
             row.pop()
-        if row:
-            table.append(row)
+        table.append(row)
         if len(table) > MAX_ROWS:
             raise SpreadsheetError(_("The file has too many rows."))
+    while table and not table[-1]:
+        table.pop()
     return table
-
-
-def _csv_rows(data):
-    try:
-        text = data.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = data.decode("cp1252", errors="replace")  # Excel's "CSV" on Windows
-    first = text.split("\n", 1)[0]
-    delimiter = max(";,\t", key=first.count)
-    return list(csv.reader(io.StringIO(text), delimiter=delimiter))
 
 
 def _xlsx_rows(data):
@@ -77,6 +117,11 @@ def _xlsx_rows(data):
 
     rows = []
     for row in sheet.iter(f"{MAIN}row"):
+        # empty rows are left out of the file: keep the row numbers
+        number = int(row.get("r")) if (row.get("r") or "").isdigit() else 0
+        if number > MAX_ROWS:
+            raise SpreadsheetError(_("The file has too many rows."))
+        rows.extend([] for _ in range(number - 1 - len(rows)))
         cells = []
         for c in row.iter(f"{MAIN}c"):
             index = _column(c.get("r")) if c.get("r") else len(cells)

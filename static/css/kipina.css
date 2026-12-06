@@ -574,6 +574,10 @@ nav.actions-bar, nav.actions-bar ul { flex-wrap: wrap; }
 .actions-row [role=button] { width: auto; margin: 0; }
 .bulk-select button { white-space: nowrap; }
 .import-preview .header-row td { font-weight: 600; }
+.import-preview .skipped-row td { color: var(--pico-muted-color); text-decoration: line-through; }
+.import-preview tbody th { color: var(--pico-muted-color); font-weight: normal; }
+.import-format { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+tr.import-conflict > td { background: #fdf0d2; }
 .matrix .series-row th { font-weight: 600; }
 
 /* Enter results: series as columns, their tasks in order down each column */

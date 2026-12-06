@@ -1,9 +1,11 @@
-"""Importing patrols from a registration list (e.g. Kuksa's Excel export).
+"""Importing patrols from a registration list (CSV or Excel, e.g. from Kuksa).
 
 The file's columns are mapped to patrol fields; the mapping is guessed from
 the header row by ``HEADERS`` (edit it when the export's columns are known)
-and can be changed on the page. Importing again updates the patrols found:
-by number in the series when the file has numbers, otherwise by name.
+and can be changed on the page. Patrols can be imported in several batches:
+a patrol is found by number in the series when the file has numbers,
+otherwise by name. Ones already there are skipped; when the information
+differs, the file's replaces the old and the user is told.
 """
 
 from dataclasses import dataclass, field
@@ -49,9 +51,26 @@ class Row:
     group: str
     district: str
     patrol: Patrol | None = None  # the existing patrol updated
-    action: str = ""  # "create", "update", "same" or "error"
+    # "create", "update" (differs from the competition's patrol: the file wins),
+    # "same" (already in the competition), "repeat" (an earlier or later row of
+    # the file has the same patrol) or "error"
+    action: str = ""
     error: str = ""
-    changes: list = field(default_factory=list)
+    changes: list = field(default_factory=list)  # [Change], when action is "update"
+    notes: list = field(default_factory=list)  # other things the user should know
+
+    @property
+    def conflict(self):
+        """Replaces differing information, or has something else to check."""
+        return self.action == "update" or bool(self.notes and self.action != "repeat")
+
+
+@dataclass
+class Change:
+    field: str
+    label: str
+    old: str
+    new: str
 
 
 @dataclass
@@ -71,8 +90,17 @@ class Plan:
         return self.count("update")
 
     @property
+    def skipped(self):
+        """Rows whose patrol is already in the competition or the file."""
+        return self.count("same") + self.count("repeat")
+
+    @property
     def errors(self):
         return [r for r in self.rows if r.action == "error"]
+
+    @property
+    def conflicts(self):
+        return [r for r in self.rows if r.conflict]
 
 
 def _cell(row, index):
@@ -81,17 +109,38 @@ def _cell(row, index):
     return row[index].strip()
 
 
-def plan_import(competition, table, columns, *, series=None, create_series=False):
-    """What importing ``table`` (rows after the header) would do.
+def _labels():
+    return {"name": _("Name"), "group": _("Scout group"), "district": _("District")}
+
+
+def _differences(row, other):
+    """The fields where ``row`` has a value that differs from ``other``'s
+    (an earlier row or a patrol). Empty cells never replace anything."""
+    return [
+        Change(name, label, getattr(other, name), getattr(row, name))
+        for name, label in _labels().items()
+        if getattr(row, name) and getattr(row, name) != getattr(other, name)
+    ]
+
+
+def plan_import(competition, table, columns, *, series=None, create_series=False, first_line=2):
+    """What importing ``table`` (the rows after the skipped ones; the first is
+    row ``first_line`` of the file) would do.
 
     ``columns`` maps fields to column indexes. Without a series column all
-    rows go to ``series``."""
+    rows go to ``series``. Patrols can be imported in several batches: a row
+    whose patrol is already in the competition (or earlier in the file) with
+    the same information is skipped; when the information differs, the file's
+    (or the later row's) wins and the row tells what was replaced."""
     existing = {s.name.casefold(): s for s in competition.series.all()}
-    patrols = {}
-    for p in Patrol.objects.filter(series__competition=competition):
+    patrols, numbers = {}, {}
+    for p in Patrol.objects.filter(series__competition=competition).select_related("series"):
         patrols.setdefault(p.series_id, []).append(p)
-    rows, new_series, seen = [], [], set()
-    for line, cells in enumerate(table, start=2):
+        numbers.setdefault(p.number, []).append(p)
+    rows, new_series, seen = [], [], {}
+    for line, cells in enumerate(table, start=first_line):
+        if not any(cells):
+            continue  # an empty row
         series_name = _cell(cells, columns.get("series")) if "series" in columns else series.name
         number_text = _cell(cells, columns.get("number"))
         row = Row(
@@ -125,10 +174,24 @@ def plan_import(competition, table, columns, *, series=None, create_series=False
                 continue
         identity = row.number if row.number is not None else row.name.casefold()
         key = (series_name.casefold(), identity)
-        if key in seen:
-            row.action, row.error = "error", _("The same patrol is twice in the file.")
-            continue
-        seen.add(key)
+        earlier = seen.get(key)
+        if earlier is not None:
+            differences = _differences(row, earlier)
+            if not differences:
+                row.action = "repeat"
+                row.notes.append(_("The same as row %(line)s.") % {"line": earlier.line})
+                continue
+            # the later row wins; what it leaves empty stays from the earlier one
+            row.notes.append(
+                _("Replaces row %(line)s, which had: %(values)s.")
+                % {"line": earlier.line, "values": ", ".join(c.old or "–" for c in differences)}
+            )
+            for name in _labels():
+                if not getattr(row, name):
+                    setattr(row, name, getattr(earlier, name))
+            earlier.action, earlier.patrol, earlier.changes = "repeat", None, []
+            earlier.notes = [_("Replaced by row %(line)s.") % {"line": line}]
+        seen[key] = row
         candidates = patrols.get(target.pk, []) if target else []
         if row.number is not None:
             row.patrol = next((p for p in candidates if p.number == row.number), None)
@@ -138,12 +201,13 @@ def plan_import(competition, table, columns, *, series=None, create_series=False
             )
         if row.patrol is None:
             row.action = "create"
+            for other in numbers.get(row.number, []):
+                row.notes.append(
+                    _("Number %(number)s is also in the series %(series)s (%(name)s).")
+                    % {"number": other.number, "series": other.series.name, "name": other.name}
+                )
             continue
-        row.changes = [
-            name
-            for name in ("name", "group", "district")
-            if getattr(row, name) and getattr(row, name) != getattr(row.patrol, name)
-        ]
+        row.changes = _differences(row, row.patrol)
         row.action = "update" if row.changes else "same"
     return Plan(rows=rows, new_series=new_series)
 
@@ -161,9 +225,9 @@ def apply_import(competition, plan):
         next_number = {}
         for row in plan.rows:
             if row.action == "update":
-                for name in row.changes:
-                    setattr(row.patrol, name, getattr(row, name))
-                row.patrol.save(update_fields=row.changes)
+                for change in row.changes:
+                    setattr(row.patrol, change.field, change.new)
+                row.patrol.save(update_fields=[change.field for change in row.changes])
             elif row.action == "create":
                 target = series[row.series_name.casefold()]
                 number = row.number

@@ -293,20 +293,32 @@ data migration: the model is general and every competition sets up its own.
 ## Importing patrols from a registration list (`patrol_import.py`)
 
 Patrols come from Kuksa's registration export. Its final column layout isn't
-known, so nothing is hard-wired: `HEADERS` maps header texts to patrol
-fields to *guess* the mapping, and the organiser confirms or changes it on
-the page. The file is read once (`spreadsheet.read_table`) into a list of
-text rows kept in the session between the steps; the plan (`plan_import`) is
-recalculated on every post and shown before anything is saved.
+known, so nothing is hard-wired: the page works like a spreadsheet program's
+text import. The organiser chooses how the file is read (`FormatForm`:
+encoding, separator, text delimiter, rows to skip) and which column has which
+field (`MappingForm`); both are guessed first (`spreadsheet.detect_csv`,
+`header_row`, and `HEADERS`, which maps header texts to patrol fields). The
+plan (`plan_import`) is recalculated on every post and shown before anything
+is saved.
 
-* `.xlsx` is read with `zipfile` + defusedxml (first sheet, shared and
-  inline strings, numbers as text) instead of adding a spreadsheet library;
-  CSV with `;`, `,` or tab. Old binary `.xls` is refused with advice.
-* The header row is the first of the first 20 rows with two recognised
-  columns, so title rows above it don't matter.
-* Importing again updates instead of duplicating: a patrol is matched by
-  number in its series, or by name when the file has no numbers. The import
-  never deletes patrols.
+* A CSV file is kept in the session as uploaded (base64, at most 2 MB) and
+  read again with the chosen settings on every request; an `.xlsx` is read
+  once into text rows. `.xlsx` is read with `zipfile` + defusedxml (first
+  sheet, shared and inline strings, numbers as text) instead of adding a
+  spreadsheet library. Old binary `.xls` is refused with advice.
+* Empty rows are kept in the table, so the rows to skip and the row numbers
+  shown match the file.
+* Two hidden fields guard against importing something that wasn't seen:
+  `read_as` (the settings the page was read with; if they differ, the
+  columns are guessed again) and `previewed` (the choices of the preview;
+  *Import* with other choices shows the new preview instead).
+* Patrols are imported in batches. A patrol is matched by number in its
+  series, or by name when the file has no numbers. The same information is
+  skipped; differing information is **replaced by the file's** and reported
+  (`Row.changes`, `Row.notes`) in the preview and in the messages after the
+  import. Repeats inside a file follow the same rule (the later row wins).
+  Empty cells never erase, and the import never deletes patrols or moves
+  them between series: a number used in another series is only noted.
 
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 
