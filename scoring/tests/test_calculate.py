@@ -298,7 +298,51 @@ def test_legacy_interpolation_rounds_an_exact_half_down():
 def test_r8_is_reported_as_the_cause():
     comp, series = series_of([STANDARD], [["2925"], ["2700"]])
     comparison = compare_series(comp, series)
-    assert comparison.causes == {"exact_interpolation": 1}
+    assert comparison.causes == {"exact_arithmetic": 1}
     [difference] = comparison.patrols
     assert difference.patrol.number == 1
-    assert difference.causes == ["exact_interpolation"]
+    assert difference.causes == ["exact_arithmetic"]
+
+
+def test_r8_snaps_other_divisions_too():
+    """13/12*3 is 3.25; in 28 digits 3.2499…9, which legacy rounds down."""
+    comp, series = series_of(["a/12*3"], [["13"]])
+    assert calculate_series(comp, series, LEGACY).rows[0].cells == [Decimal("3.2")]
+    assert calculate_series(comp, series, NEW).rows[0].cells == [Decimal("3.3")]
+    # a mean as the zero point: inputs 2, 2, 3 → zero at 14/3, patrol 3 gets 6.25
+    comp, series = series_of(["interpoloi(a,2,10,2*kesk(.a))"], [["2"], ["2"], ["3"]])
+    new = {r.patrol.number: r.cells[0] for r in calculate_series(comp, series, NEW).rows}
+    old = {r.patrol.number: r.cells[0] for r in calculate_series(comp, series).rows}
+    assert (old[3], new[3]) == (Decimal("6.2"), Decimal("6.3"))
+
+
+def test_new_rules_count_whole_number_cells_as_points():
+    """max(...mukana) gives a whole number (int) cell: capped by R4, ranked by R2."""
+    comp, series = series_of(["max(...T0.mukana)"], [["1"]], max_points=("0.5",))
+    assert calculate_series(comp, series).rows[0].cells == ["1 (?)"]
+    result = calculate_series(comp, series, NEW)
+    assert result.rows[0].cells == [Decimal("0.5")] and result.capped == {(1, 100)}
+
+
+def test_r4_cap_is_shown_to_a_tenth_and_never_above_max():
+    comp, series = competition([["3"]], max_points=("2.25",))
+    assert calculate_series(comp, series, NEW).rows[0].cells == [Decimal("2.2")]
+    comp, series = competition([["3"]], max_points=("2",))
+    assert str(calculate_series(comp, series, NEW).rows[0].cells[0]) == "2.0"
+
+
+def test_r7_jury_negative_zero():
+    comp, series = competition([["1"]], jury=[(1, 0, "-0.04")])
+    assert str(calculate_series(comp, series, NEW).rows[0].cells[0]) == "0.0"
+
+
+def test_legacy_group_sort_quirk_is_not_blamed_on_every_switch():
+    """Legacy skips the outside group's tie-break when the inside group's fails."""
+    comp, series = competition(
+        [["5", "h"], ["4", "1"], ["4", "0"], ["3", "1"]], tie_break=(2, None, None)
+    )
+    series.patrols[2].outside_from = 1
+    series.patrols[3].outside_from = 1
+    comparison = compare_series(comp, series)
+    for difference in comparison.patrols:
+        assert set(difference.causes) <= {"tie_break_robust", "shared_placement"}

@@ -2,8 +2,8 @@
 
 The formula language is the same in every profile. A profile decides the
 post-processing after the formulas have been evaluated (jury decisions,
-over-max scores, dropouts, totals, ranking) and, with R8, how ``interpoloi``
-does its arithmetic.
+over-max scores, dropouts, totals, ranking) and, with R8, how exactly the
+formulas' arithmetic is rounded.
 
 * :data:`LEGACY` reproduces old Kipa exactly, quirks included. Imported
   competitions give the old results, and the golden tests check it.
@@ -48,11 +48,13 @@ class Rules:
     #: R7. Jury points are rounded to 0.1 like calculated points; text that
     #: is not a number is an error cell, not counted silently as text.
     jury_rounded: bool = False
-    #: R8. ``interpoloi`` (used by every standard sub-task) multiplies before
-    #: dividing, so a score exactly halfway between tenths rounds up as it
-    #: should (3/4 point → 0.8). Legacy divides first and gets 0.7499…9 →
-    #: 0.7. This changes formula results, so the cells are evaluated again.
-    exact_interpolation: bool = False
+    #: R8. Exact arithmetic: ``interpoloi`` (used by every standard sub-task)
+    #: multiplies before dividing, and every formula result is snapped to
+    #: 1e-20 before rounding, so a score exactly halfway between tenths rounds
+    #: up as it should (3/4 point → 0.8; 13/12*3 → 3.3; a mean of 2, 2 and 3
+    #: as a zero point). Legacy gets 0.7499…9 → 0.7. This changes formula
+    #: results, so the cells are evaluated again.
+    exact_arithmetic: bool = False
 
     @classmethod
     def switches(cls):

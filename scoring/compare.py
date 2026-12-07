@@ -1,7 +1,7 @@
 """Difference report: one series under the legacy profile and under new rules.
 
-The formulas are evaluated once per setting of R8, the only rule that
-changes formula results (``calculate.evaluate_cells``), and post-processed
+The formulas are evaluated once per setting of R8 (exact arithmetic), the
+only rule that changes formula results (``calculate.evaluate_cells``), and post-processed
 with each profile. Each difference is attributed to the rule
 switches (``scoring.rules``) that cause it on their own: the series is also
 calculated with legacy rules plus one switch at a time. A difference that no
@@ -10,7 +10,7 @@ single switch explains (switches acting together) has no cause listed.
 
 from dataclasses import dataclass, field
 
-from .calculate import calculate_series, evaluate_cells
+from .calculate import calculate_series, evaluate_cells, split_out
 from .rules import LEGACY, NEW
 
 
@@ -73,18 +73,23 @@ def compare_series(competition, series, new=NEW, legacy_display=None):
     """Compare ``series`` under legacy rules and ``new``.
 
     ``legacy_display`` turns the legacy engine result into what people see
-    (the Django side passes ``results.split_out``)."""
+    (default :func:`~scoring.calculate.split_out`, as the results pages show it)."""
     evaluations = {}
 
     def evaluated(rules):  # formulas evaluated once per R8 setting
-        key = rules.exact_interpolation
+        key = rules.exact_arithmetic
         if key not in evaluations:
             evaluations[key] = evaluate_cells(competition, series, rules)
         return evaluations[key]
 
-    display = legacy_display or (lambda result: result)
+    display = legacy_display or split_out
     legacy = display(calculate_series(competition, series, LEGACY, evaluated=evaluated(LEGACY)))
     result = calculate_series(competition, series, new, evaluated=evaluated(new))
+    # Single switches are compared with legacy rules ranked group by group as
+    # every other profile ranks: legacy sorts the groups in one go, and its
+    # quirks there would otherwise be blamed on every switch.
+    base = calculate_series(competition, series, LEGACY, evaluated=evaluated(LEGACY), grouped=True)
+    base_rows = {row.patrol.id: row for row in base.rows}
     legacy_rows = {row.patrol.id: row for row in legacy.rows}
 
     switched = {}
@@ -104,7 +109,9 @@ def compare_series(competition, series, new=NEW, legacy_display=None):
             if before != after or type(before) is not type(after):
                 difference.cells.append(CellChange(task, before, after))
         difference.causes = [
-            name for name, rows in switched.items() if not _same(old, rows[row.patrol.id])
+            name
+            for name, rows in switched.items()
+            if not _same(base_rows[row.patrol.id], rows[row.patrol.id])
         ]
         for name in difference.causes:
             comparison.causes[name] = comparison.causes.get(name, 0) + 1

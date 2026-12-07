@@ -42,10 +42,10 @@ RULES = {
         "Jury points are rounded to 0.1, and jury markers (h, e) show as H and E; "
         "other text is an error."
     ),
-    "exact_interpolation": _(
-        "Points interpolated between the best and zero point are calculated exactly, so a "
-        "score exactly halfway between tenths rounds up (0.75 → 0.8). Old Kipa's arithmetic "
-        "could round it down."
+    "exact_arithmetic": _(
+        "Points are calculated exactly, so a score exactly halfway between tenths rounds up "
+        "(0.75 → 0.8). Old Kipa's arithmetic could round it down, e.g. between the best and "
+        "zero point or with a mean."
     ),
 }
 

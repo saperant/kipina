@@ -11,8 +11,8 @@ evaluated; with the default ``LEGACY`` rules the code paths are the legacy ones.
 import contextlib
 import operator
 from collections import defaultdict
-from dataclasses import dataclass, field
-from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from dataclasses import dataclass, field, replace
+from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal, InvalidOperation
 
 from .evaluator import Evaluation, compile_formula
 from .legacy_formula import task_formula
@@ -20,6 +20,15 @@ from .rules import LEGACY, Rules
 from .runtime import FUNCTIONS, FUNCTIONS_EXACT, Num, Set
 
 TENTH = Decimal("0.1")
+#: New rules (R8): formula results are snapped to this before rounding to a
+#: tenth, so a value like 3.2499…9 (28 digits, from 13/12*3) that is really
+#: 3.25 rounds up. Far below any real difference, far above 28-digit noise.
+SNAP = Decimal("1e-20")
+
+
+def _points(value):
+    """A cell value that counts as points: Decimal or a whole number (not bool)."""
+    return type(value) is Decimal or type(value) is int
 
 
 @dataclass
@@ -120,22 +129,23 @@ def variable_tree(series, inputs):
 def evaluate_cells(competition, series, rules=LEGACY):
     """Evaluate every task formula for every patrol, rounded to 0.1.
 
-    This is the expensive part. Only rule R8 (exact interpolation) changes
+    This is the expensive part. Only rule R8 (exact arithmetic) changes
     it, so the difference report evaluates once per R8 setting and
     post-processes with each profile.
     Returns ``(inputs, table)``; ``table[patrol][task]`` is a cell value."""
     inputs = _Inputs(competition)
-    functions = FUNCTIONS_EXACT if rules.exact_interpolation else FUNCTIONS
+    functions = FUNCTIONS_EXACT if rules.exact_arithmetic else FUNCTIONS
     evaluation = Evaluation(variable_tree(series, inputs), functions)
     compiled = [compile_formula(task_formula(task)) for task in series.tasks]
 
+    snap = rules.exact_arithmetic
     table = []
     for patrol in series.patrols:
-        table.append([_cell(evaluation.evaluate(f, str(patrol.number))) for f in compiled])
+        table.append([_cell(evaluation.evaluate(f, str(patrol.number)), snap) for f in compiled])
     return inputs, table
 
 
-def _cell(value):
+def _cell(value, snap=False):
     """A formula's result as a cell: a Decimal rounded to 0.1 half up, a marker or an error.
 
     Legacy also let other values through (a list from ``[1,2]``, a set, a
@@ -145,6 +155,9 @@ def _cell(value):
     if type(value) is Decimal:
         if not value.is_finite():
             return None
+        if snap:  # half even; a no-op for exact results. Too many digits: large, no noise
+            with contextlib.suppress(InvalidOperation):
+                value = value.quantize(SNAP)
         try:
             value = value.quantize(TENTH, rounding=ROUND_HALF_UP)
         except InvalidOperation:  # too large to round: a formula error
@@ -155,10 +168,12 @@ def _cell(value):
     return None
 
 
-def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
+def calculate_series(competition, series, rules=LEGACY, *, evaluated=None, grouped=False):
     """Results of ``series`` under ``rules`` (default: the legacy profile).
 
-    ``evaluated`` is a result of :func:`evaluate_cells` to reuse."""
+    ``evaluated`` is a result of :func:`evaluate_cells` to reuse.
+    ``grouped`` ranks legacy rules like the other profiles do (each group on
+    its own); the difference report compares single switches against it."""
     inputs, evaluated_table = evaluated or evaluate_cells(competition, series, rules)
     table = [list(row) for row in evaluated_table]  # post-processing changes cells
     patrols = series.patrols
@@ -203,8 +218,9 @@ def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
             points = cells[t]
             if rules.over_max_capped:
                 limit = _decimal(task.max_points)
-                if type(points) is Decimal and limit is not None and points > limit:
-                    cells[t] = limit
+                if _points(points) and limit is not None and points > limit:
+                    # shown to a tenth like other points, never above the max
+                    cells[t] = limit.quantize(TENTH, rounding=ROUND_FLOOR)
                     capped.add((patrol.id, task.id))
                 continue
             if points and type(points) is not str and task.max_points != "":
@@ -232,7 +248,7 @@ def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
             continue
 
     result = SeriesResult(series=series, max_total=max_total, rules=rules, capped=capped)
-    if rules.is_legacy:
+    if rules.is_legacy and not grouped:
         inside = [row for i, row in enumerate(table) if i not in moved]
         outside = [row for i, row in enumerate(table) if i in moved]
         ties = _rank(series, inside, outside)
@@ -298,9 +314,10 @@ def _jury_cell(text):
     if value is None:
         return None
     try:
-        return value.quantize(TENTH, rounding=ROUND_HALF_UP)
+        value = value.quantize(TENTH, rounding=ROUND_HALF_UP)
     except InvalidOperation:
         return None
+    return value.copy_abs() if value.is_zero() else value  # no "-0.0"
 
 
 def _rank_rows(series, rows, rules):
@@ -318,7 +335,7 @@ def _rank_rows(series, rows, rules):
             values = []
             for setting in settings:
                 cell = row[1 + setting] if 1 + setting < len(row) else None
-                values.append((1, cell) if type(cell) is Decimal else (0, 0))
+                values.append((1, cell) if _points(cell) else (0, 0))
             return (row[1], *values)
 
         rows.sort(key=key, reverse=True)
@@ -374,3 +391,31 @@ def _rank(series, inside, outside):
                 tied.add(id(rows[i - 1]))
             previous = row
     return tied
+
+
+INSIDE, OUTSIDE, DROPPED_OUT = "mukana", "ulkona", "keskeyttanyt"
+
+
+def split_out(result):
+    """Separate dropped-out patrols from those outside the competition.
+
+    The legacy engine (like old Kipa) ranks both in one "ulkona" group after
+    the others. Here the patrols that dropped out get their own group after
+    the ones outside the competition; each keeps its order by points, the
+    placements continue after the competing patrols, and a tie is marked
+    only between patrols of the same group. Results of other profiles than
+    legacy are already grouped so and are returned as they are."""
+    if not result.rules.is_legacy:
+        return result
+    inside = [row for row in result.rows if row.group == INSIDE]
+    rest = [row for row in result.rows if row.group != INSIDE]
+    outside = [row for row in rest if row.patrol.dropped_out_from is None]
+    dropped = [row for row in rest if row.patrol.dropped_out_from is not None]
+    rows = list(inside)
+    for group, members in ((OUTSIDE, outside), (DROPPED_OUT, dropped)):
+        for i, row in enumerate(members):
+            tie = any(
+                0 <= j < len(members) and members[j].total == row.total for j in (i - 1, i + 1)
+            )
+            rows.append(replace(row, group=group, placement=len(rows) + 1, tie=tie))
+    return replace(result, rows=rows)

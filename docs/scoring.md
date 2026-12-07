@@ -140,8 +140,12 @@ points can depend on the others (medians).
 results page). `NEW` ("Uudet säännöt") fixes old Kipa's post-processing
 quirks. The formula language is the same in both. R1–R7 only change what
 happens after the formulas (`evaluate_cells` → post-processing); R8 changes
-how `interpoloi` does its arithmetic, so the report evaluates the formulas
-once per R8 setting and post-processes those cells with each profile.
+how exactly the formulas' arithmetic is rounded, so the report evaluates the
+formulas once per R8 setting and post-processes those cells with each
+profile. Single switches are compared against legacy rules ranked group by
+group (`calculate_series(..., grouped=True)`), the way every other profile
+ranks, so a legacy quirk of sorting both groups in one go is not blamed on
+every switch.
 
 Each fix is a separate switch of `Rules`:
 
@@ -154,7 +158,7 @@ Each fix is a separate switch of `Rules`:
 | R5 | `decimal_max_points` | max points with decimals are left out of the max total | counted (Decimal) |
 | R6 | `dropout_by_number` | `K` from the dropout number used as a *position* | from the first task whose number is at least the dropout number (as the reference sets already do); differs only with gaps in task numbers |
 | R7 | `jury_rounded` | jury points as entered (not rounded); other text shown as is and not counted | rounded to 0.1 half up; `h`/`e`/`kesk` become `H`/`E`/`K`; other text is an error cell |
-| R8 | `exact_interpolation` | `interpoloi` divides before multiplying: `(y1-y2)/(x1-x2)*(x-x2)`; 1/1200 × 900 = 0.7499…9 (28 digits) rounds to 0.7 | multiplies first, so exact halves stay exact: 900/1200 = 0.75 → 0.8. On the fixtures this changes 3 cells of `kisa_b` |
+| R8 | `exact_arithmetic` | 28-digit Decimal arithmetic in legacy order: `interpoloi` divides before multiplying, `(y1-y2)/(x1-x2)*(x-x2)`, so 1/1200 × 900 = 0.7499…9 rounds to 0.7; likewise `a/12*3` with a = 13 gives 3.2499…9 → 3.2, and a mean (`kesk`) used as a zero point can land just below a half | `interpoloi` multiplies first, and every formula result is snapped to 1e-20 (half even) before rounding to 0.1, so true halves round up: 0.75 → 0.8, 3.25 → 3.3. On the fixtures this changes 3 cells of `kisa_b` |
 
 Every profile other than legacy also ranks patrols outside the competition
 and dropped-out patrols in separate groups (what `results.split_out` does to
