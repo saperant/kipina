@@ -22,9 +22,11 @@ def _with_tasks(competition):
         competition.checkpoints.prefetch_related(
             Prefetch(
                 "tasks",
-                queryset=Task.all_objects.select_related("series").order_by(
-                    "series__position", "series__pk"
-                ),
+                # the definition shown for each checkpoint in one query per level,
+                # not three queries per sub-task
+                queryset=Task.all_objects.select_related("series")
+                .prefetch_related("subtasks__inputs", "subtasks__parameters")
+                .order_by("series__position", "series__pk"),
                 to_attr="all_tasks",
             )
         )

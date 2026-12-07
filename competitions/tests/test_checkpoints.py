@@ -523,3 +523,16 @@ def test_hidden_checkpoint_task_is_not_offered_for_adding(setup, client):
     assert checkpoint not in columns[a]["addable"]  # taken into use with its own button
     content = client.get(url("plan", competition)).content.decode()
     assert f'data-item="t{task.pk}" data-checkpoint="{checkpoint.pk}"' in content
+
+
+def test_checkpoint_list_queries_do_not_grow_with_checkpoints(client, user):
+    """kisa_b (25 checkpoints) took 237 queries: three per sub-task shown."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    competition = import_backup(DATA / "kisa_b.xml.gz", name="B", slug="b", owner=user).competition
+    assert competition.checkpoints.count() > 20
+    client.force_login(user)
+    with CaptureQueriesContext(connection) as queries:
+        assert client.get(url("checkpoint_list", competition)).status_code == 200
+    assert len(queries) < 30
