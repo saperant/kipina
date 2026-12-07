@@ -5,7 +5,11 @@
 * `accounts.User` extends Django's `AbstractUser`. Email is optional but
   unique (case-insensitively) when given; a database constraint enforces it.
 * Users log in with their username **or** email address
-  (`accounts.backends.UsernameOrEmailBackend`).
+  (`accounts.backends.UsernameOrEmailBackend`). Usernames can't contain `@`
+  (`accounts.forms`); input with `@` is tried as an email address first, then
+  as a username (older accounts may have `@` in it). Adding a member on the
+  Members page looks people up the same way, and nobody can change their own
+  role there.
 * Passwords use Django's default hashing and validators.
 * Logout is POST only. CSRF protection is on everywhere.
 * A login session lasts two weeks (`SESSION_COOKIE_AGE`).

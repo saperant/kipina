@@ -44,7 +44,8 @@ To work against PostgreSQL: `uv sync --extra postgres` and
 
 ```
 config/          settings (env-driven), urls, wsgi/asgi, middleware, system checks
-scoring/         scoring engine (pure Python): legacy XML reader, formulas, evaluator, results
+scoring/         scoring engine (pure Python): legacy XML reader, formulas, evaluator, results,
+                 rule profiles (rules.py) and the difference report (compare.py)
 accounts/        user model, login backend, sign-up, invitations, profile
 competitions/    Competition, Membership, AccessCode, access.py (permissions),
                  cache.py (versioned cache keys), jump.py (quick-jump targets)
@@ -64,7 +65,8 @@ golden results) is kept outside the repository.
 
 ## Tests
 
-* `uv run pytest` runs everything (about 1.5 min). `-m "not e2e"` skips browser tests.
+* `uv run pytest` runs everything (about 950 tests, 2.5 min; without the
+  browser tests about 1.5–2 min). `-m "not e2e"` skips browser tests.
 * Fixtures in `conftest.py`: `make_user`, `user`, `competition` (with an
   owner), `member(role)`.
 * Browser tests use pytest-playwright with Django's `live_server`

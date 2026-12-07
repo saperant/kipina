@@ -113,14 +113,31 @@ with the patrol's current points at the end of the row.
 * **Double entry.** `?mode=verification` stores the second entry in
   `InputValue.verification`; cells whose entries disagree (compared as
   decimals) are yellow in both modes. Scores always use the first entry.
-* **Formats** (`competitions/entry.py`): numbers with comma or dot, times as
-  `h:mm:ss`/`h:mm`/`h.mm.ss` (stored as seconds), markers `h`, `e`,
-  `kesk`, in number and time fields alike. Entering `kesk` also sets the
+* **Formats** (`competitions/entry.py`): numbers with comma or dot (spaces
+  and non-breaking spaces allowed as thousands separators), times as
+  `h:mm:ss`/`h:mm`/`h.mm.ss`, also with commas (`1,5` = 1:05:00 like `1.5`;
+  stored as seconds), markers `h`, `e`, `kesk`, in number and time fields
+  alike. Numbers with 15 or more digits before the point, more than 10
+  decimals or more than 40 characters are refused (`entry.MAX_*`): a typo
+  like `1e999999` must not become a million-digit value. Entering `kesk` in
+  the first entry (not the second) also sets the
   patrol's `dropped_out_from` to the task's number unless it is already
   that or earlier (`entry_views._mark_dropped_out`; old Kipa only stored
   the marker, and imports keep that so their results match). Time inputs use
   `inputmode="text"`: a numeric keypad has neither `:` nor letters.
-  Clearing both entries deletes the row.
+  Clearing both entries deletes the row. A save locks the competition row and
+  then the value's row (PostgreSQL), so concurrent saves of the same cell
+  give a conflict, never a silent overwrite or a deadlock.
+* **Jury page** (`jury_views`): numbers are normalised like entered values;
+  text that looks like a number but entry refuses (NaN, inf, 1e40) is
+  refused with a red cell; other text (e.g. `hyl.`) is stored as typed.
+* **Failed saves.** A failed htmx change (POST) shows the `#request-error`
+  banner of `base.html` (`static/js/kipina.js`; another text when there is no
+  connection) until the next change succeeds; failed background refreshes
+  (GET) are ignored.
+* **CSV** (`series_views.series_csv`): semicolon-separated, decimal comma
+  (also max points and over-max cells); text that starts with `= + - @`, tab
+  or CR gets a leading apostrophe so that spreadsheets don't run it.
 * **Several people at once.** `#entry-sync` polls `entry_changes` every 5 s
   while the tab is visible (htmx `every 5s [document.visibilityState …]`).
   The response is 204 while `competition.data_version` equals `since`;

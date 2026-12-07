@@ -12,6 +12,36 @@ competitions (anonymised, see `scoring/tests/data/README.md`), plus the real
 competitions in `legacy/kisat/` (when present), matches the results legacy Kipa itself produced. `scoring/tests/test_golden.py`
 checks this on every test run.
 
+### Decimal only, and deliberate fixes in the legacy profile
+
+All arithmetic is `Decimal` (28 significant digits, the default context of
+the calculating thread); no binary float is used anywhere in calculating or
+showing results. Cells are rounded once, to 0.1 half up, and totals are
+sums of the rounded cells. Where old Kipa crashed or was plainly wrong
+because of floats or unexpected value types, the legacy profile differs on
+purpose; none of these changes a golden result
+(`scoring/tests/test_calculate.py` pins each one):
+
+* **Max points are compared as Decimal.** Old Kipa compared with
+  `float(max points)`, so a score equal to max points such as 2.3
+  (2.2999… as a float) was flagged `x (?)` and left out of the total.
+* **Literals the legacy rewrites leave alone** (`5.`) are Decimals. Old
+  Kipa's `eval` made floats of them, and Decimal + float raised an error
+  that it swallowed, so the term silently scored 0.
+* **A formula result that is not a number** (a list from `[1,2]`, a set, NaN
+  from an imported input, Infinity) is an error cell (`None`). Old Kipa let
+  it through and the total or the ranking crashed. Whole numbers stay as
+  they are (`max(t.mukana)` gives `1`).
+* **A jury value of NaN or Infinity** is kept as text (not counted), so it
+  can't break the ranking; the jury page refuses such values anyway.
+* **Max points that are not a number** (possible only through an import)
+  are no limit, instead of a crash.
+* `-0.0` is shown as `0.0`.
+
+Old Kipa's arithmetic order is otherwise kept in the legacy profile, also
+where 28-digit rounding makes a true half come out a hair low (3/4 point
+computed as 0.7499…9 → 0.7); the new rules fix that (R8 below).
+
 It is also much faster: the largest test competition (`kisa_b`, 88
 patrols, 90 tasks, 18 500 inputs) takes about 0.5 s instead of 17 s.
 
@@ -32,7 +62,7 @@ model (Series, Patrol, Task, SubTask, InputDef, InputValue, JuryResult)
 | Module | Responsibility |
 |---|---|
 | `model.py` | Dataclasses the engine works on, in legacy ordering |
-| `runtime.py` | Value types (numbers, per-patrol sets, lists) and the function library; a behaviour-preserving port of legacy `laskentatyypit.py`/`funktiot.py` |
+| `runtime.py` | Value types (numbers, per-patrol sets, lists) and the function library; a port of legacy `laskentatyypit.py`/`funktiot.py` that keeps its behaviour (Decimal only; see above for the deviations) |
 | `parser.py` | Legacy text rewrites + hand-written parser → tree. **No `eval`.** |
 | `evaluator.py` | Tree evaluation, error mapping (`S` / `None`), memoisation |
 | `legacy_formula.py` | Parameter substitution, `muk`/`suor` shortcuts, relative → absolute names |
@@ -83,7 +113,7 @@ path or a function), but replaces the dangerous and slow parts:
 | `H` | disqualified (all inputs of the task are `h`) |
 | `E` | not done (some input is `e`) |
 | `K` | dropped out (from this task on) |
-| `None` | formula error (syntax, division by zero, …) |
+| `None` | formula error (syntax, division by zero, a result that is not a number such as a list or NaN, …) |
 | `"x (?)"` | score above the task's max points; legacy leaves it out of the total |
 
 ## Task editor (`competitions/task_editor.py`, `task_views.py`)
@@ -154,7 +184,7 @@ Each fix is a separate switch of `Rules`:
 | R1 | `tie_break_3_alone` | tie-break 3 is ignored unless tie-break 2 is set | used on its own |
 | R2 | `tie_break_robust` | one non-number tie-break cell (S, H, E, K, error), or two patrols equal in every *set* tie-break, makes the sort fail and drops all tie-breaks of the series | a cell without points is the lowest value; unset tie-breaks are skipped |
 | R3 | `shared_placement` | placements 1, 2, 3 for equal totals; every equal total marked `!`, even when a tie-break separated them | patrols equal in total and every tie-break share a placement (1, 1, 3) and only they are marked |
-| R4 | `over_max_capped` | score above max points shows `x (?)` and the task counts 0 in the total | counts as the max points; `SeriesResult.capped` lists the cells |
+| R4 | `over_max_capped` | score above max points shows `x (?)` and the task counts 0 in the total | counts as the max points (rounded down to 0.1); `SeriesResult.capped` lists the cells |
 | R5 | `decimal_max_points` | max points with decimals are left out of the max total | counted (Decimal) |
 | R6 | `dropout_by_number` | `K` from the dropout number used as a *position* | from the first task whose number is at least the dropout number (as the reference sets already do); differs only with gaps in task numbers |
 | R7 | `jury_rounded` | jury points as entered (not rounded); other text shown as is and not counted | rounded to 0.1 half up; `h`/`e`/`kesk` become `H`/`E`/`K`; other text is an error cell |
@@ -171,7 +201,7 @@ rounding of formula results are identical (apart from R8). Tie-break settings st
 old backup's position and number differ).
 
 `compare_series(competition, series)` returns a `SeriesComparison`: the
-legacy result (through `legacy_display`, i.e. `split_out` on the Django side),
+legacy result (through `legacy_display`, by default `scoring.calculate.split_out`, as the results pages show it),
 the new result, and a `PatrolDifference` for every patrol whose group,
 placement, tie mark, total or cells change, with the switches that cause it
 on their own (legacy rules plus that one switch). A difference that only

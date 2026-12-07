@@ -38,6 +38,8 @@ Two compose files, both with PostgreSQL. Both work with Docker Compose and
   `kipina-app:8000`.
 * `deploy/compose.standalone.yaml` brings its own Caddy on ports 80/443,
   which gets HTTPS certificates automatically (`KIPINA_DOMAIN` in `.env`).
+  It accepts request bodies up to 55 MB (backups up to 50 MB can be
+  imported); another proxy needs the same limit.
 
 ```sh
 cp deploy/env.example .env      # set domain, passwords, SMTP
@@ -127,5 +129,5 @@ reverse proxy (and containers you trust) on that network.
 | `manage.py changepassword <user>` | Set a user's password (when there is no email) |
 
 The same tools are on the admin's **Maintenance** page (superusers only),
-which also shows versions, database size, unapplied migrations and the
+which also shows versions (Kipinä's from `pyproject.toml`), database size, unapplied migrations and the
 effective configuration.

@@ -8,13 +8,18 @@ checkpoint judges enter results; Kipinä calculates points and rankings.
 It runs either on **one laptop at the competition site** (no Internet needed)
 or as a **hosted service** in a container behind a reverse proxy.
 
-> Status: early development. In place: accounts and access control, built-in
-> help, maintenance tools and deployment; the scoring engine (reproduces old
-> Kipa's results exactly); importing old Kipa backups; results pages; and
-> keyboard-first result entry with double entry; editing series, patrols and
-> tasks (with a points preview); checkpoints defined once and a drag and drop
-> route planner for the series' task order; projector screens and a static
-> export for spectators; a progress page for the results office.
+> Status: ready for running competitions. In place: accounts, roles and
+> access codes (judges and codes can be limited to tasks); built-in help in
+> Finnish and English; the scoring engine (reproduces old Kipa's results, with
+> a few deliberate fixes of outright errors, see
+> [docs/scoring.md](docs/scoring.md)) with exact Decimal arithmetic and a "new
+> rules" difference report; importing and exporting old Kipa backups;
+> keyboard-first result entry with double entry, jury decisions and an audit
+> trail; editing series, patrols (also pasted or imported from registration
+> lists) and tasks, with a points preview and test patrols; checkpoints and a
+> drag and drop route planner; rankings and selections; results pages, CSV,
+> projector screens and a static export; a progress page; maintenance tools
+> and laptop or container deployment.
 
 ## Quick start (development)
 

@@ -30,6 +30,6 @@
 <p><strong>Calculation steps</strong> on the edit page shows how one patrol's (or test patrol's) points come about: the template, the parameters, the formula with them substituted, and every function call with its actual values, e.g. <code>interpoloi([6.25, 0], 6.5, 6.5, 0) → [6.25, 0]</code>. Use it when the points look wrong.</p>
 <h3>Checkpoints: one task in many series</h3>
 <p>When several series have the same tasks, define them as <strong>checkpoints</strong>: a checkpoint's task is defined once, and changes apply to every series. The series' order is made in the <strong>route planner</strong> by dragging, see <a href="/help/checkpoints/">Checkpoints and routes</a>. A checkpoint task's page shows its definition and a link to edit the checkpoint; its number in the series comes from the route's order.</p>
-<p>A task with entered results can't be deleted: <strong>Delete…</strong> hides it. A hidden task is not in the results or result entry, but its results are kept.</p>
+<p>A task with entered results can't be deleted: <strong>Delete…</strong> hides it. A hidden task is not in the results or result entry, but its results are kept. A task without results is deleted and the later tasks are renumbered; dropped-out numbers and tie-break tasks follow their tasks. A new task can't have the same name as a hidden task.</p>
 <h3>Copying</h3>
 <p>A series' own task can also be copied: use <strong>Copy tasks from other series</strong> on the other series' Tasks tab. A copy of a checkpoint's task stays a checkpoint task.</p>

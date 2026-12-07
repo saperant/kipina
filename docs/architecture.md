@@ -64,7 +64,8 @@ and moving an on-site installation trivial.
 
 `scoring/` is a **pure Python package without Django imports**: legacy XML
 reader, formula assembly, parser, evaluator and result calculation. It
-reproduces legacy Kipa's results exactly; see [scoring.md](scoring.md).
+reproduces legacy Kipa's results (golden tests), with a few deliberate fixes
+of outright errors and Decimal-only arithmetic; see [scoring.md](scoring.md).
 
 ## Authentication and authorisation
 
@@ -110,8 +111,10 @@ the database) or `redis://…`.
 
 ## Front end
 
-* Server-rendered pages. htmx for partial updates (help panel, and later
-  autosaving cells and live formula preview).
+* Server-rendered pages. htmx for partial updates (help panel, autosaving
+  entry and jury cells, live sync between entry grids, points preview in the
+  task editor). A failed htmx change shows an error banner; an anonymous
+  htmx request gets `HX-Redirect` to the login page.
 * `static/js/grid.js`: spreadsheet-style keyboard navigation for any
   `<table data-grid>`. `static/js/jump.js`: Ctrl+K quick jump.
 * Built-in help instead of a separate manual: per-page help topics written as
@@ -137,8 +140,6 @@ See [deployment.md](deployment.md).
 * Whether competitions can switch to the "new rules" profile. The profile and
   its difference report exist (scoring.md); results are still always
   calculated with the legacy rules.
-* Task-scoped judge memberships (access codes can already be limited to
-  tasks).
 * Organisations (multi-tenancy) above competitions, if a hosted instance
   serves many scout groups or districts.
 
@@ -165,8 +166,9 @@ export in old Kipa was checked to give identical results. Kipinä-only data
 deserializer, which old Kipa uses, reads only `<object>` elements and rejects
 unknown model names, so those must not be `<object>`s. *Replace from a
 backup* imports into the existing competition in one transaction and keeps
-its members and access codes (task-limited codes are relinked by series and
-task name, or revoked).
+its members and access codes. Task limits of codes and judge memberships
+(hidden tasks included) are relinked by series and task name: a code with a
+missing task is revoked, a judge stays limited to the tasks found.
 
 ## Checkpoints and routes (`competitions/checkpoints.py`)
 
@@ -203,7 +205,8 @@ their own administrative numbers, and series visit them in different orders
   hidden. `Task.objects` (and so `series.tasks`) leaves out hidden tasks and
   templates, so results, entry, screens, progress, jump and CSV need no
   changes; `Task.all_objects` sees everything (planner, editor, backups).
-* `checkpoints.arrange(series, items)` sets a series' tasks in order: adds
+* `checkpoints.arrange(series, items)` (also used when a task is deleted in
+  the editor) sets a series' tasks in order: adds
   checkpoints, deletes removed tasks or hides those with results, and
   numbers all tasks 1..n by their place. A hidden task keeps its place and
   number (5, 6, 7 with 6 hidden shows 5, 7); `set_hidden` hides or shows
@@ -245,7 +248,7 @@ decisions are deleted, so the view asks for confirmation when
 `MovePlan.lost` > 0. `move` does it in one transaction, records an
 `AuditEntry` (`MOVE`) and bumps the data version.
 
-## Result groups: outside the competition, dropped out (`results.split_out`)
+## Result groups: outside the competition, dropped out (`scoring.calculate.split_out`)
 
 The engine reproduces old Kipa: patrols outside the competition and patrols
 that dropped out are ranked together in one group (`ulkona`) after the
