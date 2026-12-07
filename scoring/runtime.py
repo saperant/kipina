@@ -365,8 +365,18 @@ def _sum(*values):
 
 
 def _interpolate(x, x1, y1, x2, y2=0):
-    """Point on the line through (x1, y1) and (x2, y2), clamped to [0, y1]."""
+    """Point on the line through (x1, y1) and (x2, y2), clamped to [0, y1].
+
+    As legacy, this divides before multiplying, so a result that is exactly
+    halfway between tenths can come out a hair low (3/4 → 0.7499…9) and
+    round down. :func:`_interpolate_exact` (new rules, R8) multiplies first.
+    """
     return call_list(_max, Num(0), call_list(_min, y1, (y1 - y2) / (x1 - x2) * (x - x2)))
+
+
+def _interpolate_exact(x, x1, y1, x2, y2=0):
+    """:func:`_interpolate`, multiplying before dividing: exact halves stay exact."""
+    return call_list(_max, Num(0), call_list(_min, y1, (y1 - y2) * (x - x2) / (x1 - x2)))
 
 
 def _time_interval(start, end):
@@ -389,7 +399,33 @@ def _ceil(x):
     return x.quantize(Num("1."), rounding=ROUND_CEILING)
 
 
-_context = getcontext()
+# The decimal context is looked up at call time: it is per thread, and a
+# context captured at import would be shared by every thread of a server.
+
+
+def _sqrt(x):
+    return getcontext().sqrt(x)
+
+
+def _exp(x):
+    return getcontext().exp(x)
+
+
+def _remainder(a, b):
+    return getcontext().remainder(a, b)
+
+
+def _power(a, b, modulo=None):
+    return getcontext().power(a, b, modulo)
+
+
+def _log10(x):
+    return getcontext().log10(x)
+
+
+def _ln(x):
+    return getcontext().ln(x)
+
 
 SCALAR_FUNCTIONS = {
     "interpoloi": _interpolate,
@@ -397,13 +433,13 @@ SCALAR_FUNCTIONS = {
     "aikavali": _time_interval,
     "floor": _floor,
     "ceil": _ceil,
-    "sqrt": _context.sqrt,
-    "exp": _context.exp,
-    "mod": _context.remainder,
-    "pow": _context.power,
-    "power": _context.power,
-    "log": _context.log10,
-    "ln": _context.ln,
+    "sqrt": _sqrt,
+    "exp": _exp,
+    "mod": _remainder,
+    "pow": _power,
+    "power": _power,
+    "log": _log10,
+    "ln": _ln,
     "if": _if,
 }
 
@@ -434,3 +470,6 @@ FUNCTIONS = Set(
     | {name: _scalar(fn) for name, fn in SCALAR_FUNCTIONS.items()}
     | {name: _listf(fn) for name, fn in LIST_FUNCTIONS.items()}
 )
+
+#: :data:`FUNCTIONS` with exact interpolation (new rules, R8).
+FUNCTIONS_EXACT = Set(FUNCTIONS | {"interpoloi": _scalar(_interpolate_exact)})

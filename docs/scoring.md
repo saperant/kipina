@@ -138,10 +138,10 @@ points can depend on the others (medians).
 `calculate_series(competition, series, rules=LEGACY)` takes a profile.
 `LEGACY` is old Kipa exactly (the golden tests use it, and so does every
 results page). `NEW` ("Uudet säännöt") fixes old Kipa's post-processing
-quirks. The formula language and the evaluated cells are the same in both:
-a profile only changes what happens after the formulas
-(`evaluate_cells` → post-processing), so the formulas are evaluated once
-and the report post-processes the same cells with each profile.
+quirks. The formula language is the same in both. R1–R7 only change what
+happens after the formulas (`evaluate_cells` → post-processing); R8 changes
+how `interpoloi` does its arithmetic, so the report evaluates the formulas
+once per R8 setting and post-processes those cells with each profile.
 
 Each fix is a separate switch of `Rules`:
 
@@ -154,6 +154,7 @@ Each fix is a separate switch of `Rules`:
 | R5 | `decimal_max_points` | max points with decimals are left out of the max total | counted (Decimal) |
 | R6 | `dropout_by_number` | `K` from the dropout number used as a *position* | from the first task whose number is at least the dropout number (as the reference sets already do); differs only with gaps in task numbers |
 | R7 | `jury_rounded` | jury points as entered (not rounded); other text shown as is and not counted | rounded to 0.1 half up; `h`/`e`/`kesk` become `H`/`E`/`K`; other text is an error cell |
+| R8 | `exact_interpolation` | `interpoloi` divides before multiplying: `(y1-y2)/(x1-x2)*(x-x2)`; 1/1200 × 900 = 0.7499…9 (28 digits) rounds to 0.7 | multiplies first, so exact halves stay exact: 900/1200 = 0.75 → 0.8. On the fixtures this changes 3 cells of `kisa_b` |
 
 Every profile other than legacy also ranks patrols outside the competition
 and dropped-out patrols in separate groups (what `results.split_out` does to
@@ -161,7 +162,7 @@ legacy results), so `split_out` returns such results unchanged.
 
 Not changed by new rules: unchecked tasks still show `S` (checking is a
 workflow feature, not a quirk); the formula language, value types and
-rounding of formula results are identical. Tie-break settings stay task
+rounding of formula results are identical (apart from R8). Tie-break settings stay task
 *positions* (Kipinä stores and maintains them so; the importer warns when an
 old backup's position and number differ).
 

@@ -66,7 +66,7 @@ _UNARY = {"-": operator.neg, "+": operator.pos}
 class PatrolText(Node):
     """A literal containing the patrol placeholder (a path key or number)."""
 
-    template: object  # str, int or float with PATROL inside
+    template: object  # str, int or Decimal with PATROL inside
 
 
 class _Raised:
@@ -159,8 +159,9 @@ class Evaluation:
     of this object (one series calculation), keyed by tree node.
     """
 
-    def __init__(self, variables):
+    def __init__(self, variables, functions=FUNCTIONS):
         self.variables = variables
+        self.functions = functions
         self._memo = {}
 
     def evaluate(self, compiled: Compiled, patrol_number: str):
@@ -204,12 +205,12 @@ class Evaluation:
             text = str(template).replace(PATROL, patrol)
             if isinstance(template, str):
                 return text
-            return float(text) if isinstance(template, float) else int(text)
+            return Num(text) if isinstance(template, Decimal) else int(text)
         if isinstance(node, Name):
             if node.name == "m":
                 return self.variables
             if node.name == "f":
-                return FUNCTIONS
+                return self.functions
             raise NameError(node.name)
         if isinstance(node, Subscript):
             target = ev(node.target, patrol, dependent)

@@ -17,7 +17,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from .evaluator import Evaluation, compile_formula
 from .legacy_formula import task_formula
 from .rules import LEGACY, Rules
-from .runtime import Num, Set
+from .runtime import FUNCTIONS, FUNCTIONS_EXACT, Num, Set
 
 TENTH = Decimal("0.1")
 
@@ -117,36 +117,49 @@ def variable_tree(series, inputs):
     return Set(tasks)
 
 
-def evaluate_cells(competition, series):
+def evaluate_cells(competition, series, rules=LEGACY):
     """Evaluate every task formula for every patrol, rounded to 0.1.
 
-    This is the expensive part and the same in every profile, so the
-    difference report evaluates once and post-processes with each profile.
+    This is the expensive part. Only rule R8 (exact interpolation) changes
+    it, so the difference report evaluates once per R8 setting and
+    post-processes with each profile.
     Returns ``(inputs, table)``; ``table[patrol][task]`` is a cell value."""
     inputs = _Inputs(competition)
-    evaluation = Evaluation(variable_tree(series, inputs))
+    functions = FUNCTIONS_EXACT if rules.exact_interpolation else FUNCTIONS
+    evaluation = Evaluation(variable_tree(series, inputs), functions)
     compiled = [compile_formula(task_formula(task)) for task in series.tasks]
 
     table = []
     for patrol in series.patrols:
-        row = []
-        for formula in compiled:
-            value = evaluation.evaluate(formula, str(patrol.number))
-            if type(value) is Decimal:
-                try:
-                    value = value.quantize(TENTH, rounding=ROUND_HALF_UP)
-                except InvalidOperation:  # too large to round: a formula error
-                    value = None
-            row.append(value)
-        table.append(row)
+        table.append([_cell(evaluation.evaluate(f, str(patrol.number))) for f in compiled])
     return inputs, table
+
+
+def _cell(value):
+    """A formula's result as a cell: a Decimal rounded to 0.1 half up, a marker or an error.
+
+    Legacy also let other values through (a list from ``[1,2]``, a set, a
+    NaN from an imported input), which then broke the total or the ranking.
+    Those are formula errors (``None``) here. Whole numbers stay as they are
+    (``max(t.mukana)`` gives 1, shown as legacy shows it)."""
+    if type(value) is Decimal:
+        if not value.is_finite():
+            return None
+        try:
+            value = value.quantize(TENTH, rounding=ROUND_HALF_UP)
+        except InvalidOperation:  # too large to round: a formula error
+            return None
+        return value.copy_abs() if value.is_zero() else value  # no "-0.0"
+    if value is None or type(value) in (str, int, bool):
+        return value
+    return None
 
 
 def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
     """Results of ``series`` under ``rules`` (default: the legacy profile).
 
     ``evaluated`` is a result of :func:`evaluate_cells` to reuse."""
-    inputs, evaluated_table = evaluated or evaluate_cells(competition, series)
+    inputs, evaluated_table = evaluated or evaluate_cells(competition, series, rules)
     table = [list(row) for row in evaluated_table]  # post-processing changes cells
     patrols = series.patrols
     tasks = series.tasks
@@ -182,6 +195,8 @@ def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
                     continue
                 try:
                     cells[t] = Decimal(jury[0].points)
+                    if not cells[t].is_finite():  # "NaN" would break the ranking
+                        raise InvalidOperation
                 except Exception:  # noqa: BLE001 - legacy keeps the raw text
                     cells[t] = jury[0].points
         for t, task in enumerate(tasks):
@@ -192,8 +207,12 @@ def calculate_series(competition, series, rules=LEGACY, *, evaluated=None):
                     cells[t] = limit
                     capped.add((patrol.id, task.id))
                 continue
-            if points and type(points) is not str and task.max_points != "":  # noqa: SIM102
-                if points > float(task.max_points):
+            if points and type(points) is not str and task.max_points != "":
+                # Legacy compared with float(max points), so a score equal to
+                # a max like 2.3 (2.2999… as a float) was "over". Compared
+                # exactly here; max points that are not a number are no limit.
+                limit = _decimal(task.max_points)
+                if limit is not None and points > limit:
                     cells[t] = str(cells[t]) + " (?)"
         total = 0
         for cell in cells:

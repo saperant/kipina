@@ -953,6 +953,15 @@ msgstr ""
 "Tuomarineuvoston pisteet pyöristetään 0,1:n tarkkuuteen, ja merkinnät (h, e) "
 "näkyvät H:na ja E:nä; muu teksti on virhe."
 
+msgid ""
+"Points interpolated between the best and zero point are calculated exactly, "
+"so a score exactly halfway between tenths rounds up (0.75 → 0.8). Old Kipa's "
+"arithmetic could round it down."
+msgstr ""
+"Paras- ja nollapisteen välillä interpoloidut pisteet lasketaan tarkasti, joten "
+"täsmälleen kymmenysten puolivälissä oleva tulos pyöristyy ylöspäin (0,75 → "
+"0,8). Vanhan Kipan laskutapa saattoi pyöristää sen alaspäin."
+
 msgid "error"
 msgstr "virhe"
 

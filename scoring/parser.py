@@ -17,6 +17,8 @@ function table, e.g. ``f['max'](m['task']['a']['a']['12'], f['num']('0'))``.
 import re
 from dataclasses import dataclass
 
+from .runtime import Num
+
 
 class FormulaSyntaxError(ValueError):
     pass
@@ -68,7 +70,7 @@ class Node:
 
 @dataclass(frozen=True, eq=False)
 class Const(Node):
-    value: object  # str, int or float
+    value: object  # str, int or Num (a Decimal; never a binary float)
 
 
 @dataclass(frozen=True, eq=False)
@@ -255,7 +257,10 @@ class _Parser:
                 if len(text) > 1 and text[0] == "0" and text.strip("0"):
                     raise FormulaSyntaxError(f"Leading zeros in {text!r}")
                 return Const(int(text))
-            return Const(float(text))
+            # Legacy eval made a binary float of a literal the rewrites left
+            # alone (``5.``, ``1e3``), and Decimal + float raised TypeError,
+            # which legacy swallowed into 0. Here it is a Decimal like ``5``.
+            return Const(Num(text))
         if kind == "name":
             return Name(text)
         if kind == "op" and text == "(":

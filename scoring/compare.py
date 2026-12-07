@@ -1,7 +1,8 @@
 """Difference report: one series under the legacy profile and under new rules.
 
-The formulas are evaluated once (``calculate.evaluate_cells``) and
-post-processed with each profile. Each difference is attributed to the rule
+The formulas are evaluated once per setting of R8, the only rule that
+changes formula results (``calculate.evaluate_cells``), and post-processed
+with each profile. Each difference is attributed to the rule
 switches (``scoring.rules``) that cause it on their own: the series is also
 calculated with legacy rules plus one switch at a time. A difference that no
 single switch explains (switches acting together) has no cause listed.
@@ -73,16 +74,24 @@ def compare_series(competition, series, new=NEW, legacy_display=None):
 
     ``legacy_display`` turns the legacy engine result into what people see
     (the Django side passes ``results.split_out``)."""
-    evaluated = evaluate_cells(competition, series)
+    evaluations = {}
+
+    def evaluated(rules):  # formulas evaluated once per R8 setting
+        key = rules.exact_interpolation
+        if key not in evaluations:
+            evaluations[key] = evaluate_cells(competition, series, rules)
+        return evaluations[key]
+
     display = legacy_display or (lambda result: result)
-    legacy = display(calculate_series(competition, series, LEGACY, evaluated=evaluated))
-    result = calculate_series(competition, series, new, evaluated=evaluated)
+    legacy = display(calculate_series(competition, series, LEGACY, evaluated=evaluated(LEGACY)))
+    result = calculate_series(competition, series, new, evaluated=evaluated(new))
     legacy_rows = {row.patrol.id: row for row in legacy.rows}
 
     switched = {}
     for name in new.switches():
         if getattr(new, name):
-            one = calculate_series(competition, series, LEGACY.with_only(name), evaluated=evaluated)
+            rules = LEGACY.with_only(name)
+            one = calculate_series(competition, series, rules, evaluated=evaluated(rules))
             switched[name] = {row.patrol.id: row for row in one.rows}
 
     comparison = SeriesComparison(series=series, legacy=legacy, new=result)
