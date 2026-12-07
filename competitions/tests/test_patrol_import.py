@@ -433,3 +433,34 @@ def test_only_organisers_import(client, competition, member):
     url = reverse("competitions:patrol_import", kwargs={"slug": competition.slug})
     assert client.get(url).status_code == 403
     assert client.get(columns_url(competition)).status_code == 403
+
+
+def test_excel_numbers_are_read_exactly_and_huge_columns_are_ignored():
+    data = xlsx([["Sarja", 9007199254740993, 12.0, 12.5]])
+    assert xlsx_table(data) == [["Sarja", "9007199254740993", "12", "12.5"]]
+    # one cell far to the right must not make a list of billions of cells
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        parts = {name: z.read(name) for name in z.namelist()}
+    parts["xl/worksheets/data.xml"] = parts["xl/worksheets/data.xml"].replace(
+        b'r="D1"', b'r="ZZZZZZZ1"'
+    )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as z:
+        for name, content in parts.items():
+            z.writestr(name, content)
+    assert xlsx_table(buffer.getvalue()) == [["Sarja", "9007199254740993", "12"]]
+
+
+@pytest.mark.parametrize(
+    ("typed", "number"),
+    [("12", 12), ("12.0", 12), ("12,0", 12), ("12.7", None), ("1e400", None), ("inf", None)],
+)
+def test_patrol_numbers_must_be_whole_numbers(organiser, competition, typed, number):
+    """Read with float, 12.7 became patrol 12 and 1e400 crashed the preview."""
+    upload(organiser, competition, HEADER + f"Seikkailijat;{typed};Kotkat;Kolohonka;LSP\n")
+    plan = preview(organiser, competition, CSV_MAPPING | {"create_series": "on"}).context["plan"]
+    [row] = plan.rows
+    if number is None:
+        assert row.action == "error"
+    else:
+        assert (row.action, row.number) == ("create", number)

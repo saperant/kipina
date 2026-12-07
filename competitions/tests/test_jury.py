@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from django.urls import reverse
 
+from competitions.entry import InvalidValue
 from competitions.importer import import_backup
 from competitions.jury_views import normalise
 from competitions.models import JuryOverride, Role
@@ -41,6 +42,26 @@ def test_normalise():
     assert normalise("hyl.") == "hyl."
     assert normalise("h") == "h"
     assert normalise("") == ""
+    for text in ("NaN", "inf", "1e40", "1e999999"):
+        with pytest.raises(InvalidValue):
+            normalise(text)
+
+
+@pytest.mark.parametrize("points", ["NaN", "1e28", "1e999999999"])
+def test_jury_value_that_is_not_a_usable_number_is_refused(client, user, kisa_a, points):
+    """These were saved, and then the jury page failed on every load."""
+    series = kisa_a.series.first()
+    patrol = series.patrols.first()
+    task = series.tasks.first()
+    client.force_login(user)
+    response = save(client, kisa_a, patrol, task, points)
+    assert response.status_code == 200
+    assert "cell-invalid" in response.content.decode()
+    assert not JuryOverride.objects.exists()
+    page = client.get(
+        reverse("competitions:series_jury", kwargs={"slug": kisa_a.slug, "series_pk": series.pk})
+    )
+    assert page.status_code == 200
 
 
 def test_jury_page_and_override(client, user, kisa_a):

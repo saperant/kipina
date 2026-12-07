@@ -146,6 +146,9 @@ msgstr "Sarjaan tulisi kaksi tehtävää nimeltä %(name)s."
 msgid "Minutes and seconds must be 0–59."
 msgstr "Minuuttien ja sekuntien pitää olla 0–59."
 
+msgid "The number is too large or has too many decimals."
+msgstr "Luku on liian suuri tai siinä on liikaa desimaaleja."
+
 msgid "Enter a time as h:mm:ss, or h, e or kesk."
 msgstr "Kirjoita aika muodossa h:mm:ss, tai h, e tai kesk."
 

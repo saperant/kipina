@@ -9,6 +9,7 @@ differs, the file's replaces the old and the user is told.
 """
 
 from dataclasses import dataclass, field
+from decimal import Decimal, DecimalException
 
 from django.db import transaction
 from django.db.models import Max
@@ -167,9 +168,8 @@ def plan_import(competition, table, columns, *, series=None, create_series=False
             if series_name.casefold() not in {n.casefold() for n in new_series}:
                 new_series.append(series_name)
         if "number" in columns:
-            try:
-                row.number = int(float(number_text.replace(",", ".")))
-            except ValueError:
+            row.number = _whole_number(number_text)
+            if row.number is None:
                 row.action, row.error = "error", _("The number is not a whole number.")
                 continue
         identity = row.number if row.number is not None else row.name.casefold()
@@ -255,3 +255,22 @@ def header_row(table):
         if len(guess_columns(row)) >= 2:
             return index
     return 0
+
+
+#: The database's integer range (larger numbers would fail at saving).
+MAX_PATROL_NUMBER = 2**31 - 1
+
+
+def _whole_number(text):
+    """A patrol number as typed or exported by a spreadsheet ("12", "12.0", "12,0").
+
+    Not via float: "12.7" is not silently 12, and "1e400" is not an overflow."""
+    try:
+        value = Decimal(text.strip().replace(",", "."))
+    except DecimalException:
+        return None
+    if not value.is_finite() or value != value.to_integral_value():
+        return None
+    if not 0 <= value <= MAX_PATROL_NUMBER:
+        return None
+    return int(value)

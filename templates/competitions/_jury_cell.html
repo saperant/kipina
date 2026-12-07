@@ -1,4 +1,4 @@
-{% load i18n results %}<td class="{% if cell.value %}jury-set{% endif %}{% if saved %} cell-saved{% endif %}"><input name="points" value="{{ cell.value }}"
+{% load i18n results %}<td class="{% if cell.error %}cell-invalid{% elif cell.value %}jury-set{% endif %}{% if saved %} cell-saved{% endif %}"{% if cell.error %} title="{{ cell.error }}"{% endif %}><input name="points" value="{{ cell.value }}"
   placeholder="{{ cell.calculated|cell|striptags }}"
   aria-label="{{ cell.patrol.number }} {{ cell.patrol.name }}, {{ cell.task.number }}. {{ cell.task.name }}" autocomplete="off" spellcheck="false"
   title="{% translate 'Calculated' %}: {{ cell.calculated|cell|striptags }}"

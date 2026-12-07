@@ -20,10 +20,16 @@ from .series_views import _series_context
 
 
 def normalise(text):
+    """Jury points as stored: a number like entered values, or other text as typed.
+
+    Text that is a number entry refuses (NaN, Infinity, 1e999) is refused
+    here too (InvalidValue): kept as text it would count, or break totals."""
     text = (text or "").strip()[:64]
     try:
         value = entry.parse("piste", text)
     except entry.InvalidValue:
+        if entry.looks_like_a_number(text):
+            raise
         return text
     return text if value is None or value in entry.MARKERS else value
 
@@ -64,7 +70,14 @@ def series_jury(request, competition, access, series_pk):
 def save_jury(request, competition, access, patrol_pk, task_pk):
     patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
     task = get_object_or_404(Task, pk=task_pk, series=patrol.series)
-    value = normalise(request.POST.get("points", ""))
+    try:
+        value = normalise(request.POST.get("points", ""))
+    except entry.InvalidValue as error:
+        cell = {"patrol": patrol, "task": task, "value": request.POST.get("points", "")[:64]}
+        cell["error"] = str(error)
+        return render(
+            request, "competitions/_jury_cell.html", {"cell": cell, "competition": competition}
+        )
     with transaction.atomic():
         existing = JuryOverride.objects.filter(patrol=patrol, task=task)
         old = existing.values_list("points", flat=True).first()

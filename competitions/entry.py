@@ -12,13 +12,20 @@ Users may type numbers with a comma, times as ``h:mm:ss``, ``h:mm`` or
 """
 
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, DecimalException, InvalidOperation
 
 from django.utils.formats import localize
 from django.utils.translation import gettext as _
 
 MARKERS = {"h", "e", "kesk"}
-_TIME = re.compile(r"^(\d{1,2})[:.](\d{1,2})(?:[:.](\d{1,2}))?$")
+# A comma separates like a dot, as people type decimals with a comma here:
+# "1,5" is 1:05:00 like "1.5", not 1.5 seconds.
+_TIME = re.compile(r"^(\d{1,2})[:.,](\d{1,2})(?:[:.,](\d{1,2}))?$")
+#: Largest accepted magnitude (10^15) and most decimals (10) of a number.
+#: Real results are far inside; the limits keep a typo like 1e999999 from
+#: becoming a million-digit value (or an overflow).
+MAX_DIGITS_BEFORE_POINT = 15
+MAX_DECIMALS = 10
 
 
 class InvalidValue(ValueError):  # noqa: N818 - user input error, shown in the cell
@@ -40,16 +47,33 @@ def parse(kind, text):
             if minutes > 59 or seconds > 59:
                 raise InvalidValue(_("Minutes and seconds must be 0–59."))
             return str(hours * 3600 + minutes * 60 + seconds)
-    number = text.replace(",", ".").replace(" ", "").replace("−", "-")
-    try:
-        value = Decimal(number)
-    except InvalidOperation:
-        value = None
+    value = _number(text)
     if value is None or not value.is_finite():
         if kind == "aika":
             raise InvalidValue(_("Enter a time as h:mm:ss, or h, e or kesk."))
         raise InvalidValue(_("Enter a number, or h (disqualified), e (not done) or kesk."))
+    if value and (
+        value.adjusted() >= MAX_DIGITS_BEFORE_POINT
+        or value.normalize().as_tuple().exponent < -MAX_DECIMALS
+    ):
+        raise InvalidValue(_("The number is too large or has too many decimals."))
     return format(value.normalize() if value == value.to_integral() else value, "f")
+
+
+def _number(text):
+    """What the user typed as a Decimal (comma, spaces and minus sign allowed), or None."""
+    number = (
+        text.replace(",", ".").replace(" ", "").replace("\u00a0", "").replace("\u202f", "")
+    ).replace("−", "-")
+    try:
+        return Decimal(number)
+    except DecimalException:
+        return None
+
+
+def looks_like_a_number(text):
+    """Would Decimal read ``text`` (also NaN, Infinity and huge exponents)?"""
+    return _number((text or "").strip()) is not None
 
 
 _WEB_LINK = re.compile(r"^(https?://|/(?![/\\]))", re.IGNORECASE)  # or a path on this site
@@ -89,9 +113,14 @@ def display(kind, stored):
     value = decoded(stored)
     if not isinstance(value, Decimal):
         return stored
-    if kind == "aika" and value == value.to_integral() and value >= 0:
-        seconds = int(value)
-        return f"{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
-    if value == value.to_integral():
-        value = value.quantize(Decimal(1))
+    if not value.is_finite():
+        return stored
+    try:
+        if kind == "aika" and value == value.to_integral() and value >= 0:
+            seconds = int(value)
+            return f"{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+        if value == value.to_integral():
+            value = value.quantize(Decimal(1))
+    except DecimalException:  # an imported value too large to show as typed
+        return stored
     return localize(value)

@@ -11,6 +11,7 @@ import csv
 import io
 import re
 import zipfile
+from decimal import Decimal, DecimalException
 from posixpath import join, normpath
 
 from defusedxml import ElementTree
@@ -125,6 +126,8 @@ def _xlsx_rows(data):
         cells = []
         for c in row.iter(f"{MAIN}c"):
             index = _column(c.get("r")) if c.get("r") else len(cells)
+            if index >= MAX_COLUMNS:  # not a real sheet; would exhaust memory
+                continue
             cells.extend([""] * (index - len(cells)))
             cells.append(_value(c, shared))
         rows.append(cells)
@@ -172,11 +175,18 @@ def _value(cell, shared):
         return "TRUE" if raw == "1" else "FALSE"
     if kind in (None, "n") and raw:
         try:
-            number = float(raw)
-        except ValueError:
+            number = Decimal(raw)
+        except DecimalException:
             return raw
-        return str(int(number)) if number.is_integer() else raw
+        # "12.0" → "12"; exact for any length (a float would change big numbers)
+        if number.is_finite() and number == number.to_integral_value() and abs(number) < 10**18:
+            return str(int(number))
+        return raw
     return raw
+
+
+#: Excel's column limit (XFD).
+MAX_COLUMNS = 16384
 
 
 def _column(reference):

@@ -32,6 +32,14 @@ DATA = Path(__file__).resolve().parents[2] / "scoring" / "tests" / "data" / "fix
         ("aika", "1:02:03", "3723"),
         ("aika", "0:05", "300"),
         ("aika", "12.30.00", "45000"),
+        ("aika", "1,5", "3900"),  # a comma separates like a dot: 1:05:00
+        ("aika", "1.5", "3900"),
+        ("aika", "12,30,15", "45015"),
+        ("piste", "1 000", "1000"),
+        ("piste", "1\u00a0000,5", "1000.5"),
+        ("piste", "1e3", "1000"),
+        ("piste", "0.0000000001", "0.0000000001"),
+        ("piste", "999999999999999", "999999999999999"),
         ("aika", "3723", "3723"),
         ("aika", "h", "h"),
         ("aika", " H ", "h"),
@@ -44,7 +52,20 @@ def test_parse(kind, typed, stored):
 
 @pytest.mark.parametrize(
     ("kind", "typed"),
-    [("piste", "abc"), ("piste", "nan"), ("aika", "1:75:00"), ("aika", "hylätty")],
+    [
+        ("piste", "abc"),
+        ("piste", "nan"),
+        ("piste", "Infinity"),
+        ("aika", "1:75:00"),
+        ("aika", "hylätty"),
+        # too large or too precise: a typo, and a million-digit value or an overflow
+        ("piste", "1e15"),
+        ("piste", "1e999999"),
+        ("piste", "1e9999999999"),
+        ("piste", "1e-999999"),
+        ("piste", "0.00000000001"),
+        ("aika", "1e400"),
+    ],
 )
 def test_parse_rejects(kind, typed):
     with pytest.raises(entry.InvalidValue):
@@ -58,6 +79,10 @@ def test_display():
         assert entry.display("aika", "3723") == "1:02:03"
         assert entry.display("aika", "h") == "h"
         assert entry.display("piste", None) == ""
+        # imported values that entry would refuse are shown as stored, not a crash
+        assert entry.display("piste", "1e40") == "1e40"
+        assert entry.display("piste", "NaN") == "NaN"
+        assert entry.display("aika", "1e40").endswith(":46:40")
 
 
 def test_double_entry_compares_decoded_values():
