@@ -11,6 +11,7 @@ from accounts.services import accept_invitation
 from competitions.backup import export_xml
 from competitions.importer import import_backup, replace_from_backup
 from competitions.models import AccessCode, InputValue, Membership, Role, Task
+from competitions.results import series_results
 
 pytestmark = pytest.mark.django_db
 
@@ -357,3 +358,22 @@ def test_limit_saved_while_a_task_is_hidden_keeps_that_task(make_user, two_tasks
     assert set(limit_tasks(membership)) == {tasks[0], tasks[1]}
     checkpoints.set_hidden(tasks[1], False)
     assert membership.task_limit() == {tasks[0].pk, tasks[1].pk}
+
+
+def test_kesk_from_a_limited_judge_drops_the_patrol_out_of_the_rest(client, two_tasks, judge):
+    """By design: a patrol that drops out does not continue, so kesk entered at
+    one task affects every later task, also those the judge may not enter."""
+    competition, tasks = two_tasks
+    first, later = sorted(tasks[:2], key=lambda t: t.number)
+    Membership.objects.filter(user=judge).get().set_tasks([first])
+    client.force_login(judge)
+    assert post_cell(client, competition, first, "kesk").status_code == 200
+    patrol = first.series.patrols.first()
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from == first.number
+    competition.refresh_from_db()
+    series = first.series
+    series.competition = competition
+    row = next(r for r in series_results(series).rows if r.patrol.id == patrol.pk)
+    later_index = list(series.tasks.all()).index(later)
+    assert row.cells[later_index] == "K"

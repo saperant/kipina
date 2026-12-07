@@ -576,11 +576,18 @@ class InputValue(models.Model):
         _("second entry"), max_length=255, null=True, blank=True
     )
     updated_at = models.DateTimeField(auto_now=True)
-    # Who saved the value last: a user, or an access code (judges without account).
+    # Who saved each entry last: a user, or an access code (judges without
+    # an account). The audit trail has every change.
     entered_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
     entered_with_code = models.ForeignKey(
+        AccessCode, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    verified_with_code = models.ForeignKey(
         AccessCode, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
 
@@ -594,6 +601,18 @@ class InputValue(models.Model):
 
     def __str__(self):
         return f"{self.patrol}: {self.definition} = {self.value}"
+
+    def author(self, mode="value"):
+        """Who saved the first (``value``) or second (``verification``) entry, as text."""
+        if mode == "value":
+            user, code = self.entered_by, self.entered_with_code
+        else:
+            user, code = self.verified_by, self.verified_with_code
+        if user is not None:
+            return user.get_full_name() or user.get_username()
+        if code is not None:
+            return _("code: %(label)s") % {"label": code.label}
+        return ""
 
 
 class JuryOverride(models.Model):

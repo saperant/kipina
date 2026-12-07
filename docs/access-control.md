@@ -92,7 +92,9 @@ A judge *membership* can be limited to chosen tasks, like an access code
 (`Membership.tasks`, set with `Membership.set_tasks()`). Owners and organisers
 choose the tasks when adding a judge or later on the members page
 (*Limit tasks*). A limited judge sees and may enter only those tasks; viewing
-results is not limited.
+results is not limited. Entering `kesk` is the exception by design: a patrol
+that drops out does not continue, so a limited judge's `kesk` marks the patrol
+dropped out from that task on, in later tasks too.
 
 * Only judges are limited. Changing the role to anything else removes the
   limit, and owners, organisers and superusers are never limited.

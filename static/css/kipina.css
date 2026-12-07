@@ -293,6 +293,8 @@ table.results td.total { border-right: 2px solid var(--pico-muted-border-color);
 .entry-status { min-height: 1.5em; font-size: 0.9rem; color: var(--pico-muted-color); }
 .entry-status-error { color: #b91c1c; font-weight: 600; }
 .badge-ok { background: #d9f0dc; color: #1f5f2c; border-color: #1f5f2c; }
+.authors td { vertical-align: top; white-space: nowrap; }
+.authors td.authors-mismatch { background: #fff3c4; color: #5c4400; }
 .badge-warn { background: #fff3c4; color: #5c4400; border-color: #8a6a00; }
 table.entry-index progress { width: 6rem; margin: 0 0.5rem 0 0; vertical-align: middle; }
 #id_tasks { max-height: 16rem; overflow-y: auto; border: 1px solid var(--pico-form-element-border-color); border-radius: var(--pico-border-radius); padding: 0.5rem 0.75rem; margin-bottom: 0.5rem; }

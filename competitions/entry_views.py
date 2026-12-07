@@ -156,6 +156,46 @@ def _grid(competition, task, columns, mode):
 
 
 @competition_view(Perm.ENTER_RESULTS)
+def task_authors(request, competition, access, task_pk):
+    """Both entries of every value of a task and who saved each (read only)."""
+    task = _task(competition, task_pk, access)
+    columns = _columns(task)
+    values = {
+        (v.patrol_id, v.definition_id): v
+        for v in InputValue.objects.filter(definition__subtask__task=task).select_related(
+            "entered_by", "entered_with_code", "verified_by", "verified_with_code"
+        )
+    }
+    rows = []
+    for patrol in task.series.patrols.all():
+        cells = []
+        for _subtask, definition in columns:
+            row = values.get((patrol.pk, definition.pk))
+            cells.append(
+                {
+                    "first": entry.display(definition.kind, row.value) if row else "",
+                    "first_by": row.author("value") if row else "",
+                    "second": entry.display(definition.kind, row.verification) if row else "",
+                    "second_by": row.author("verification") if row else "",
+                    "mismatch": bool(row) and entry.differs(row.value, row.verification),
+                }
+            )
+        rows.append({"patrol": patrol, "cells": cells})
+    return render(
+        request,
+        "competitions/task_authors.html",
+        {
+            "competition": competition,
+            "access": access,
+            "task": task,
+            "series": task.series,
+            "columns": columns,
+            "rows": rows,
+        },
+    )
+
+
+@competition_view(Perm.ENTER_RESULTS)
 def entry_changes(request, competition, access, task_pk):
     """The grid's cells and scores if anything changed since ``since`` (polled by the grid).
 
@@ -176,11 +216,14 @@ def entry_changes(request, competition, access, task_pk):
     return HttpResponse(render_to_string("competitions/_entry_changes.html", context, request))
 
 
-def _author(request, access):
+def _author(request, access, mode):
+    """The author fields of the entry being saved (first or second)."""
+    user, code = ("entered_by", "entered_with_code")
+    if mode == "verification":
+        user, code = ("verified_by", "verified_with_code")
     if request.user.is_authenticated:
-        return {"entered_by": request.user, "entered_with_code": None}
-    code = access.access_codes[0] if access.access_codes else None
-    return {"entered_by": None, "entered_with_code": code}
+        return {user: request.user, code: None}
+    return {user: None, code: access.access_codes[0] if access.access_codes else None}
 
 
 def _lock(competition):
@@ -216,7 +259,7 @@ def _apply(request, access, patrol, definition, mode, typed, original):
     if row is None:
         row = InputValue(patrol=patrol, definition=definition)
     setattr(row, mode, new)
-    for field, value in _author(request, access).items():
+    for field, value in _author(request, access, mode).items():
         setattr(row, field, value)
     if row.pk and row.value in (None, "") and row.verification in (None, ""):
         row.delete()  # nothing left in either entry

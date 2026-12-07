@@ -517,3 +517,55 @@ def test_anonymous_htmx_request_is_sent_to_login_as_a_whole_page(client, setup):
     assert response["HX-Redirect"].startswith("/accounts/login/?next=")
     assert response["HX-Redirect"].endswith("next=/c/s/entry/%3Fx%3D1")
     assert "testserver" not in response["HX-Redirect"]
+
+
+@pytest.mark.django_db
+def test_each_entry_keeps_its_own_author_and_both_are_shown(client, user, setup):
+    """The second entry used to overwrite who made the first."""
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    post_cell(client, competition, task, patrol, definition, "7.5")
+    client.logout()
+    code_obj, code = AccessCode.create(competition=competition, label="Rasti 7", role=Role.JUDGE)
+    client.post(reverse("competitions:redeem_code"), {"code": code})
+    post_cell(client, competition, task, patrol, definition, "2", mode="verification")
+    row = InputValue.objects.get(patrol=patrol, definition=definition)
+    assert (row.entered_by, row.entered_with_code) == (user, None)
+    assert (row.verified_by, row.verified_with_code) == (None, code_obj)
+    assert row.author("value") == "alice"
+    assert "Rasti 7" in row.author("verification")
+
+    url = reverse(
+        "competitions:task_authors", kwargs={"slug": competition.slug, "task_pk": task.pk}
+    )
+    page = client.get(url)
+    assert page.status_code == 200
+    html = page.content.decode()
+    assert "alice" in html and "Rasti 7" in html and "authors-mismatch" in html
+    client.logout()
+    assert client.get(url).status_code == 302  # needs entry rights
+
+
+@pytest.mark.django_db
+def test_migration_splits_authors_from_the_audit_trail(client, user, make_user, setup):
+    import importlib
+
+    from django.apps import apps
+
+    competition, task, patrol, definition = setup
+    second = make_user("bob")
+    Membership.objects.create(competition=competition, user=second, role=Role.JUDGE)
+    client.force_login(user)
+    post_cell(client, competition, task, patrol, definition, "7.5")
+    client.force_login(second)
+    post_cell(client, competition, task, patrol, definition, "2", mode="verification")
+    # as before the split: one author field, holding whoever saved last
+    InputValue.objects.filter(patrol=patrol, definition=definition).update(
+        entered_by=second, verified_by=None
+    )
+    migration = importlib.import_module(
+        "competitions.migrations.0017_input_value_second_entry_author"
+    )
+    migration.split_authors(apps, None)
+    row = InputValue.objects.get(patrol=patrol, definition=definition)
+    assert (row.entered_by, row.verified_by) == (user, second)

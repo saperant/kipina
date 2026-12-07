@@ -14,6 +14,7 @@
   <ul>
     <li>{% if mode == "value" %}<strong>{% translate "First entry" %}</strong>{% else %}<a href="?mode=value">{% translate "First entry" %}</a>{% endif %}</li>
     <li>{% if mode == "verification" %}<strong>{% translate "Second entry" %}</strong>{% else %}<a href="?mode=verification">{% translate "Second entry" %}</a>{% endif %}</li>
+    <li><a href="{% url 'competitions:task_authors' slug=competition.slug task_pk=task.pk %}">{% translate "Who entered" %}</a></li>
     {% if mismatches %}<li><span class="badge badge-warn">{% blocktranslate count n=mismatches %}{{ n }} entry differs{% plural %}{{ n }} entries differ{% endblocktranslate %}</span></li>{% endif %}
   </ul>
   <ul>

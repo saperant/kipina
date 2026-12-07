@@ -111,7 +111,9 @@ with the patrol's current points at the end of the row.
   stored value changed meanwhile, the save is refused and the current value
   is shown (`cell-conflict`).
 * **Double entry.** `?mode=verification` stores the second entry in
-  `InputValue.verification`; cells whose entries disagree (compared as
+  `InputValue.verification`; each entry keeps its own author
+  (`entered_by`/`entered_with_code` and `verified_by`/`verified_with_code`),
+  shown on the task's *Who entered* page (`entry_views.task_authors`); cells whose entries disagree (compared as
   decimals) are yellow in both modes. Scores always use the first entry.
 * **Formats** (`competitions/entry.py`): numbers with comma or dot (spaces
   and non-breaking spaces allowed as thousands separators), times as

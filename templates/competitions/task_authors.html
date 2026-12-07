@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Who entered" %}: {{ task.number }}. {{ task.name }} – {{ series.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}<li class="crumb"><a href="{% url 'competitions:entry_index' slug=competition.slug %}">{% translate "Enter results" %}</a></li><li class="crumb"><a href="{% url 'competitions:task_entry' slug=competition.slug task_pk=task.pk %}">{{ task.number }}. {{ task.name }}</a></li>{% endblock %}
+{% block help %}{% help_button "entry" %}{% endblock %}
+{% block content %}
+<hgroup>
+  <h1>{% translate "Who entered" %}</h1>
+  <p>{{ task.number }}. {{ task.name }} · {{ series.name }}</p>
+</hgroup>
+<p class="muted">{% translate "Both entries of every value and who saved each one last. Every change is also in the audit trail." %}</p>
+{% if not columns %}
+  <p class="muted">{% translate "This task has no inputs." %}</p>
+{% else %}
+<div class="table-scroll">
+<table class="authors">
+  <thead>
+    <tr>
+      <th scope="col">{% translate "Patrol" %}</th>
+      {% for subtask, definition in columns %}<th scope="col">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}</small></th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+      <tr>
+        <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
+        {% for cell in row.cells %}
+          <td{% if cell.mismatch %} class="authors-mismatch"{% endif %}>
+            {% if cell.first or cell.first_by %}<div><span class="muted">1.</span> <strong>{{ cell.first|default:"–" }}</strong> {% if cell.first_by %}<small>{{ cell.first_by }}</small>{% endif %}</div>{% endif %}
+            {% if cell.second or cell.second_by %}<div><span class="muted">2.</span> <strong>{{ cell.second|default:"–" }}</strong> {% if cell.second_by %}<small>{{ cell.second_by }}</small>{% endif %}</div>{% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="{{ columns|length|add:1 }}" class="muted">{% translate "No patrols in this series yet." %}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

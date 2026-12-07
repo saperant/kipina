@@ -2961,3 +2961,16 @@ msgstr "Ei yhteyttä palvelimeen. Viimeisintä muutosta ei tallennettu; yritä u
 
 msgid "The server could not save the last change. Reload the page and try again."
 msgstr "Palvelin ei voinut tallentaa viimeisintä muutosta. Lataa sivu uudelleen ja yritä uudelleen."
+
+msgid "Who entered"
+msgstr "Syöttäjät"
+
+msgid ""
+"Both entries of every value and who saved each one last. Every change is "
+"also in the audit trail."
+msgstr ""
+"Jokaisen arvon molemmat syötöt ja kuka kummankin viimeksi tallensi. Jokainen "
+"muutos on myös muutoslokissa."
+
+msgid "code: %(label)s"
+msgstr "koodi: %(label)s"
