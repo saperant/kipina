@@ -22,7 +22,8 @@ from .runtime import FUNCTIONS, FUNCTIONS_EXACT, Num, Set
 TENTH = Decimal("0.1")
 #: New rules (R8): formula results are snapped to this before rounding to a
 #: tenth, so a value like 3.2499…9 (28 digits, from 13/12*3) that is really
-#: 3.25 rounds up. Far below any real difference, far above 28-digit noise.
+#: 3.25 rounds up. Far below any real difference, far above 28-digit noise
+#: for values below about 10^8 (28 significant digits); points are far below.
 SNAP = Decimal("1e-20")
 
 

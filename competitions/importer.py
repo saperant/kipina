@@ -46,6 +46,7 @@ from .models import (
     TrialExpectation,
     TrialPatrol,
     TrialValue,
+    limit_tasks,
 )
 from .results import close_gaps, scoring_model
 
@@ -173,15 +174,12 @@ def replace_from_backup(competition, source):
     """
     model, warnings = _read(source)
     limited = {}
-    for code in AccessCode.objects.filter(
-        competition=competition, tasks_limited=True
-    ).prefetch_related("tasks__series"):
-        limited[code.pk] = [(t.series.name, t.name) for t in code.tasks.all()]
+    # hidden tasks too: they are in the backup and stay in the limits
+    for code in AccessCode.objects.filter(competition=competition, tasks_limited=True):
+        limited[code.pk] = [(t.series.name, t.name) for t in limit_tasks(code)]
     limited_judges = {
-        m.pk: [(t.series.name, t.name) for t in m.tasks.all()]
-        for m in competition.memberships.filter(tasks_limited=True).prefetch_related(
-            "tasks__series"
-        )
+        m.pk: [(t.series.name, t.name) for t in limit_tasks(m)]
+        for m in competition.memberships.filter(tasks_limited=True)
     }
     competition.series.all().delete()
     Task.all_objects.filter(checkpoint__competition=competition, series=None).delete()
@@ -195,7 +193,7 @@ def replace_from_backup(competition, source):
 
     new_tasks = {
         (t.series.name, t.name): t
-        for t in Task.objects.filter(series__competition=competition).select_related("series")
+        for t in Task.all_objects.filter(series__competition=competition).select_related("series")
     }
     revoked = 0
     for code in AccessCode.objects.filter(pk__in=limited):

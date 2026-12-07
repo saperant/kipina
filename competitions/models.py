@@ -69,18 +69,15 @@ class Competition(models.Model):
         return reverse("competitions:detail", kwargs={"slug": self.slug})
 
 
-def _set_all_tasks(owner, tasks):
-    """``owner.tasks.set(tasks)``, also removing links to hidden tasks.
+def limit_tasks(owner):
+    """All tasks of a judge's or code's task limit, hidden ones included.
 
-    The related manager hides hidden tasks (``TaskManager``), so ``set``
-    would leave their links: a task taken out of a limit while hidden would
-    come back into it when shown again."""
+    ``owner.tasks`` leaves out hidden tasks (``TaskManager``). Saving a limit
+    with ``tasks.set`` deliberately keeps links to hidden tasks (the forms
+    don't offer them, so they are untouched and come back with the task)."""
     through = owner.tasks.through
-    source = owner.tasks.source_field_name
-    keep = {t.pk for t in tasks}
-    through.objects.filter(**{source: owner}).exclude(task__in=keep).delete()
-    have = set(through.objects.filter(**{source: owner}).values_list("task", flat=True))
-    through.objects.bulk_create(through(**{source: owner, "task_id": pk}) for pk in keep - have)
+    links = through.objects.filter(**{owner.tasks.source_field_name: owner})
+    return Task.all_objects.filter(pk__in=links.values("task")).select_related("series")
 
 
 class Membership(models.Model):
@@ -128,7 +125,7 @@ class Membership(models.Model):
         if self.tasks_limited != limited:
             self.tasks_limited = limited
             self.save(update_fields=["tasks_limited"])
-        _set_all_tasks(self, tasks)
+        self.tasks.set(tasks)  # links to hidden tasks stay (see limit_tasks)
 
     def task_limit(self):
         """Ids of the tasks a limited judge may enter, or None for no limit."""
@@ -230,7 +227,7 @@ class AccessCode(models.Model):
         if self.tasks_limited != bool(tasks):
             self.tasks_limited = bool(tasks)
             self.save(update_fields=["tasks_limited"])
-        _set_all_tasks(self, tasks)
+        self.tasks.set(tasks)  # links to hidden tasks stay (see limit_tasks)
 
     @property
     def is_usable(self):

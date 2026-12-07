@@ -343,14 +343,17 @@ def test_created_code_is_marked_limited(client, user, two_tasks):
     assert not AccessCode.objects.get(label="Kaikki").tasks_limited
 
 
-def test_task_removed_from_the_limit_while_hidden_stays_removed(make_user, two_tasks):
+def test_limit_saved_while_a_task_is_hidden_keeps_that_task(make_user, two_tasks):
+    """The form doesn't offer hidden tasks, so saving must not drop them."""
     from competitions import checkpoints
+    from competitions.models import limit_tasks
 
     competition, tasks = two_tasks
     user = make_user("judge")
     membership = Membership.objects.create(competition=competition, user=user, role=Role.JUDGE)
     membership.set_tasks(tasks)
     checkpoints.set_hidden(tasks[1], True)
-    membership.set_tasks([tasks[0]])
+    membership.set_tasks([tasks[0]])  # what the form posts: only visible tasks
+    assert set(limit_tasks(membership)) == {tasks[0], tasks[1]}
     checkpoints.set_hidden(tasks[1], False)
-    assert membership.task_limit() == {tasks[0].pk}
+    assert membership.task_limit() == {tasks[0].pk, tasks[1].pk}

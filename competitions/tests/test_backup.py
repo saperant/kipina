@@ -237,3 +237,17 @@ def test_round_trip_of_the_biggest_fixture_with_jury_decisions(user):
     ).competition
     copy = import_backup(exported(original), name="kisa_b", slug="b", owner=user).competition
     assert golden.snapshot(scoring_model(copy)) == golden.snapshot(scoring_model(original))
+
+
+def test_replace_keeps_hidden_tasks_in_task_limits(user, kisa_a, make_user):
+    from competitions.models import limit_tasks
+
+    judge = make_user("judge")
+    membership = Membership.objects.create(competition=kisa_a, user=judge, role=Role.JUDGE)
+    first, second = list(Task.objects.filter(series__competition=kisa_a)[:2])
+    membership.set_tasks([first, second])
+    checkpoints.set_hidden(second, True)
+    expected = {(t.series.name, t.name) for t in (first, second)}
+    replace_from_backup(kisa_a, exported(kisa_a))
+    membership.refresh_from_db()
+    assert {(t.series.name, t.name) for t in limit_tasks(membership)} == expected

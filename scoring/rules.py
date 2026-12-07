@@ -10,7 +10,7 @@ formulas' arithmetic is rounded.
 * :data:`NEW` ("Uudet säännöt") fixes the quirks below. Every profile other
   than legacy also ranks patrols outside the competition and patrols that
   dropped out in separate groups, as Kipinä's results pages already show
-  legacy results (``competitions.results.split_out``). Each one is a
+  legacy results (``scoring.calculate.split_out``). Each one is a
   separate switch, so the difference report (``scoring.compare``) can tell
   which fix changed which patrol.
 """
