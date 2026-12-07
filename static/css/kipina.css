@@ -272,6 +272,8 @@ code.formula { white-space: pre-wrap; word-break: break-all; font-size: 0.8rem; 
   .series-tabs, .legend { display: none !important; }
   table.results { font-size: 9pt; }
   table.results thead th { position: static; }
+  /* "All series" printed with Ctrl+P: every series starts on a new sheet. */
+  .all-results-series + .all-results-series { break-before: page; }
 }
 /* Wide tables use the whole window width, not just the content column. */
 .wide { width: calc(100vw - 2rem); max-width: none; position: relative; left: 50%; transform: translateX(-50%); }

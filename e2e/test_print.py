@@ -64,3 +64,17 @@ def test_too_wide_table_is_zoomed_to_the_page_width(screen):
     assert width <= A4_LANDSCAPE_CONTENT_WIDTH + 1
     screen.evaluate("window.dispatchEvent(new Event('afterprint'))")
     assert screen.evaluate("document.querySelector('table').style.zoom") == ""
+
+
+@pytest.mark.parametrize("view", ["screen_all", "all_results"])
+def test_every_series_starts_on_a_new_sheet(screen, live_server, view):
+    """Both "Print all series" and the "All series" page (Ctrl+P) break between series."""
+    screen.goto(live_server.url + reverse(f"competitions:{view}", kwargs={"slug": "kisa-b"}))
+    screen.emulate_media(media="print")
+    sections = "section.series" if view == "screen_all" else "section.all-results-series"
+    breaks = screen.evaluate(
+        f"[...document.querySelectorAll('{sections}')].map(s => getComputedStyle(s).breakBefore)"
+    )
+    assert len(breaks) >= 2
+    assert breaks[0] != "page"  # no blank first sheet
+    assert set(breaks[1:]) == {"page"}
