@@ -1,19 +1,30 @@
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django import template
 from django.utils.formats import localize
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 register = template.Library()
 
+# Lazy: translated per request, not in the language of the first request.
 MARKERS = {
-    "S": _("not entered or not checked"),
-    "H": _("disqualified"),
-    "E": _("not done"),
-    "K": _("dropped out"),
+    "S": gettext_lazy("not entered or not checked"),
+    "H": gettext_lazy("disqualified"),
+    "E": gettext_lazy("not done"),
+    "K": gettext_lazy("dropped out"),
 }
+
+
+def over_max_text(text):
+    """An over-max cell ("2.4 (?)") with the number localised ("2,4 (?)")."""
+    number = text.removesuffix(" (?)")
+    try:
+        return f"{localize(Decimal(number))} (?)"
+    except InvalidOperation:
+        return text
 
 
 @register.filter
@@ -42,7 +53,7 @@ def cell(value):
         return format_html(
             '<span class="over-max" title="{}">{}</span>',
             _("More than the task's max points; not counted in the total."),
-            text,
+            over_max_text(text),
         )
     return text
 

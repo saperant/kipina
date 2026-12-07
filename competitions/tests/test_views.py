@@ -188,3 +188,21 @@ def test_forget_codes(client, competition):
     client.post(reverse("competitions:redeem_code"), {"code": code})
     client.post(reverse("competitions:forget_codes"))
     assert client.get(url("detail", competition)).status_code == 302
+
+
+def test_email_address_finds_the_user_with_that_email_first(client, competition, make_user):
+    """An older username that looks like an email must not take its owner's place."""
+    make_user("vic@example.com")
+    real = make_user("vic", email="vic@example.com")
+    client.force_login(competition.created_by)
+    client.post(url("members", competition), {"identifier": "vic@example.com", "role": "judge"})
+    assert list(competition.memberships.values_list("user", flat=True).exclude(role="owner")) == [
+        real.pk
+    ]
+
+
+def test_owner_cannot_change_own_role_through_the_add_form(client, competition):
+    owner = competition.created_by
+    client.force_login(owner)
+    client.post(url("members", competition), {"identifier": owner.username, "role": "judge"})
+    assert Membership.objects.get(competition=competition, user=owner).role == Role.OWNER

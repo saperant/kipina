@@ -198,8 +198,10 @@ def columns(competition):
 def save_memberships(competition, shown, checked):
     """Set the memberships of the ``shown`` patrols (pks) to ``checked``
     ({column key: set of patrol pks}); other patrols are left as they are.
-    A patrol stays out of a selection when it is not in its ranking."""
-    shown = set(shown)
+    A patrol stays out of a selection when it is not in its ranking.
+    Only the competition's own patrols count (pks come from a form)."""
+    own = set(Patrol.objects.filter(series__competition=competition).values_list("pk", flat=True))
+    shown = set(shown) & own
     with transaction.atomic():
         members = {}
         for key, _label, obj, ranking_key in columns(competition):

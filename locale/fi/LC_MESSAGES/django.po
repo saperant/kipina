@@ -2949,3 +2949,14 @@ msgstr ""
 
 msgid "Back to the front page"
 msgstr "Takaisin etusivulle"
+msgid "A username can't contain @."
+msgstr "Käyttäjätunnuksessa ei voi olla @-merkkiä."
+
+msgid "You can't change your own role."
+msgstr "Et voi muuttaa omaa rooliasi."
+
+msgid "No connection to the server. The last change was not saved; try again."
+msgstr "Ei yhteyttä palvelimeen. Viimeisintä muutosta ei tallennettu; yritä uudelleen."
+
+msgid "The server could not save the last change. Reload the page and try again."
+msgstr "Palvelin ei voinut tallentaa viimeisintä muutosta. Lataa sivu uudelleen ja yritä uudelleen."

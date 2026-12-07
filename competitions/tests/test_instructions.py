@@ -130,3 +130,13 @@ def test_backup_keeps_pdfs_and_overrides(user, kisa_a):
     _, c_oranssi2, c_vihrea2 = tasks_at(copy, 2)
     assert bytes(c_vihrea2.instruction_file.data) == PDF + b"x"
     assert not InstructionFile.objects.filter(task=c_oranssi2).exists()
+
+
+def test_pdf_name_with_a_newline_is_served(client, user, kisa_a):
+    """A name from an imported backup went into the header as is (500)."""
+    task = Task.objects.filter(series__competition=kisa_a).first()
+    InstructionFile.objects.create(task=task, name="käsky\nrivi.pdf", data=PDF, size=len(PDF))
+    client.force_login(user)
+    response = client.get(instructions.pdf_url(kisa_a, task.pk))
+    assert response.status_code == 200
+    assert "\n" not in response["Content-Disposition"]

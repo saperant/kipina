@@ -16,7 +16,21 @@ def validate_unique_email(email, exclude_pk=None):
         raise forms.ValidationError(_("A user with this email address already exists."))
 
 
-class SignupForm(UserCreationForm):
+def validate_username(username):
+    """Usernames can't contain "@": one that looks like someone's email address
+    could take their place when members are added or people log in by email."""
+    if "@" in (username or ""):
+        raise forms.ValidationError(_("A username can't contain @."))
+
+
+class _UsernameMixin:
+    def clean_username(self):
+        username = super().clean_username()
+        validate_username(username)
+        return username
+
+
+class SignupForm(_UsernameMixin, UserCreationForm):
     """Self sign-up (open mode). Email is optional."""
 
     class Meta(UserCreationForm.Meta):
@@ -29,7 +43,7 @@ class SignupForm(UserCreationForm):
         return email
 
 
-class InvitationSignupForm(UserCreationForm):
+class InvitationSignupForm(_UsernameMixin, UserCreationForm):
     """Sign-up through an invitation. The email comes from the invitation."""
 
     class Meta(UserCreationForm.Meta):

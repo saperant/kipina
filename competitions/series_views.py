@@ -1,4 +1,5 @@
 import csv
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -103,7 +104,19 @@ def _csv_value(value):
     """A result cell as text, numbers with a decimal comma (Finnish Excel)."""
     if value is None:
         return _("error")
-    return str(value).replace(".", ",")
+    if isinstance(value, Decimal | int):
+        return str(value).replace(".", ",")
+    text = str(value)
+    if text.endswith(" (?)"):
+        return text.replace(".", ",")
+    return _csv_text(text)
+
+
+def _csv_text(text):
+    """Text a spreadsheet must not run as a formula (patrol names come from
+    registration lists): a leading = + - @ gets an apostrophe."""
+    text = str(text)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
 
 
 @competition_view(Perm.VIEW_RESULTS)
@@ -120,13 +133,15 @@ def series_csv(request, competition, access, series_pk):
     response["Content-Disposition"] = content_disposition_header(True, filename)
     response.write("\ufeff")  # BOM: Excel then reads the file as UTF-8
     writer = csv.writer(response, delimiter=";", lineterminator="\r\n")
-    writer.writerow([competition.name, "", series.name + (f" – {view.label}" if view else "")])
+    title = series.name + (f" – {view.label}" if view else "")
+    writer.writerow([_csv_text(competition.name), "", _csv_text(title)])
     writer.writerow(["", "", date_format(timezone.localtime(), "j.n.Y H:i")])
     writer.writerow([])
     writer.writerow(["", _("Place"), _("No."), _("Patrol"), _("Total")] + [t.number for t in tasks])
-    writer.writerow(["", "", "", "", ""] + [t.label for t in tasks])
+    writer.writerow(["", "", "", "", ""] + [_csv_text(t.label) for t in tasks])
     writer.writerow(
-        ["", "", "", _("Max points"), result.max_total or ""] + [t.max_points for t in tasks]
+        ["", "", "", _("Max points"), _csv_value(result.max_total) if result.max_total else ""]
+        + [t.max_points.replace(".", ",") for t in tasks]
     )
     writer.writerow([])
 
@@ -134,7 +149,8 @@ def series_csv(request, competition, access, series_pk):
         for row in result.rows:
             if row.group == group:
                 writer.writerow(
-                    ["!" if row.tie else "", row.placement, row.patrol.number, row.patrol.name]
+                    ["!" if row.tie else "", row.placement, row.patrol.number]
+                    + [_csv_text(row.patrol.name)]
                     + [_csv_value(row.total)]
                     + [_csv_value(cell) for cell in row.cells]
                 )

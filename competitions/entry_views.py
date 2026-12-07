@@ -13,7 +13,7 @@ from collections import defaultdict
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -183,8 +183,13 @@ def _author(request, access):
 
 
 def _apply(request, access, patrol, definition, mode, typed, original):
-    """Save one cell. Returns the cell dict to show."""
-    row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+    """Save one cell. Returns the cell dict to show.
+
+    Called in a transaction. The row is locked (PostgreSQL), so two people
+    saving the same cell can't both pass the "original" check."""
+    row = (
+        InputValue.objects.select_for_update().filter(patrol=patrol, definition=definition).first()
+    )
     if not expected(patrol, definition.subtask.task):
         if typed.strip().lower() == "kesk":  # e.g. the rest of a row marked kesk in one go
             return _cell(patrol, definition, row, mode), "unchanged"
@@ -210,10 +215,18 @@ def _apply(request, access, patrol, definition, mode, typed, original):
         bump_data_version(patrol.series.competition)
         row = None
     elif row.value is not None or row.verification is not None:
-        row.save()
+        try:
+            with transaction.atomic():  # savepoint: someone may have created the row meanwhile
+                row.save()
+        except IntegrityError:
+            row = InputValue.objects.filter(patrol=patrol, definition=definition).first()
+            return _cell(patrol, definition, row, mode, conflict=True), "conflict"
     audit.record_input(request, access, patrol, definition, mode, current, new)
     cell = _cell(patrol, definition, row, mode)
-    cell["dropped_out"] = new == "kesk" and _mark_dropped_out(patrol, definition.subtask.task)
+    # Points come from the first entry, so only it can mark the patrol dropped out.
+    cell["dropped_out"] = (
+        mode == "value" and new == "kesk" and _mark_dropped_out(patrol, definition.subtask.task)
+    )
     return cell, "saved"
 
 

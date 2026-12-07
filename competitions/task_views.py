@@ -713,8 +713,19 @@ def task_delete(request, competition, access, task_pk):
     values = InputValue.objects.filter(definition__subtask__task=task).count()
     if request.method == "POST":
         series = task.series
+        series.competition = competition
         name = task.name
-        task.delete()
+        # Through arrange, so the later tasks are renumbered and patrols'
+        # dropout numbers and the tie-breaks follow their tasks (a gap would
+        # shift them by one task).
+        remaining = Task.all_objects.filter(series=series).exclude(pk=task.pk)
+        checkpoints.arrange(
+            series,
+            [
+                ("task", pk)
+                for pk in remaining.order_by("number", "pk").values_list("pk", flat=True)
+            ],
+        )
         bump_data_version(competition)
         messages.success(request, _("Task %(name)s deleted.") % {"name": name})
         return redirect("competitions:series_tasks", slug=competition.slug, series_pk=series.pk)

@@ -99,7 +99,11 @@ def members(request, competition, access):
         tasks = form.cleaned_data["tasks"] if role == Role.JUDGE else []
         if user is not None:
             membership = Membership.objects.filter(competition=competition, user=user).first()
-            if membership and not access.can_assign(membership.role):
+            if membership and user.pk == request.user.pk:
+                # as in the member list: nobody changes their own role (the
+                # last owner could leave the competition without one)
+                messages.error(request, _("You can't change your own role."))
+            elif membership and not access.can_assign(membership.role):
                 messages.error(request, _("You may not change this member's role."))
             elif membership:
                 membership.role = role

@@ -165,3 +165,17 @@ def test_patrol_list_shows_the_patrols_rankings(client, user, competition):
     client.force_login(user)
     content = client.get(url(competition, "series_patrols", series_pk=series.pk)).content.decode()
     assert '<span class="badge">LSP</span>' in content
+
+
+def test_matrix_ignores_patrols_of_other_competitions(client, user, competition, make_user):
+    other = Competition.objects.create(name="Muu", slug="muu")
+    series = Series.objects.create(competition=other, name="X", position=0)
+    stranger = Patrol.objects.create(series=series, number=1, name="Vieras")
+    ranking = Ranking.objects.create(competition=competition, name="LSP")
+    client.force_login(user)
+    data = matrix_post(competition, {f"r{ranking.pk}": [1]})
+    data["patrol"].append(str(stranger.pk))
+    data[f"r{ranking.pk}"].append(str(stranger.pk))
+    client.post(url(competition, "ranking_patrols"), data)
+    assert not ranking.patrols.filter(pk=stranger.pk).exists()
+    assert ranking.patrols.count() == 1

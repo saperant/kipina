@@ -59,11 +59,13 @@ class AddMemberForm(forms.Form):
 
     def clean_identifier(self):
         identifier = self.cleaned_data["identifier"].strip()
-        user = User.objects.filter(username=identifier).first()
-        if user is None and "@" in identifier:
+        user = None
+        if "@" in identifier:  # an email address first: older usernames may contain "@"
             user = User.objects.filter(email__iexact=identifier).first()
-            if user is None:
-                forms.EmailField().clean(identifier)  # validate email syntax
+        if user is None:
+            user = User.objects.filter(username=identifier).first()
+        if user is None and "@" in identifier:
+            forms.EmailField().clean(identifier)  # validate email syntax
         if user is None and "@" not in identifier:
             raise forms.ValidationError(
                 _("No user with this username. Enter an email address to send an invitation.")

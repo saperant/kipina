@@ -365,3 +365,47 @@ def test_merged_parameters_keep_order_and_unmanaged():
         ("tapa", "med "),
         ("jaettavat", "5"),
     ]
+
+
+def test_deleting_a_task_renumbers_and_dropouts_and_tie_breaks_follow(client, user, kisa_a):
+    """A gap left by a deleted task shifted K and the tie-breaks by one task."""
+    from competitions.models import JuryOverride
+
+    series = kisa_a.series.first()
+    tasks = list(series.tasks.order_by("number"))
+    doomed, after = tasks[4], tasks[5]
+    InputValue.objects.filter(definition__subtask__task=doomed).delete()
+    JuryOverride.objects.filter(task=doomed).delete()
+    patrol = series.patrols.first()
+    patrol.dropped_out_from = after.number
+    patrol.save()
+    series.tie_break_1 = 6  # a position among the tasks in use: ``after``
+    series.save()
+    client.force_login(user)
+    url = reverse("competitions:task_delete", kwargs={"slug": kisa_a.slug, "task_pk": doomed.pk})
+    assert client.post(url).status_code == 302
+    numbers = list(
+        Task.all_objects.filter(series=series).order_by("number").values_list("number", flat=True)
+    )
+    assert numbers == list(range(1, len(tasks)))
+    after.refresh_from_db()
+    patrol.refresh_from_db()
+    series.refresh_from_db()
+    assert after.number == 5 and patrol.dropped_out_from == 5 and series.tie_break_1 == 5
+    series.competition.refresh_from_db()
+    row = next(r for r in series_results(series).rows if r.patrol.id == patrol.pk)
+    assert row.cells[3] != "K" and row.cells[4] == "K"
+
+
+def test_hidden_task_can_be_edited(client, user, kisa_a):
+    """Preview needs the task among the calculated ones; a hidden one gave a 500."""
+    from competitions import checkpoints
+
+    task = Task.objects.filter(series__competition=kisa_a).first()
+    checkpoints.set_hidden(task, True)
+    client.force_login(user)
+    data = form_data(client.get(edit_url(kisa_a, task)))
+    response = client.post(edit_url(kisa_a, task), data | {"action": "preview"})
+    assert response.status_code == 200
+    assert response.context["previews"][0]["rows"] == []
+    assert client.post(edit_url(kisa_a, task), data | {"action": "save"}).status_code == 302

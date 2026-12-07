@@ -225,3 +225,40 @@ def test_results_show_the_series_order_not_checkpoint_numbers(client, user, kisa
     numbers = [f'<small class="task-number">{n}.</small>' for n in range(1, 17)]
     positions = [results.index(n) for n in numbers]
     assert positions == sorted(positions)  # 1., 2., … in column order
+
+
+def test_cells_are_shown_localised_and_markers_in_the_request_language():
+    from decimal import Decimal
+
+    from django.utils import translation
+
+    from competitions.series_views import _csv_value
+    from competitions.templatetags.results import cell
+
+    with translation.override("fi"):
+        assert "2,4 (?)" in cell("2.4 (?)")
+        assert "cell-error" in cell(None)
+        finnish = cell("S")
+    with translation.override("en"):
+        english = cell("S")
+    assert finnish != english  # translated per request, not when the module loaded
+    assert _csv_value(Decimal("2.5")) == "2,5"
+    assert _csv_value("2.4 (?)") == "2,4 (?)"
+    assert _csv_value("=HYPERLINK(1)") == "'=HYPERLINK(1)"
+    assert _csv_value("H") == "H"
+
+
+def test_csv_does_not_let_a_patrol_name_run_as_a_formula(client, user, kisa_a):
+    series = oranssi(kisa_a)
+    patrol = series.patrols.first()
+    patrol.name = "=HYPERLINK(1)"
+    patrol.save()
+    task = series.tasks.first()
+    task.max_points = "1.5"
+    task.save()
+    client.force_login(user)
+    csv = client.get(
+        reverse("competitions:series_csv", kwargs={"slug": kisa_a.slug, "series_pk": series.pk})
+    ).content.decode()
+    assert ";'=HYPERLINK(1);" in csv
+    assert ";1,5;" in csv

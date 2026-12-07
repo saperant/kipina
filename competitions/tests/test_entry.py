@@ -487,3 +487,32 @@ def test_entry_index_has_series_as_columns(client, user, kisa_a):
         reverse("competitions:task_entry", kwargs={"slug": competition.slug, "task_pk": first.pk})
         in content
     )
+
+
+@pytest.mark.django_db
+def test_kesk_in_second_entry_does_not_mark_the_patrol_dropped_out(client, user, setup):
+    """Points come from the first entry; a second-entry kesk is only a mismatch."""
+    competition, task, patrol, definition = setup
+    client.force_login(user)
+    post_cell(client, competition, task, patrol, definition, "1", mode="value")
+    post_cell(client, competition, task, patrol, definition, "kesk", mode="verification")
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from is None
+    post_cell(client, competition, task, patrol, definition, "kesk", original="1", mode="value")
+    patrol.refresh_from_db()
+    assert patrol.dropped_out_from == task.number
+
+
+@pytest.mark.django_db
+def test_anonymous_htmx_request_is_sent_to_login_as_a_whole_page(client, setup):
+    """Without this, htmx swapped the login page into the cell."""
+    competition, task, patrol, definition = setup
+    response = client.post(
+        cell_url(competition, task, patrol, definition),
+        {"value": "1"},
+        headers={"HX-Request": "true", "HX-Current-URL": "http://testserver/c/s/entry/?x=1"},
+    )
+    assert response.status_code == 204
+    assert response["HX-Redirect"].startswith("/accounts/login/?next=")
+    assert response["HX-Redirect"].endswith("next=/c/s/entry/%3Fx%3D1")
+    assert "testserver" not in response["HX-Redirect"]

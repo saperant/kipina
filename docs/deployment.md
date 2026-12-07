@@ -78,7 +78,7 @@ server {
     listen 443 ssl;
     server_name kipina.example.org;
     # ssl_certificate ...;
-    client_max_body_size 20m;
+    client_max_body_size 55m;  # backups up to 50 MB can be imported
     location / {
         proxy_pass http://127.0.0.1:8000;
         proxy_set_header Host $host;
@@ -111,6 +111,11 @@ for the rest of the 15 minutes, without checking the password. Behind the
 proxy, the client address is the last `X-Forwarded-For` entry (the one
 Caddy or nginx adds). The counts live in the cache: with the default
 `locmem://` every worker counts on its own.
+
+This trusts every client that can reach the app's port directly to send a
+true `X-Forwarded-For`. With `compose.yaml`, every container on the
+external `proxy` network can reach `kipina-app:8000`, so keep only your
+reverse proxy (and containers you trust) on that network.
 
 ## Maintenance commands
 

@@ -135,3 +135,20 @@ def test_healthz_ignores_allowed_hosts(client, settings):
     settings.ALLOWED_HOSTS = ["kipina.example.org"]
     assert client.get("/healthz", HTTP_HOST="127.0.0.1:8000").status_code == 200
     assert client.get("/", HTTP_HOST="127.0.0.1:8000").status_code == 400
+
+
+def test_username_cannot_contain_at(client, settings):
+    settings.SIGNUP_MODE = "open"
+    response = client.post(reverse("accounts:signup"), SIGNUP | {"username": "vic@example.com"})
+    assert response.status_code == 200
+    assert "username" in response.context["form"].errors
+    assert not User.objects.exists()
+
+
+def test_login_with_email_prefers_the_user_with_that_email(client, make_user):
+    make_user("vic@example.com", password="other-Pass-123")
+    real = make_user("vic", email="vic@example.com", password="real-Pass-123")
+    client.post(
+        reverse("accounts:login"), {"username": "vic@example.com", "password": "real-Pass-123"}
+    )
+    assert client.session["_auth_user_id"] == str(real.pk)

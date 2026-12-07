@@ -9,6 +9,7 @@
 		-Server
 	}
 	request_body {
-		max_size 20MB
+		# backups up to 50 MB can be imported (ImportForm), plus form overhead
+		max_size 55MB
 	}
 }

@@ -448,10 +448,13 @@ def preview(model, series_index, task, replace_id=None):
     """Points per patrol with ``task`` in place of the task ``replace_id``.
 
     Returns [(patrol, current, new)] where current is None for a new task.
-    Both calculations treat the task as checked.
+    Both calculations treat the task as checked. A hidden task (not in the
+    model) has no preview.
     """
     series = model.series[series_index]
     current = {}
+    if replace_id is not None and all(t.id != replace_id for t in series.tasks):
+        return []  # a hidden task: not calculated, so nothing to preview
     if replace_id is not None:
         for t in series.tasks:
             if t.id == replace_id:

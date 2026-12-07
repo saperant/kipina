@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
@@ -102,8 +103,8 @@ def task_instructions_pdf(request, competition, access, task_pk):
     task = _task(competition, task_pk)
     file = get_object_or_404(InstructionFile, task=task)
     response = HttpResponse(bytes(file.data), content_type="application/pdf")
-    ascii_name = file.name.encode("ascii", "replace").decode().replace('"', "")
-    response["Content-Disposition"] = f'inline; filename="{ascii_name}"'
+    name = "".join(c for c in file.name if c >= " ") or "instructions.pdf"  # no newlines
+    response["Content-Disposition"] = content_disposition_header(False, name)
     response["X-Content-Type-Options"] = "nosniff"
     response["Cache-Control"] = "private, no-cache"
     return response

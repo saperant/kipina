@@ -15,6 +15,7 @@ which breaks ties in the legacy orderings the same way.
 
 import base64
 import json
+import re
 from xml.sax.saxutils import XMLGenerator
 
 from .models import (
@@ -32,6 +33,11 @@ from .models import (
     TrialValue,
 )
 
+#: Characters XML 1.0 can't contain at all (control characters other than
+#: tab and newlines). A name typed with one would make the whole backup
+#: unreadable, so they are left out.
+_NOT_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
 
 class _Writer:
     def __init__(self, stream):
@@ -40,7 +46,7 @@ class _Writer:
         self.stream = stream
 
     def text(self, text):
-        self.xml.characters(text)
+        self.xml.characters(_NOT_XML.sub("", text))
 
     def start(self, name, attrs=None):
         self.xml.startElement(name, attrs or {})

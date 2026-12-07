@@ -77,6 +77,8 @@
     <small class="muted">{% translate "↑↓ choose · Enter go · Esc close" %}</small>
   </dialog>
 
+  <p id="request-error" class="request-error message" role="alert" hidden data-offline="{% translate 'No connection to the server. The last change was not saved; try again.' %}">{% translate "The server could not save the last change. Reload the page and try again." %}</p>
+
   <aside id="help-panel" class="help-panel" hidden aria-label="{% translate 'Help' %}">
     <button type="button" class="close secondary outline" data-close-help aria-label="{% translate 'Close help' %}">✕</button>
     <div id="help-panel-body"></div>

@@ -13,6 +13,7 @@ from competitions.models import (
     AccessCode,
     InputDefinition,
     Membership,
+    Patrol,
     Role,
     Task,
     TrialExpectation,
@@ -215,3 +216,24 @@ def test_instructions_form_refuses_script_links(client, user, kisa_a, of_checkpo
         client.post(url, {"url": link})
         task.refresh_from_db()
         assert task.instructions_url == ""
+
+
+def test_control_characters_do_not_break_the_backup(user, kisa_a):
+    """XML can't hold them; written as is, the backup could not be restored."""
+    patrol = Patrol.objects.filter(series__competition=kisa_a).first()
+    patrol.name = "Foo\x0bBar\x00"
+    patrol.save()
+    copy = import_backup(exported(kisa_a), name="Copy", slug="copy", owner=user).competition
+    copied = Patrol.objects.get(
+        series__competition=copy, series__name=patrol.series.name, number=patrol.number
+    )
+    assert copied.name == "FooBar"
+
+
+def test_round_trip_of_the_biggest_fixture_with_jury_decisions(user):
+    """kisa_b: 32 jury decisions and a tie-break on task 20."""
+    original = import_backup(
+        DATA / "kisa_b.xml.gz", name="kisa_b", slug="a", owner=user
+    ).competition
+    copy = import_backup(exported(original), name="kisa_b", slug="b", owner=user).competition
+    assert golden.snapshot(scoring_model(copy)) == golden.snapshot(scoring_model(original))

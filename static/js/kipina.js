@@ -67,3 +67,32 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show);
   else show();
 })();
+
+// A failed htmx request (server error, no connection, access ended) must not
+// look like a saved value: show a banner until the next request succeeds.
+(function () {
+  "use strict";
+  function banner() { return document.getElementById("request-error"); }
+  function show(offline) {
+    var b = banner();
+    if (!b) return;
+    if (!b.dataset.server) b.dataset.server = b.textContent;
+    b.textContent = offline ? b.dataset.offline : b.dataset.server;
+    b.hidden = false;
+  }
+  // Only changes (POST): a missed background refresh (GET) just tries again.
+  function isChange(event) {
+    var config = event.detail.requestConfig;
+    return config && config.verb && config.verb.toLowerCase() !== "get";
+  }
+  document.addEventListener("htmx:responseError", function (event) {
+    if (isChange(event)) show(false);
+  });
+  document.addEventListener("htmx:sendError", function (event) {
+    if (isChange(event)) show(true);
+  });
+  document.addEventListener("htmx:afterRequest", function (event) {
+    var b = banner();
+    if (b && event.detail.successful && isChange(event)) b.hidden = true;
+  });
+})();

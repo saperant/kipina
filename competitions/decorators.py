@@ -1,7 +1,9 @@
 from functools import wraps
+from urllib.parse import urlsplit
 
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 
 from .access import Perm, get_access
@@ -23,6 +25,14 @@ def competition_view(perm: Perm):
             access = get_access(request, competition)
             if not access.can(perm):
                 if not request.user.is_authenticated:
+                    if request.headers.get("HX-Request"):
+                        # htmx would swap the login page into a cell: send the
+                        # whole page there, returning to the page in use
+                        page = request.headers.get("HX-Current-URL", "")
+                        nxt = urlsplit(page)._replace(scheme="", netloc="").geturl() or "/"
+                        response = HttpResponse(status=204)
+                        response["HX-Redirect"] = redirect_to_login(nxt).url
+                        return response
                     return redirect_to_login(request.get_full_path())
                 raise PermissionDenied
             return view(request, competition, access, *args, **kwargs)
