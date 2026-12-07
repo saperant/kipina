@@ -14,6 +14,7 @@ from collections import defaultdict
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -24,7 +25,7 @@ from . import audit, entry, instructions
 from .access import Perm
 from .cache import bump_data_version
 from .decorators import competition_view
-from .models import InputValue, Patrol, Task
+from .models import Competition, InputValue, Patrol, Task
 from .progress import competition_progress, expected
 from .results import series_results
 
@@ -182,6 +183,13 @@ def _author(request, access):
     return {"entered_by": None, "entered_with_code": code}
 
 
+def _lock(competition):
+    """Saves take the competition's row lock first (PostgreSQL), the one every
+    save needs anyway for the data version: rows are then always locked in the
+    same order, so a form save and a cell save can't deadlock."""
+    list(Competition.objects.select_for_update().filter(pk=competition.pk).values_list("pk"))
+
+
 def _apply(request, access, patrol, definition, mode, typed, original):
     """Save one cell. Returns the cell dict to show.
 
@@ -236,11 +244,16 @@ def _mark_dropped_out(patrol, task):
     Old Kipa only stored the marker; the patrol's "dropped out from task" had
     to be set separately. Imports keep that (results must match), entry doesn't.
     """
-    if patrol.dropped_out_from is not None and patrol.dropped_out_from <= task.number:
-        return False
-    patrol.dropped_out_from = task.number
-    patrol.save(update_fields=["dropped_out_from"])
-    return True
+    # A conditional update: someone may have marked an earlier task meanwhile.
+    changed = (
+        Patrol.objects.filter(pk=patrol.pk)
+        .filter(Q(dropped_out_from__isnull=True) | Q(dropped_out_from__gt=task.number))
+        .update(dropped_out_from=task.number)
+    )
+    if changed:
+        patrol.dropped_out_from = task.number
+        bump_data_version(patrol.series.competition)
+    return bool(changed)
 
 
 def _dropped_out_text(patrol, task):
@@ -266,6 +279,7 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
     patrol, definition = _resolve(task, patrol_pk, definition_pk)
     key = f"{patrol.pk}-{definition.pk}"
     with transaction.atomic():
+        _lock(competition)
         cell, outcome = _apply(
             request,
             access,
@@ -313,6 +327,7 @@ def _save_form(request, competition, access, task, mode):
     outcomes = defaultdict(int)
     errors = []
     with transaction.atomic():
+        _lock(competition)
         for patrol in task.series.patrols.all():
             for _subtask, definition in columns:
                 key = f"{patrol.pk}-{definition.pk}"

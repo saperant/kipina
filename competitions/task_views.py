@@ -82,7 +82,9 @@ class TaskForm(forms.ModelForm):
                         % {"series": ", ".join(clash)}
                     )
             return name
-        others = self.series.tasks.exclude(pk=self.instance.pk)
+        # hidden tasks too: they can be taken into use again, and the task
+        # order (checkpoints.arrange) requires unique names among all of them
+        others = Task.all_objects.filter(series=self.series).exclude(pk=self.instance.pk)
         if any(checkpoints.name_key(t.name) == key for t in others):
             raise forms.ValidationError(_("The series already has a task with this name."))
         return name
@@ -719,13 +721,17 @@ def task_delete(request, competition, access, task_pk):
         # dropout numbers and the tie-breaks follow their tasks (a gap would
         # shift them by one task).
         remaining = Task.all_objects.filter(series=series).exclude(pk=task.pk)
-        checkpoints.arrange(
-            series,
-            [
-                ("task", pk)
-                for pk in remaining.order_by("number", "pk").values_list("pk", flat=True)
-            ],
-        )
+        try:
+            checkpoints.arrange(
+                series,
+                [
+                    ("task", pk)
+                    for pk in remaining.order_by("number", "pk").values_list("pk", flat=True)
+                ],
+            )
+        except checkpoints.Conflict as exc:  # e.g. a hidden task with a visible one's name
+            messages.error(request, str(exc))
+            return redirect("competitions:series_tasks", slug=competition.slug, series_pk=series.pk)
         bump_data_version(competition)
         messages.success(request, _("Task %(name)s deleted.") % {"name": name})
         return redirect("competitions:series_tasks", slug=competition.slug, series_pk=series.pk)

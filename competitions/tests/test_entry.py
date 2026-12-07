@@ -64,6 +64,7 @@ def test_parse(kind, typed, stored):
         ("piste", "1e9999999999"),
         ("piste", "1e-999999"),
         ("piste", "0.00000000001"),
+        ("piste", "1.1" + "0" * 300),  # too long to store (PostgreSQL: varchar(255))
         ("aika", "1e400"),
     ],
 )

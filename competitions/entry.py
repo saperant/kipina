@@ -26,6 +26,8 @@ _TIME = re.compile(r"^(\d{1,2})[:.,](\d{1,2})(?:[:.,](\d{1,2}))?$")
 #: becoming a million-digit value (or an overflow).
 MAX_DIGITS_BEFORE_POINT = 15
 MAX_DECIMALS = 10
+#: Longest text accepted as a number ("1.1000…0" is stored as typed).
+MAX_LENGTH = 40
 
 
 class InvalidValue(ValueError):  # noqa: N818 - user input error, shown in the cell
@@ -47,6 +49,8 @@ def parse(kind, text):
             if minutes > 59 or seconds > 59:
                 raise InvalidValue(_("Minutes and seconds must be 0–59."))
             return str(hours * 3600 + minutes * 60 + seconds)
+    if len(text) > MAX_LENGTH:
+        raise InvalidValue(_("The number is too large or has too many decimals."))
     value = _number(text)
     if value is None or not value.is_finite():
         if kind == "aika":

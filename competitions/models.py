@@ -69,6 +69,20 @@ class Competition(models.Model):
         return reverse("competitions:detail", kwargs={"slug": self.slug})
 
 
+def _set_all_tasks(owner, tasks):
+    """``owner.tasks.set(tasks)``, also removing links to hidden tasks.
+
+    The related manager hides hidden tasks (``TaskManager``), so ``set``
+    would leave their links: a task taken out of a limit while hidden would
+    come back into it when shown again."""
+    through = owner.tasks.through
+    source = owner.tasks.source_field_name
+    keep = {t.pk for t in tasks}
+    through.objects.filter(**{source: owner}).exclude(task__in=keep).delete()
+    have = set(through.objects.filter(**{source: owner}).values_list("task", flat=True))
+    through.objects.bulk_create(through(**{source: owner, "task_id": pk}) for pk in keep - have)
+
+
 class Membership(models.Model):
     """A user's role in one competition."""
 
@@ -114,7 +128,7 @@ class Membership(models.Model):
         if self.tasks_limited != limited:
             self.tasks_limited = limited
             self.save(update_fields=["tasks_limited"])
-        self.tasks.set(tasks)
+        _set_all_tasks(self, tasks)
 
     def task_limit(self):
         """Ids of the tasks a limited judge may enter, or None for no limit."""
@@ -216,7 +230,7 @@ class AccessCode(models.Model):
         if self.tasks_limited != bool(tasks):
             self.tasks_limited = bool(tasks)
             self.save(update_fields=["tasks_limited"])
-        self.tasks.set(tasks)
+        _set_all_tasks(self, tasks)
 
     @property
     def is_usable(self):

@@ -80,7 +80,7 @@ def test_limited_judge_sees_and_enters_only_their_tasks(client, two_tasks, judge
     progress = client.get(reverse("competitions:progress", kwargs={"slug": competition.slug}))
     assert progress.context["enterable"] == {tasks[0].pk}
     jump = client.get(reverse("competitions:jump"), {"competition": competition.slug}).json()
-    entry_targets = [t["url"] for t in jump["targets"] if "/entry/" in t["url"]]
+    entry_targets = [t["url"] for t in jump["targets"] if "/enter/" in t["url"]]
     assert entry_url(competition, tasks[1]) not in entry_targets
 
 
@@ -341,3 +341,16 @@ def test_created_code_is_marked_limited(client, user, two_tasks):
     client.post(url, {"label": "Kaikki", "role": "judge"})
     assert AccessCode.objects.get(label="Rasti 2").tasks_limited
     assert not AccessCode.objects.get(label="Kaikki").tasks_limited
+
+
+def test_task_removed_from_the_limit_while_hidden_stays_removed(make_user, two_tasks):
+    from competitions import checkpoints
+
+    competition, tasks = two_tasks
+    user = make_user("judge")
+    membership = Membership.objects.create(competition=competition, user=user, role=Role.JUDGE)
+    membership.set_tasks(tasks)
+    checkpoints.set_hidden(tasks[1], True)
+    membership.set_tasks([tasks[0]])
+    checkpoints.set_hidden(tasks[1], False)
+    assert membership.task_limit() == {tasks[0].pk}

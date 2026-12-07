@@ -409,3 +409,32 @@ def test_hidden_task_can_be_edited(client, user, kisa_a):
     assert response.status_code == 200
     assert response.context["previews"][0]["rows"] == []
     assert client.post(edit_url(kisa_a, task), data | {"action": "save"}).status_code == 302
+
+
+def test_deleting_with_a_hidden_duplicate_name_shows_a_message(client, user, kisa_a):
+    from competitions import checkpoints
+    from competitions.models import JuryOverride
+
+    series = kisa_a.series.first()
+    tasks = list(series.tasks.order_by("number"))
+    checkpoints.set_hidden(tasks[0], True)
+    Task.objects.filter(pk=tasks[1].pk).update(name=tasks[0].name)  # as old imports may have
+    doomed = tasks[2]
+    InputValue.objects.filter(definition__subtask__task=doomed).delete()
+    JuryOverride.objects.filter(task=doomed).delete()
+    client.force_login(user)
+    url = reverse("competitions:task_delete", kwargs={"slug": kisa_a.slug, "task_pk": doomed.pk})
+    response = client.post(url, follow=True)
+    assert response.status_code == 200
+    assert Task.objects.filter(pk=doomed.pk).exists()
+
+
+def test_new_task_name_may_not_repeat_a_hidden_task(client, user, kisa_a):
+    from competitions import checkpoints
+
+    series = kisa_a.series.first()
+    hidden = series.tasks.first()
+    checkpoints.set_hidden(hidden, True)
+    client.force_login(user)
+    response = client.post(create_url(kisa_a, series), new_task_data() | {"name": hidden.name})
+    assert "name" in response.context["form"].errors

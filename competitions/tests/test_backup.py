@@ -221,7 +221,7 @@ def test_instructions_form_refuses_script_links(client, user, kisa_a, of_checkpo
 def test_control_characters_do_not_break_the_backup(user, kisa_a):
     """XML can't hold them; written as is, the backup could not be restored."""
     patrol = Patrol.objects.filter(series__competition=kisa_a).first()
-    patrol.name = "Foo\x0bBar\x00"
+    patrol.name = "Foo\x0bBar"
     patrol.save()
     copy = import_backup(exported(kisa_a), name="Copy", slug="copy", owner=user).competition
     copied = Patrol.objects.get(

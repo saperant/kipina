@@ -87,7 +87,7 @@ def _table(rows):
     (as ``[]``) so that row numbers match the file, except at the end."""
     table = []
     for row in rows:
-        row = [cell.strip() for cell in row]
+        row = [cell.replace("\x00", "").strip() for cell in row]  # PostgreSQL can't store NUL
         while row and not row[-1]:
             row.pop()
         table.append(row)
