@@ -24,6 +24,7 @@ from competitions.models import (
     SubTask,
     Task,
 )
+from competitions.patrol_import import apply_import, plan_import
 from competitions.results import series_results
 
 pytestmark = pytest.mark.django_db
@@ -326,3 +327,15 @@ def test_replace_recomputes_double_entry_tasks(setup, user):
     c.refresh_from_db()
     assert c.entry_mode == EntryMode.SINGLE
     assert not Task.objects.get(series__competition=c, name="Ensiapu").verified
+
+
+def test_imported_patrols_uncheck_the_task(setup):
+    c, task = setup["competition"], setup["task"]
+    fill(task, setup["patrols"], setup["inputs"])
+    double(c)
+    checking.resync(c)
+    assert verified(task)
+    plan = plan_import(c, [["7", "Uudet"]], {"number": 0, "name": 1}, series=setup["series"])
+    apply_import(c, plan)
+    assert setup["series"].patrols.filter(number=7).exists()
+    assert not verified(task)

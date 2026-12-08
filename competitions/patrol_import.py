@@ -15,6 +15,7 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils.translation import gettext as _
 
+from . import checking
 from .models import Patrol, Series
 
 # The header texts are guesses until real Kuksa exports have been seen;
@@ -214,7 +215,8 @@ def plan_import(competition, table, columns, *, series=None, create_series=False
 
 def apply_import(competition, plan):
     """Create and update the patrols of ``plan``; rows with errors are skipped."""
-    with transaction.atomic():
+    # double entry: one resync of the checked flags at the end, not per patrol
+    with transaction.atomic(), checking.paused(competition):
         series = {s.name.casefold(): s for s in competition.series.all()}
         position = competition.series.aggregate(m=Max("position"))["m"] or 0
         for name in plan.new_series:
