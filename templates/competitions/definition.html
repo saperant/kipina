@@ -7,6 +7,7 @@
 <nav class="definition-toc" aria-label="{% translate 'Sections' %}">
   <ul>
     {% if basic_form %}<li><a href="#basic">{% translate "Basic information" %}</a></li>{% endif %}
+    {% if mode_form %}<li><a href="#entry-mode">{% translate "Data entry" %}</a></li>{% endif %}
     {% if series_sections %}<li><a href="#tie-breaks">{% translate "Tie-break tasks by series" %}</a></li>
     <li><a href="#patrols">{% translate "Patrol lists by series" %}</a></li>{% endif %}
   </ul>
@@ -25,6 +26,22 @@
      <a href="{% url 'competitions:replace' slug=competition.slug %}" class="secondary">{% translate "Replace from a backup…" %}</a></p>
   <p class="muted"><small>{% translate "The backup is in old Kipa's XML format: it can be restored in Kipinä or in old Kipa." %}</small></p>
   <p><a href="{% url 'competitions:delete' slug=competition.slug %}" class="secondary">{% translate "Delete competition…" %}</a></p>
+</section>
+{% endif %}
+
+{% if mode_form %}
+<section id="entry-mode" class="definition-section">
+  <h2>{% translate "Data entry" %}</h2>
+  <form method="post" class="narrow">
+    {% csrf_token %}<input type="hidden" name="section" value="entry_mode">
+    {% with field=mode_form.entry_mode %}
+    <fieldset>
+      {% for radio in field %}<label>{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}
+    </fieldset>
+    {% if field.errors %}<small class="message-error">{{ field.errors|join:" " }}</small>{% else %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+    {% endwith %}
+    <p><button type="submit">{% translate "Save data entry mode" %}</button></p>
+  </form>
 </section>
 {% endif %}
 

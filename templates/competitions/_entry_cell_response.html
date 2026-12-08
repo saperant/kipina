@@ -1,3 +1,4 @@
 {% load results %}{% include "competitions/_entry_cell.html" %}
 <td id="score-{{ patrol.pk }}" class="num score" hx-swap-oob="true">{{ score|cell }}</td>
 <p id="entry-status" class="entry-status{% if outcome == 'error' or outcome == 'conflict' %} entry-status-error{% endif %}" role="status" hx-swap-oob="true">{{ status }}</p>
+{% include "competitions/_entry_check.html" with oob=True %}

@@ -79,7 +79,7 @@ who can set a password in the admin or with `manage.py changepassword`.
 | Enter results (`enter_results`) | ✓ | ✓ | ✓ | | |
 | Edit series, patrols, tasks; jury, backup download; tie-breaks and patrol lists on the competition definition page (`edit_setup`) | ✓ | ✓ | | | |
 | Members, invitations, access codes (`manage_access`) | ✓ | ✓ (judges and viewers only) | | | |
-| Basic information on the competition definition page, delete, replace from a backup (`manage_competition`) | ✓ | | | | |
+| Basic information and data entry mode on the competition definition page, delete, replace from a backup (`manage_competition`) | ✓ | | | | |
 
 * The competition definition page (`/c/<slug>/settings/`) needs `edit_setup`
   and shows only the sections the visitor may save; posting another section

@@ -226,6 +226,10 @@ their own administrative numbers, and series visit them in different orders
 * Backups: `kipina.tehtavakasky` (a PDF in base64, of a series task or a
   checkpoint); a series task's `rastikasky` is its effective link so old
   Kipa shows it, and the import clears it when it equals the checkpoint's.
+* Backups: `kipina.asetukset` (competition settings old Kipa lacks: the
+  scoring rules `laskentasaannot`, see scoring.md, and the data entry mode
+  `syottotapa`; a backup without the mode imports as single entry, and
+  *Replace* keeps the competition's own mode).
 * Backups: `kipina.rasti` (number and the template as JSON) and
   `kipina.tehtavatiedot` (per series task: checkpoint, own scoring, hidden,
   and which template sub-task/input each copy follows). Hidden tasks are
@@ -324,10 +328,44 @@ is saved.
   Empty cells never erase, and the import never deletes patrols or moves
   them between series: a number used in another series is only noted.
 
+## Double entry: automatic checking (`competitions/checking.py`)
+
+With `Competition.entry_mode = double` a task is checked exactly when every
+needed value (every input × every patrol not dropped out before the task,
+the progress page's notion) has a first and a second entry that agree as
+decimals (`entry.differs`). A task that needs nothing is checked.
+
+**Stored, not derived.** `Task.verified` stays the one flag that the engine
+(`results.scoring_model`), screens, progress, CSV and backups read, so none
+of them needs to know the mode. It is kept in step by `checking.resync`,
+called from `cache.bump_data_version`: every change that affects results
+already bumps the data version inside its transaction, after the change
+(model signals on saves and deletes of patrols, tasks, sub-tasks, inputs and
+values; explicit calls after bulk updates and queryset deletes). So the flag
+changes in the same transaction as the data and cannot miss a change point
+that the result cache would not miss too. Signals pass the changed object's
+series, so an entry save rescans only its series (one query of its values);
+explicit calls rescan the competition. Writes use `update()`, so they fire
+no signals. Deriving the flag on read instead would have needed every reader
+to compute it (and backups to export the derived value) and would leave a
+stale stored flag in the database for single mode to inherit.
+
+* Bulk changes (import, replace from a backup, the mode switch) run inside
+  `checking.paused`, which resyncs once at the end. Imports first verify the
+  results against the backup's own flags, then recompute.
+* Switching to double recomputes all tasks; switching back to single keeps
+  the flags, which are then set by hand again.
+* The manual toggle is not shown and its endpoint refuses (403) in double
+  mode.
+* Each automatic change is one `AuditEntry` (`CHECKED`, who = "automatic:
+  double entry"), only when the flag actually flips; the mode switch and
+  imports are not recorded task by task.
+
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 
 Every change to scores is appended to `AuditEntry`: first and second entry
-values (`entry_views._apply`), jury decisions, toggling a task checked,
+values (`entry_views._apply`), jury decisions, toggling a task checked (by
+hand, or automatically in double-entry mode),
 replacing the competition from a backup, and moving a patrol to another
 series (old and new series name; how many results moved or were deleted). Each row has the time, the user or
 access code (plus a `who` text snapshot), the patrol/task (nullable FKs) and

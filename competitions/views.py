@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Invitation
 from accounts.services import create_and_send_invitation
 
-from . import audit
+from . import audit, checking
 from .access import Perm, forget_access_codes, remember_access_code, visible_competitions
 from .cache import bump_data_version
 from .decorators import competition_view
@@ -23,12 +23,13 @@ from .forms import (
     AddMemberForm,
     ChangeRoleForm,
     CompetitionForm,
+    EntryModeForm,
     MemberTasksForm,
     PatrolStatusForm,
     RedeemCodeForm,
     TieBreakForm,
 )
-from .models import AccessCode, Competition, Membership, Patrol, Role
+from .models import AccessCode, Competition, EntryMode, Membership, Patrol, Role, Task
 
 
 def competition_list(request):
@@ -93,6 +94,7 @@ def competition_settings(request, competition, access):
     for series in series_list:
         series.competition = competition
     basic_form = CompetitionForm(instance=competition, prefix="basic") if can_manage else None
+    mode_form = EntryModeForm(instance=competition, prefix="mode") if can_manage else None
     invalid = {}  # the section that was posted, with its errors
 
     if request.method == "POST":
@@ -117,6 +119,14 @@ def competition_settings(request, competition, access):
                         bump_data_version(competition)  # every result may change
                 messages.success(request, _("Basic information saved."))
                 return redirect(_settings_url(competition, "basic"))
+        elif section == "entry_mode":
+            if not can_manage:
+                raise PermissionDenied
+            stored = Competition.objects.get(pk=competition.pk)
+            mode_form = EntryModeForm(request.POST, instance=stored, prefix="mode")
+            if mode_form.is_valid():
+                _save_entry_mode(request, mode_form)
+                return redirect(_settings_url(competition, "entry-mode"))
         elif section == "tie_breaks":
             form = _tie_break_form(series, request.POST)
             if form.is_valid():
@@ -158,9 +168,31 @@ def competition_settings(request, competition, access):
             "competition": competition,
             "access": access,
             "basic_form": basic_form,
+            "mode_form": mode_form,
             "series_sections": sections,
         },
     )
+
+
+def _save_entry_mode(request, form):
+    """Switching to double entry recomputes every task's checked flag from its
+    entries (not recorded one by one in the audit trail); switching back to
+    single entry keeps the flags as they are."""
+    competition = form.instance
+    with transaction.atomic(), checking.paused(competition, record=False):
+        form.save()
+        bump_data_version(competition)
+    messages.success(request, _("Data entry mode saved."))
+    if competition.entry_mode == EntryMode.DOUBLE:
+        tasks = Task.objects.filter(series__competition=competition)
+        messages.info(
+            request,
+            _(
+                "%(checked)s of %(total)s tasks have every result entered twice and agreeing, "
+                "so they are checked. The others become checked when their entries are complete."
+            )
+            % {"checked": tasks.filter(verified=True).count(), "total": tasks.count()},
+        )
 
 
 def _settings_url(competition, anchor):

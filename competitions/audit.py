@@ -66,6 +66,19 @@ def record_checked(request, access, task):
     )
 
 
+def record_auto_checked(task):
+    """Double entry: the task became checked (or not) because of its entries."""
+    return AuditEntry.objects.create(
+        competition_id=task.series.competition_id,
+        kind=AuditEntry.Kind.CHECKED,
+        task=task,
+        target=_task_text(task),
+        old=str(not task.verified),
+        new=str(task.verified),
+        who=_("automatic: double entry"),
+    )
+
+
 def record_move(request, access, patrol, old_series, new_series, moved, lost):
     """``old``/``new`` are the series; ``target`` tells what happened to the results."""
     return AuditEntry.objects.create(

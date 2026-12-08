@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 01:02+0200\n"
+"POT-Creation-Date: 2026-12-09 01:11+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -96,6 +96,9 @@ msgstr "Kutsu peruttu."
 
 msgid "Competitions"
 msgstr "Kisat"
+
+msgid "automatic: double entry"
+msgstr "automaattinen: tarkistussyöttö"
 
 #, python-format
 msgid "%(patrol)s: %(moved)s results moved, %(lost)s deleted"
@@ -461,6 +464,12 @@ msgstr "Tuomari"
 msgid "Viewer"
 msgstr "Katsoja"
 
+msgid "Results are entered once; a task is marked checked by hand"
+msgstr "Tulokset syötetään kerran; tarkistettu merkitään valintaruudulla"
+
+msgid "Results are entered twice (second entry checks them)"
+msgstr "Tulokset syötetään kahteen kertaan (tarkistussyöttö)"
+
 msgid "name"
 msgstr "nimi"
 
@@ -478,6 +487,17 @@ msgstr "tulokset ovat julkisia"
 
 msgid "Anyone, also without logging in, may view the results."
 msgstr "Kuka tahansa voi katsoa tuloksia, myös kirjautumatta."
+
+msgid "data entry"
+msgstr "tietojen syöttö"
+
+msgid ""
+"With double entry a task is checked, and its results shown, automatically "
+"when every result has a second entry that agrees with the first."
+msgstr ""
+"Tarkistussyötössä tehtävä merkitään tarkistetuksi ja sen tulokset näytetään "
+"automaattisesti, kun jokaisella tuloksella on ensimmäisen syötön kanssa "
+"täsmäävä tarkistussyöttö."
 
 msgid "created by"
 msgstr "luoja"
@@ -1407,6 +1427,19 @@ msgstr "Sarjan %(series)s tasatehtävät tallennettu."
 msgid "Patrols of %(series)s saved."
 msgstr "Sarjan %(series)s vartiot tallennettu."
 
+msgid "Data entry mode saved."
+msgstr "Tietojen syöttötapa tallennettu."
+
+#, python-format
+msgid ""
+"%(checked)s of %(total)s tasks have every result entered twice and agreeing, "
+"so they are checked. The others become checked when their entries are "
+"complete."
+msgstr ""
+"%(checked)s/%(total)s tehtävän kaikki tulokset on syötetty kahteen kertaan "
+"täsmäävästi, joten ne ovat tarkistettuja. Muut tehtävät merkitään "
+"tarkistetuiksi, kun niiden syötöt ovat valmiit."
+
 msgid "Competition deleted."
 msgstr "Kisa poistettu."
 
@@ -1831,6 +1864,24 @@ msgstr ""
 msgid "Close help"
 msgstr "Sulje ohje"
 
+msgid "not checked"
+msgstr "tarkistamatta"
+
+msgid "every result has an agreeing second entry"
+msgstr "jokaisella tuloksella on täsmäävä tarkistussyöttö"
+
+#, python-format
+msgid "first entries missing: %(n)s"
+msgstr "ensimmäisiä syöttöjä puuttuu: %(n)s"
+
+#, python-format
+msgid "second entries missing: %(n)s"
+msgstr "tarkistussyöttöjä puuttuu: %(n)s"
+
+#, python-format
+msgid "entries differ: %(n)s"
+msgstr "eroavia syöttöjä: %(n)s"
+
 msgid "Changed by someone else"
 msgstr "Joku muu muutti arvoa"
 
@@ -2167,6 +2218,9 @@ msgstr "Osiot"
 msgid "Basic information"
 msgstr "Perustiedot"
 
+msgid "Data entry"
+msgstr "Tietojen syöttö"
+
 msgid "Tie-break tasks by series"
 msgstr "Tasatehtävät sarjoittain"
 
@@ -2194,6 +2248,9 @@ msgstr ""
 
 msgid "Delete competition…"
 msgstr "Poista kisa…"
+
+msgid "Save data entry mode"
+msgstr "Tallenna syöttötapa"
 
 msgid ""
 "Outside the competition: the patrol is scored but listed apart from this "
@@ -2505,6 +2562,16 @@ msgstr "osittain syötetty"
 msgid "entered"
 msgstr "syötetty"
 
+msgid ""
+"Double entry: a task becomes checked automatically when every result has a "
+"second entry that agrees with the first. Until then the task shows how many "
+"second entries are missing and how many differ."
+msgstr ""
+"Tarkistussyöttö: tehtävä merkitään tarkistetuksi automaattisesti, kun "
+"jokaisella tuloksella on ensimmäisen syötön kanssa täsmäävä tarkistussyöttö. "
+"Siihen asti tehtävässä näkyy, montako tarkistussyöttöä puuttuu ja montako "
+"eroaa."
+
 msgid "Patrols in rankings and selections"
 msgstr "Vartiot laskennoissa ja poiminnoissa"
 
@@ -2683,9 +2750,6 @@ msgstr "rastin tehtävä"
 msgid "own scoring"
 msgstr "oma arvostelu"
 
-msgid "not checked"
-msgstr "tarkistamatta"
-
 msgid "Edit task"
 msgstr "Muokkaa tehtävää"
 
@@ -2774,6 +2838,15 @@ msgid ""
 msgstr ""
 "Arvot tallentuvat, kun siirryt seuraavaan soluun. Kirjoita numerot pilkulla "
 "tai pisteellä, ajat muodossa h:mm:ss, sekä h = hylätty, e = ei tehnyt."
+
+msgid ""
+"Double entry: the task becomes checked, and its results are shown, "
+"automatically when every result has a second entry that agrees with the "
+"first."
+msgstr ""
+"Tarkistussyöttö: tehtävä merkitään tarkistetuksi ja sen tulokset näytetään "
+"automaattisesti, kun jokaisella tuloksella on ensimmäisen syötön kanssa "
+"täsmäävä tarkistussyöttö."
 
 msgid "Mark as not checked"
 msgstr "Merkitse tarkistamattomaksi"

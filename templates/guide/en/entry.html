@@ -22,8 +22,12 @@
 <h3>Second entry</h3>
 <p>To catch typing errors, enter the results a second time: choose <strong>Second entry</strong> and type the results again from the paper without looking at the first entry. Cells where the entries differ are shown in yellow, both here and in the first entry. Points are always calculated from the first entry.</p>
 <h3>Checked</h3>
-<p>A task's points appear in the results only after an organiser has marked the task as checked (button at the bottom of the page). Until then the task shows S in the results.</p>
+<p>A task's points appear in the results only after the task is checked. Until then the task shows S in the results. How a task becomes checked depends on the competition's <strong>data entry</strong> mode (on the <em>Competition definition</em> page):</p>
+<ul>
+  <li><strong>Results are entered once</strong> (the default): an organiser marks the task as checked with the button at the bottom of the page.</li>
+  <li><strong>Results are entered twice</strong>: there is no button. The task becomes checked automatically when every result it needs has a second entry that agrees with the first (4,5 and 4.50 agree), and unchecked again if a value changes, a second entry is cleared or a patrol is added. Patrols that dropped out before the task are not needed. Next to the checked mark the page shows what is still missing, e.g. <em>second entries missing: 3 · entries differ: 1</em>.</li>
+</ul>
 <h3>Moving around</h3>
 <p><kbd>Alt</kbd>+<kbd>PageDown</kbd> / <kbd>PageUp</kbd> goes to the next or previous task, <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>PageDown</kbd> / <kbd>PageUp</kbd> to the next or previous series.</p>
 <h3>Audit trail</h3>
-<p>Every change to a result is logged: who (user or access code), when, which patrol and input, and the old and new value. Jury decisions, marking tasks as checked and replacing the competition from a backup are logged too. The log cannot be edited; the server administrator sees it in the admin (<em>Audit trail</em>).</p>
+<p>Every change to a result is logged: who (user or access code), when, which patrol and input, and the old and new value. Jury decisions, marking tasks as checked (also automatically, by double entry) and replacing the competition from a backup are logged too. The log cannot be edited; the server administrator sees it in the admin (<em>Audit trail</em>).</p>

@@ -1,5 +1,8 @@
 """Mark a competition's cached results stale whenever its data changes.
 
+The bump also keeps double-entry tasks' checked flags up to date
+(``checking.resync``), limited to the changed object's series.
+
 Saves of any competition data bump the version. Deletes are handled for
 the structural models only: input values are deleted in bulk by cascades,
 and connecting a delete signal to them would make Django load every row
@@ -49,13 +52,26 @@ def competition_of(instance):
     return None
 
 
+def series_of(instance):
+    """The series whose results the change affects, if it is one series."""
+    if isinstance(instance, Patrol | Task):
+        return instance.series
+    if isinstance(instance, SubTask):
+        return instance.task.series
+    if isinstance(instance, Parameter | InputDefinition):
+        return instance.subtask.task.series
+    if isinstance(instance, InputValue | JuryOverride):
+        return instance.patrol.series
+    return None
+
+
 def data_changed(sender, instance, raw=False, origin=None, **kwargs):
     if raw or isinstance(origin, Competition):
         return  # fixture loading, or the whole competition is being deleted
     try:
         competition = competition_of(instance)
         if competition is not None and competition.pk:
-            bump_data_version(competition)
+            bump_data_version(competition, series_of(instance))
     except Exception:  # noqa: BLE001, S110 - parent already gone in a cascade
         pass
 

@@ -17,6 +17,13 @@ class CompetitionForm(forms.ModelForm):
         widgets = {"scoring_rules": forms.RadioSelect}
 
 
+class EntryModeForm(forms.ModelForm):
+    class Meta:
+        model = Competition
+        fields = ["entry_mode"]
+        widgets = {"entry_mode": forms.RadioSelect}
+
+
 class TaskChoiceField(forms.ModelMultipleChoiceField):
     def label_from_instance(self, task):
         return f"{task.series.name}: {task.number}. {task.name}"

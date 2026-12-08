@@ -21,6 +21,13 @@ class Role(models.TextChoices):
     VIEWER = "viewer", _("Viewer")
 
 
+class EntryMode(models.TextChoices):
+    """How results are entered and checked (``Competition.entry_mode``)."""
+
+    SINGLE = "single", _("Results are entered once; a task is marked checked by hand")
+    DOUBLE = "double", _("Results are entered twice (second entry checks them)")
+
+
 class Competition(models.Model):
     """A competition (kisa).
 
@@ -51,6 +58,17 @@ class Competition(models.Model):
             "New rules fix old Kipa's quirks (shared placements, over-max points, "
             "exact rounding, …). Old Kipa's rules give exactly the results of old Kipa; "
             "competitions imported from old Kipa use them."
+        ),
+    )
+
+    entry_mode = models.CharField(
+        _("data entry"),
+        max_length=10,
+        choices=EntryMode.choices,
+        default=EntryMode.SINGLE,
+        help_text=_(
+            "With double entry a task is checked, and its results shown, automatically "
+            "when every result has a second entry that agrees with the first."
         ),
     )
     data_version = models.PositiveBigIntegerField(

@@ -3,15 +3,20 @@ results office's progress page).
 
 A task needs one value per patrol and input. Patrols that dropped out are
 not expected to have values for tasks from the one they dropped out at on.
-A ``kesk`` value counts as entered.
+A ``kesk`` value counts as entered. In double-entry mode each task also
+has its ``checking.CheckCounts`` (second entries missing, entries differing):
+the task is checked automatically when they are complete.
 """
 
 from collections import defaultdict
 from dataclasses import dataclass
 
-from . import entry
-from .models import InputValue, Series
+from . import checking, entry
+from .checking import expected
+from .models import EntryMode, InputValue, Series
 from .results import series_results
+
+__all__ = ["competition_progress", "expected"]
 
 
 @dataclass
@@ -21,6 +26,7 @@ class TaskProgress:
     required: int = 0
     mismatches: int = 0
     errors: int = 0  # patrols whose points could not be calculated
+    check: checking.CheckCounts | None = None  # double-entry mode only
 
     @property
     def status(self):
@@ -63,11 +69,6 @@ class SeriesProgress:
         return sum(1 for t in self.tasks if t.task.verified)
 
 
-def expected(patrol, task):
-    """Is the patrol expected to have values for the task (not dropped out by then)?"""
-    return patrol.dropped_out_from is None or task.number < patrol.dropped_out_from
-
-
 def competition_progress(competition, *, with_errors=False):
     """Progress of every task, grouped by series (in series order)."""
     series_list = list(
@@ -85,6 +86,7 @@ def competition_progress(competition, *, with_errors=False):
         if entry.differs(value, verification):
             mismatches[task_id] += 1
 
+    checks = checking.counts(series_list) if competition.entry_mode == EntryMode.DOUBLE else {}
     result = []
     for series in series_list:
         series.competition = competition
@@ -99,7 +101,12 @@ def competition_progress(competition, *, with_errors=False):
         items = []
         for task in tasks:
             inputs = sum(len(st.inputs.all()) for st in task.subtasks.all())
-            progress = TaskProgress(task, mismatches=mismatches[task.pk], errors=errors[task.pk])
+            progress = TaskProgress(
+                task,
+                mismatches=mismatches[task.pk],
+                errors=errors[task.pk],
+                check=checks.get(task.pk),
+            )
             for patrol in patrols:
                 done = entered[(patrol.pk, task.pk)]
                 if expected(patrol, task):

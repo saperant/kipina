@@ -21,12 +21,13 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import audit, entry, instructions
+from . import audit, checking, entry, instructions
 from .access import Perm
 from .cache import bump_data_version
+from .checking import expected
 from .decorators import competition_view
-from .models import Competition, InputValue, Patrol, Task
-from .progress import competition_progress, expected
+from .models import Competition, EntryMode, InputValue, Patrol, Task
+from .progress import competition_progress
 from .results import series_results
 
 MODES = ("value", "verification")
@@ -63,6 +64,15 @@ def _cell(patrol, definition, row, mode, *, typed=None, error=None, conflict=Fal
         "error": error,
         "conflict": conflict,
     }
+
+
+def _check_context(competition, task, *, refresh=False):
+    """The task's checked state for the page (``_entry_check.html``); in
+    double-entry mode also what is still missing before it is checked."""
+    if refresh:
+        task.verified = Task.all_objects.values_list("verified", flat=True).get(pk=task.pk)
+    double = competition.entry_mode == EntryMode.DOUBLE
+    return {"double_entry": double, "check": checking.task_counts(task) if double else None}
 
 
 def _score_cells(competition, task):
@@ -121,7 +131,10 @@ def task_entry(request, competition, access, task_pk):
             "columns": columns,
             "grid": grid,
             "mode": mode,
-            "can_verify": access.can(Perm.EDIT_SETUP),
+            # in double-entry mode the task is checked automatically
+            "can_verify": access.can(Perm.EDIT_SETUP)
+            and competition.entry_mode != EntryMode.DOUBLE,
+            **_check_context(competition, task),
             "previous_task": tasks[index - 1] if index > 0 else None,
             "next_task": tasks[index + 1] if index + 1 < len(tasks) else None,
             "previous_series_task": first_task(all_series[series_index - 1])
@@ -212,6 +225,7 @@ def entry_changes(request, competition, access, task_pk):
         "task": task,
         "mode": mode,
         "grid": _grid(competition, task, columns, mode),
+        **_check_context(competition, task, refresh=True),
     }
     return HttpResponse(render_to_string("competitions/_entry_changes.html", context, request))
 
@@ -263,7 +277,7 @@ def _apply(request, access, patrol, definition, mode, typed, original):
         setattr(row, field, value)
     if row.pk and row.value in (None, "") and row.verification in (None, ""):
         row.delete()  # nothing left in either entry
-        bump_data_version(patrol.series.competition)
+        bump_data_version(patrol.series.competition, patrol.series)
         row = None
     elif row.value is not None or row.verification is not None:
         try:
@@ -295,7 +309,7 @@ def _mark_dropped_out(patrol, task):
     )
     if changed:
         patrol.dropped_out_from = task.number
-        bump_data_version(patrol.series.competition)
+        bump_data_version(patrol.series.competition, patrol.series)
     return bool(changed)
 
 
@@ -358,6 +372,7 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
             "status": messages_by_outcome[outcome],
             "outcome": outcome,
             "saved": outcome == "saved",
+            **_check_context(competition, task, refresh=True),
         },
         request=request,
     )
@@ -402,6 +417,8 @@ def _save_form(request, competition, access, task, mode):
 @require_POST
 @competition_view(Perm.EDIT_SETUP)
 def toggle_verified(request, competition, access, task_pk):
+    if competition.entry_mode == EntryMode.DOUBLE:
+        raise PermissionDenied  # double entry: checked automatically (competitions.checking)
     task = _task(competition, task_pk)
     task.verified = not task.verified
     task.save(update_fields=["verified"])

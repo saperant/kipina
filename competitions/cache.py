@@ -14,7 +14,8 @@ Typical use (once results exist)::
 from django.core.cache import cache
 from django.db.models import F
 
-from .models import Competition
+from . import checking
+from .models import Competition, EntryMode
 
 
 def cache_key(competition, *parts):
@@ -27,7 +28,11 @@ def cached(competition, *parts, compute, timeout=None):
     return cache.get_or_set(cache_key(competition, *parts), compute, timeout)
 
 
-def bump_data_version(competition):
-    """Mark the competition's derived data stale. Call inside the write transaction."""
+def bump_data_version(competition, series=None):
+    """Mark the competition's derived data stale. Call inside the write transaction,
+    after the change: in double-entry mode the tasks' checked flags are
+    recomputed here (``checking.resync``; only ``series``' tasks if given)."""
     Competition.objects.filter(pk=competition.pk).update(data_version=F("data_version") + 1)
-    competition.refresh_from_db(fields=["data_version"])
+    competition.refresh_from_db(fields=["data_version", "entry_mode"])
+    if competition.entry_mode == EntryMode.DOUBLE and not checking.is_paused(competition):
+        checking.resync(competition, series)

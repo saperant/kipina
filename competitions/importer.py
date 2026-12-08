@@ -24,12 +24,13 @@ from django.utils.translation import gettext as _
 
 from scoring import golden, legacy_xml
 
-from . import checkpoints, entry, instructions
+from . import checking, checkpoints, entry, instructions
 from .cache import bump_data_version
 from .models import (
     AccessCode,
     Checkpoint,
     Competition,
+    EntryMode,
     InputDefinition,
     InputValue,
     InstructionFile,
@@ -159,7 +160,23 @@ def import_backup(source, *, name, slug, owner=None, results_public=False):
     )
     if owner is not None:
         Membership.objects.create(competition=competition, user=owner, role=Role.OWNER)
-    return _load(model, competition, warnings)
+    # the results are verified against the backup's checked flags; in
+    # double-entry mode they are recomputed from the entries afterwards
+    with checking.paused(competition, record=False):
+        report = _load(model, competition, warnings)
+        _set_entry_mode(model, competition, default=EntryMode.SINGLE)
+    return report
+
+
+def _set_entry_mode(model, competition, default=None):
+    """The backup's data entry mode (``syottotapa`` in ``kipina.asetukset``); ``default``
+    (None = keep the current one) for backups without it, e.g. old Kipa's."""
+    found = model.extras.get("kipina.asetukset") or []
+    mode = found[0][1].get("syottotapa") if found else None
+    mode = mode if mode in EntryMode.values else default
+    if mode is not None and mode != competition.entry_mode:
+        competition.entry_mode = mode
+        competition.save(update_fields=["entry_mode"])
 
 
 @transaction.atomic
@@ -171,8 +188,14 @@ def replace_from_backup(competition, source):
     the new tasks with the same series name and task name. A code whose tasks
     can't all be found is revoked, so that it never silently allows entry for
     every task; a judge keeps only the tasks that were found (possibly none).
+    The backup's data entry mode is taken if it has one.
     """
     model, warnings = _read(source)
+    with checking.paused(competition, record=False):
+        return _replace(model, warnings, competition)
+
+
+def _replace(model, warnings, competition):
     limited = {}
     # hidden tasks too: they are in the backup and stay in the limits
     for code in AccessCode.objects.filter(competition=competition, tasks_limited=True):
@@ -190,6 +213,7 @@ def replace_from_backup(competition, source):
     competition.place = model.place or ""
     competition.save(update_fields=["date_text", "place"])
     report = _load(model, competition, warnings)
+    _set_entry_mode(model, competition)
 
     new_tasks = {
         (t.series.name, t.name): t

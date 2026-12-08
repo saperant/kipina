@@ -11,5 +11,6 @@
   <span class="status-checked">{% translate "checked" %}</span>
   <span class="status-error">{% translate "formula error" %}</span>
 </p>
+{% if competition.entry_mode == "double" %}<p class="muted"><small>{% translate "Double entry: a task becomes checked automatically when every result has a second entry that agrees with the first. Until then the task shows how many second entries are missing and how many differ." %}</small></p>{% endif %}
 {% include "competitions/_progress_table.html" %}
 {% endblock %}

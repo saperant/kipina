@@ -115,6 +115,15 @@ with the patrol's current points at the end of the row.
   (`entered_by`/`entered_with_code` and `verified_by`/`verified_with_code`),
   shown on the task's *Who entered* page (`entry_views.task_authors`); cells whose entries disagree (compared as
   decimals) are yellow in both modes. Scores always use the first entry.
+* **Data entry mode** (`Competition.entry_mode`, on the competition
+  definition page). *Single* (default): an organiser marks a task checked
+  with the button under the grid (`toggle_verified`). *Double*: the button
+  is not shown and its POST is refused (403); the task is checked
+  automatically when every needed value has two agreeing entries
+  (`competitions/checking.py`, see architecture.md). The checked badge
+  (`_entry_check.html`) shows what is missing ("second entries missing: 3 ·
+  entries differ: 1") and is updated out of band after each save and by
+  the live sync; the progress page shows the same counts.
 * **Formats** (`competitions/entry.py`): numbers with comma or dot (spaces
   and non-breaking spaces allowed as thousands separators), times as
   `h:mm:ss`/`h:mm`/`h.mm.ss`, also with commas (`1,5` = 1:05:00 like `1.5`;
@@ -219,6 +228,10 @@ own Save button, posting `section` (and `series`) to the same address:
 
 * *Basic information* (`CompetitionForm`: name, short name, date, place,
   public results), backups and the delete link; `manage_competition`.
+* *Data entry* (`EntryModeForm`: single or double entry, see "Result
+  entry" above); `manage_competition`. Switching to double recomputes every
+  task's checked flag (not audited task by task); switching back keeps the
+  flags.
 * *Tie-break tasks by series*: `TieBreakForm` (the tie-break fields of
   `SeriesForm`, tasks chosen by name, stored as legacy positions), one form
   per series; `edit_setup`.

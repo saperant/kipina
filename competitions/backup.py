@@ -3,7 +3,8 @@
 The file is Django's XML serialisation of old Kipa's ``tupa`` models, so it
 can be restored in Kipinä *and* in old Kipa. Kipinä-only data (test patrols,
 checkpoints, links of tasks to checkpoints, hidden tasks) is added as
-``<kipina-object model="kipina.…">`` elements: Django's XML deserializer
+``<kipina-object model="kipina.…">`` elements (also the competition's
+settings that old Kipa lacks, ``kipina.asetukset``): Django's XML deserializer
 (old Kipa's importer) reads only ``<object>`` elements and would reject
 unknown model names, but skips other elements. Hidden tasks are written as
 normal tasks, so old Kipa shows them.
@@ -225,7 +226,10 @@ def export_xml(competition, stream):
     w.object(
         "kipina.asetukset",
         competition.pk,
-        [("laskentasaannot", "CharField", competition.scoring_rules)],
+        [
+            ("laskentasaannot", "CharField", competition.scoring_rules),
+            ("syottotapa", "CharField", competition.entry_mode),
+        ],
         element="kipina-object",
     )
     series_list = list(competition.series.order_by("position", "pk"))

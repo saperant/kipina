@@ -7,7 +7,7 @@
   <h1>{{ task.number }}. {{ task.name }}</h1>
   <p>{{ series.name }}{% if task.max_points %} · {% blocktranslate with p=task.max_points %}max {{ p }} p{% endblocktranslate %}{% endif %}
     {% if instructions %}· <a href="{{ instructions }}" target="_blank" rel="noopener noreferrer">{% translate "Task instructions" %}</a>{% endif %}
-    · {% if task.verified %}<span class="badge badge-ok">{% translate "checked" %}</span>{% else %}<span class="badge">{% translate "not checked" %}</span>{% endif %}</p>
+    · {% include "competitions/_entry_check.html" %}</p>
 </hgroup>
 
 <nav class="entry-tools">
@@ -61,7 +61,9 @@
 <p class="muted"><small>{% translate "Values are saved as you move to the next cell. Type numbers with a comma or a dot, times as h:mm:ss, and h = disqualified, e = not done." %}</small></p>
 {% endif %}
 
-{% if can_verify %}
+{% if double_entry %}
+<p class="muted"><small>{% translate "Double entry: the task becomes checked, and its results are shown, automatically when every result has a second entry that agrees with the first." %}</small></p>
+{% elif can_verify %}
 <form method="post" action="{% url 'competitions:toggle_verified' slug=competition.slug task_pk=task.pk %}">
   {% csrf_token %}<input type="hidden" name="mode" value="{{ mode }}">
   <button type="submit" class="secondary outline">{% if task.verified %}{% translate "Mark as not checked" %}{% else %}{% translate "Mark as checked: show results" %}{% endif %}</button>

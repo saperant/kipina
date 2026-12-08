@@ -15,6 +15,9 @@ domain terms (and the old Kipa identifiers) to the names used in Kipinä.
 | Parametri | `Parameter` | Named constant substituted into a formula |
 | Kaava | formula | Calculation rule of a sub-task |
 | Tarkistus(syöte) | verification input | Second entry of the same value to catch typos |
+| Tietojen syöttö: kerran / kahteen kertaan (tarkistussyöttö) | `Competition.entry_mode` (`single` / `double`) | Whether a task is marked checked by hand or automatically when the two entries agree |
+| Tarkistettu | `Task.verified` | Task whose results are shown (S otherwise) |
+| Kisan määrittely | competition definition page (`settings` URL) | Basic information, data entry mode, tie-breaks and patrol lists |
 | Tuomarineuvosto | `JuryOverride` | Judges' council overriding a computed score |
 | Keskeyttänyt | dropped out | Patrol stopped competing from task N onward |
 | Ulkopuolella | outside the competition | Patrol scored but listed separately |
