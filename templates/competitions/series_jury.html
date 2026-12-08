@@ -8,6 +8,7 @@
 <p class="muted">{% blocktranslate %}The jury's decisions replace a task's calculated points (shown in grey). Any text is shown as the result as such; numbers count in the total. Empty a cell to remove a decision. Saved when you move to the next cell.{% endblocktranslate %}</p>
 {% if count %}<p>{% blocktranslate count n=count %}{{ n }} decision in this series.{% plural %}{{ n }} decisions in this series.{% endblocktranslate %}</p>{% endif %}
 {% if rows and tasks %}
+{% include "competitions/_autosave_status.html" %}
 <div class="table-scroll wide">
 <table data-grid class="entry-grid jury-grid">
   <thead><tr><th scope="col">{% translate "Patrol" %}</th>

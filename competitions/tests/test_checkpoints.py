@@ -455,6 +455,7 @@ def test_plan_page_shows_palette_and_columns(setup, client):
     assert f'data-item="c{checkpoint.pk}"' in content
     assert f'data-series="{a.pk}"' in content
     assert "2/2" in content  # in both series
+    assert "data-autosave-status" in content
 
 
 def test_plan_posts_a_whole_order_with_htmx(setup, client):

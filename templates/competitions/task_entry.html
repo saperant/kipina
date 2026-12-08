@@ -31,6 +31,7 @@
 {% else %}
 <form method="post">
   {% csrf_token %}<input type="hidden" name="mode" value="{{ mode }}">
+  {% include "competitions/_autosave_status.html" %}
   <div class="table-scroll">
   <table data-grid class="entry-grid">
     <thead>

@@ -618,3 +618,13 @@ table.patrol-status select { margin: 0; padding-block: 0.25rem; min-width: 10rem
 /* Competition home: the main menu first, the rest smaller below it */
 nav.secondary-actions { font-size: 0.9rem; }
 nav.secondary-actions a { color: var(--pico-muted-color); }
+
+/* --- Autosave status (templates/competitions/_autosave_status.html) --- */
+.autosave-status { position: sticky; top: 0; z-index: 3; display: inline-block; margin: 0 0 .5rem; padding: .15rem .6rem; border-radius: 1rem; font-size: .9rem; background: var(--pico-background-color); border: 1px solid var(--pico-muted-border-color); }
+.autosave-status .autosave-label { color: var(--pico-muted-color); }
+.autosave-status [data-autosave-text]::before { content: "● "; }
+.autosave-status[data-state="saved"] [data-autosave-text]::before { content: "✓ "; color: #2f7d3f; }
+.autosave-status[data-state="saving"] [data-autosave-text] { color: var(--pico-muted-color); }
+.autosave-status[data-state="unsaved"] { border-color: #8a6a00; }
+.autosave-status[data-state="unsaved"] [data-autosave-text]::before { color: #b08400; }
+.autosave-status[data-state="invalid"], .autosave-status[data-state="failed"] { border-color: #b91c1c; color: #b91c1c; font-weight: 600; }

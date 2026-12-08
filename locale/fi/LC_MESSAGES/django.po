@@ -3150,3 +3150,21 @@ msgid ""
 msgstr ""
 "Miten tulokset eroavat vanhan Kipan laskennasta. Tämä kisa lasketaan uusilla "
 "säännöillä; kisan asetuksista sen voi vaihtaa vanhan Kipan sääntöihin."
+
+msgid "All changes saved"
+msgstr "Kaikki tallennettu"
+
+msgid "Saving…"
+msgstr "Tallennetaan…"
+
+msgid "Unsaved change: it is saved when you leave the cell"
+msgstr "Tallentamaton muutos: tallentuu, kun siirryt pois solusta"
+
+msgid "Not saved: correct the highlighted values"
+msgstr "Ei tallennettu: korjaa merkityt arvot"
+
+msgid "Saving failed: the last change was not saved"
+msgstr "Tallennus epäonnistui: viimeisin muutos ei tallentunut"
+
+msgid "Saves automatically"
+msgstr "Tallentuu automaattisesti"

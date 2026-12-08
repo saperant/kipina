@@ -74,6 +74,7 @@ def test_jury_page_and_override(client, user, kisa_a):
         reverse("competitions:series_jury", kwargs={"slug": kisa_a.slug, "series_pk": series.pk})
     )
     assert page.status_code == 200
+    assert "data-autosave-status" in page.content.decode()
     before = row_of(series, patrol)
     response = save(client, kisa_a, patrol, task, "0,5")
     assert f'id="jury-total-{patrol.pk}"' in response.content.decode()

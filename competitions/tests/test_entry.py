@@ -144,6 +144,7 @@ def test_entry_pages_render(client, user, setup):
     )
     assert page.status_code == 200
     assert b"data-grid" in page.content
+    assert b"data-autosave-status" in page.content
 
 
 @pytest.mark.django_db

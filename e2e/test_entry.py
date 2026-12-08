@@ -119,3 +119,54 @@ def test_phone_header_does_not_widen_the_page(entry_page):
     page.reload()
     width = page.evaluate("document.documentElement.scrollWidth")
     assert width <= 360
+
+
+def test_save_status_follows_typing_saving_and_failures(entry_page):
+    """The always-visible save status: unsent typing, saving, saved, failed."""
+    page, _task = entry_page
+    status = page.locator("[data-autosave-status]")
+    expect(status).to_be_visible()
+    expect(status).to_have_attribute("aria-live", "polite")
+    expect(status).to_have_attribute("data-state", "saved")
+    expect(status).to_contain_text("Kaikki tallennettu")
+
+    # Typed but not yet sent (still in the cell): unsaved.
+    first = grid_inputs(page).nth(0)
+    first.focus()
+    page.keyboard.type("6")
+    expect(status).to_have_attribute("data-state", "unsaved")
+
+    # Held on its way: saving; then saved once the server answers.
+    held = []
+    page.route("**/cell/**", lambda route: held.append(route))
+    page.keyboard.press("Enter")
+    expect(status).to_have_attribute("data-state", "saving")
+    expect(status).to_contain_text("Tallennetaan")
+    while not held:  # let the route handler run
+        page.wait_for_timeout(50)
+    held[0].continue_()
+    page.unroute("**/cell/**")
+    expect(status).to_have_attribute("data-state", "saved")
+
+    # A rejected value is not saved.
+    second = grid_inputs(page).nth(1)
+    second.focus()
+    page.keyboard.press("Control+a")
+    page.keyboard.type("xyz")
+    page.keyboard.press("Enter")
+    expect(status).to_have_attribute("data-state", "invalid")
+    page.locator("td.cell-invalid input:not([type=hidden])").focus()
+    page.keyboard.press("Control+a")
+    page.keyboard.type("1")
+    page.keyboard.press("Enter")
+    expect(status).to_have_attribute("data-state", "saved")
+
+    # The server fails: the banner and the status say so.
+    page.route("**/cell/**", lambda route: route.fulfill(status=500, body="boom"))
+    third = grid_inputs(page).nth(2)
+    third.focus()
+    page.keyboard.type("2")
+    page.keyboard.press("Enter")
+    expect(page.locator("#request-error")).to_be_visible()
+    expect(status).to_have_attribute("data-state", "failed")
+    expect(status).to_contain_text("Tallennus epäonnistui")

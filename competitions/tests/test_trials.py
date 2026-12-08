@@ -155,6 +155,7 @@ def test_task_editor_shows_test_patrols_and_previews_them(client, user, kisa_a, 
     page = client.get(edit)
     assert page.context["trial_grid"][0]["patrol"] == patrol
     assert 'id="trials"' in page.content.decode()
+    assert "data-autosave-status" in page.content.decode()
     from competitions.tests.test_tasks import form_data
 
     data = form_data(page) | {"action": "preview"}
@@ -172,6 +173,7 @@ def test_series_test_patrol_page(client, user, kisa_a, median_task):
     response = client.get(url("series_trials", kisa_a, series_pk=median_task.series_id))
     assert response.status_code == 200
     assert response.context["failed"] == 1  # nothing entered: S, not 1
+    assert "data-autosave-status" in response.content.decode()
 
 
 def test_judges_cannot_use_test_patrols(client, kisa_a, median_task, make_user):

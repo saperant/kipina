@@ -3,6 +3,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from playwright.sync_api import expect
 
 from competitions import checkpoints
 from competitions.models import Competition, Patrol, Role, Series, Task
@@ -41,6 +42,7 @@ def saved(page, action):
         action()
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(300)
+    expect(page.locator("[data-autosave-status]")).to_have_attribute("data-state", "saved")
 
 
 def drag(page, source, target, below=False):

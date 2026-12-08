@@ -10,5 +10,6 @@
   <p>{% translate "Drag checkpoints into the series in the order the patrols do them. The order gives the task numbers." %}</p>
 </hgroup>
 <p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "Checkpoints" %}</a> · <a href="{% url 'competitions:checkpoint_create' slug=competition.slug %}">{% translate "New checkpoint" %}</a></p>
+{% include "competitions/_autosave_status.html" %}
 {% include "competitions/_plan_board.html" %}
 {% endblock %}

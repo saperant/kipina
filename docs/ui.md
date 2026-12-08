@@ -146,6 +146,19 @@ with the patrol's current points at the end of the row.
   banner of `base.html` (`static/js/kipina.js`; another text when there is no
   connection) until the next change succeeds; failed background refreshes
   (GET) are ignored.
+* **Save status** on the pages that save each change on its own (result
+  entry, jury, test patrols on the task page and the series' Test patrols
+  tab, route planner): `competitions/_autosave_status.html` near the top of
+  the grid, sticky, `role="status"` `aria-live="polite"`, hidden without
+  JavaScript. `static/js/kipina.js` keeps it up to date from htmx events,
+  for every page at once: *Saving…* while a change (non-GET request) is on
+  its way (`htmx:beforeSend` to `readyState` 4), *Saving failed* while the
+  `#request-error` banner is shown (the banner stays the one place for the
+  details), *Not saved* while an `td.cell-invalid` holds a value the server
+  refused, *Unsaved change* while an input inside an `hx-post` element has
+  been typed into and still differs from its `defaultValue` (it is sent on
+  `change`, when the cell is left), otherwise *All changes saved*. The texts
+  come translated in `data-*` attributes; `data-state` names the state.
 * **CSV** (`series_views.series_csv`): semicolon-separated, decimal comma
   (also max points and over-max cells); text that starts with `= + - @`, tab
   or CR gets a leading apostrophe so that spreadsheets don't run it.

@@ -1,0 +1,6 @@
+{% load i18n %}{# Save status for pages that save each change automatically (htmx); kept up to date by static/js/kipina.js. Hidden without JavaScript, when nothing saves automatically. #}<p class="autosave-status" data-autosave-status data-state="saved" role="status" aria-live="polite" hidden
+  data-saved="{% translate 'All changes saved' %}"
+  data-saving="{% translate 'Saving…' %}"
+  data-unsaved="{% translate 'Unsaved change: it is saved when you leave the cell' %}"
+  data-invalid="{% translate 'Not saved: correct the highlighted values' %}"
+  data-failed="{% translate 'Saving failed: the last change was not saved' %}"><span class="autosave-label">{% translate "Saves automatically" %}</span> · <span data-autosave-text>{% translate "All changes saved" %}</span></p>

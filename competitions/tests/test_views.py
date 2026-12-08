@@ -275,3 +275,16 @@ def test_home_menu_labels_in_finnish(client, competition):
     ]
     positions = [html.index(label) for label in labels]
     assert positions == sorted(positions)
+
+
+def test_autosave_status_is_translated_and_live():
+    """The shared save status of the autosaving pages (see docs/ui.md)."""
+    from django.template.loader import render_to_string
+
+    with translation.override("fi"):
+        html = render_to_string("competitions/_autosave_status.html")
+    assert 'aria-live="polite"' in html
+    assert "Tallentuu automaattisesti" in html
+    assert "Kaikki tallennettu" in html
+    assert "Tallennetaan…" in html
+    assert "Tallennus epäonnistui" in html

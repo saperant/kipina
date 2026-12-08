@@ -8,6 +8,7 @@
 <p class="muted">{% translate "Points of the test patrols in every task, calculated with only the test patrols as the series. Enter their values and expected points on each task's edit page." %}</p>
 {% if passed or failed %}<p>{% blocktranslate %}{{ passed }} as expected, {{ failed }} different.{% endblocktranslate %}</p>{% endif %}
 {% if rows %}
+{% include "competitions/_autosave_status.html" %}
 <div class="table-scroll wide">
 <table class="results trial-matrix">
   <thead><tr><th scope="col">{% translate "Test patrol" %}</th>

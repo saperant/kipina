@@ -96,3 +96,63 @@
     if (b && event.detail.successful && isChange(event)) b.hidden = true;
   });
 })();
+
+// Save status for pages that save each change automatically
+// (templates/competitions/_autosave_status.html): "Saving…" while a change
+// (non-GET htmx request) is on its way, "Saving failed" while the
+// #request-error banner above is shown, "Not saved" while a cell holds a
+// value the server rejected, "Unsaved change" while a cell has been edited but
+// not yet sent (it is sent on change, when the cell is left), otherwise
+// "All changes saved".
+(function () {
+  "use strict";
+  var pending = [];   // XMLHttpRequests of changes on their way
+  var edited = [];    // inputs typed into since their last save
+
+  function statuses() { return document.querySelectorAll("[data-autosave-status]"); }
+  function isChange(event) {
+    var config = event.detail.requestConfig;
+    return config && config.verb && config.verb.toLowerCase() !== "get";
+  }
+  // An input that saves itself (inside an hx-post element) and differs from
+  // the value the page was drawn with. A swapped-out cell no longer counts.
+  function unsaved(input) {
+    return input.isConnected && input.value !== input.defaultValue;
+  }
+  function state() {
+    pending = pending.filter(function (xhr) { return xhr.readyState !== 4; });
+    edited = edited.filter(unsaved);
+    if (pending.length) return "saving";
+    var banner = document.getElementById("request-error");
+    if (banner && !banner.hidden) return "failed";
+    if (document.querySelector("td.cell-invalid [hx-post]")) return "invalid";
+    if (edited.length) return "unsaved";
+    return "saved";
+  }
+  function render() {
+    var now = state();
+    statuses().forEach(function (status) {
+      status.hidden = false;
+      if (status.dataset.state === now) return;
+      status.dataset.state = now;
+      status.querySelector("[data-autosave-text]").textContent = status.dataset[now];
+    });
+  }
+
+  document.addEventListener("htmx:beforeSend", function (event) {
+    if (isChange(event) && event.detail.xhr) pending.push(event.detail.xhr);
+    render();
+  });
+  ["htmx:afterRequest", "htmx:afterSettle", "htmx:sendError", "htmx:responseError"].forEach(function (name) {
+    document.addEventListener(name, render);
+  });
+  document.addEventListener("input", function (event) {
+    var input = event.target;
+    if (!/^(INPUT|TEXTAREA)$/.test(input.tagName) || !input.closest("[hx-post]")) return;
+    if (edited.indexOf(input) < 0) edited.push(input);
+    render();
+  });
+  document.addEventListener("focusout", function () { render(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
+  else render();
+})();
