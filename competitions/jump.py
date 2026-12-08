@@ -33,7 +33,7 @@ def competition_targets(request, competition, access):
         )
         targets.append(
             {
-                "label": _("Progress of result entry"),
+                "label": _("Progress"),
                 "group": group,
                 "url": reverse("competitions:progress", kwargs={"slug": slug}),
             }

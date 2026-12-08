@@ -614,3 +614,7 @@ table.entry-matrix small { display: block; }
 .tie-break-form .grid { align-items: end; }
 .tie-break-form button { width: auto; }
 table.patrol-status select { margin: 0; padding-block: 0.25rem; min-width: 10rem; }
+
+/* Competition home: the main menu first, the rest smaller below it */
+nav.secondary-actions { font-size: 0.9rem; }
+nav.secondary-actions a { color: var(--pico-muted-color); }

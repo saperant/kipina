@@ -1,11 +1,12 @@
+import re
 from datetime import timedelta
 
 import pytest
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from accounts.models import Invitation
-from competitions.models import AccessCode, Competition, Membership, Role
+from competitions.models import AccessCode, Competition, Membership, Role, Series
 
 pytestmark = pytest.mark.django_db
 
@@ -215,3 +216,62 @@ def test_owner_cannot_change_own_role_through_the_add_form(client, competition):
     client.force_login(owner)
     client.post(url("members", competition), {"identifier": owner.username, "role": "judge"})
     assert Membership.objects.get(competition=competition, user=owner).role == Role.OWNER
+
+
+# --- Home page menu ----------------------------------------------------------
+
+
+def menu_links(client, competition):
+    """The hrefs of the main menu and of the secondary links, in page order."""
+    html = client.get(competition.get_absolute_url()).content.decode()
+    main = html[html.index('class="actions-bar main-actions"') :]
+    main, _sep, rest = main.partition("</nav>")
+    return re.findall(r'href="([^"]+)"', main), re.findall(r'href="([^"]+)"', rest)
+
+
+def test_home_menu_order_for_owner(client, competition):
+    Series.objects.create(competition=competition, name="A")
+    client.force_login(competition.created_by)
+    main, rest = menu_links(client, competition)
+    assert main == [
+        url(name, competition)
+        for name in (
+            "entry_index",
+            "series_create",
+            "checkpoint_list",
+            "plan",
+            "patrol_import",
+            "progress",
+            "result_views",
+            "settings",
+        )
+    ]
+    for name in ("rankings", "backup", "members", "access_codes"):
+        assert url(name, competition) in rest
+    assert rest.index(url("rankings", competition)) < rest.index(url("members", competition))
+
+
+def test_home_menu_follows_permissions(client, competition, member):
+    Series.objects.create(competition=competition, name="A")
+    client.force_login(member(Role.JUDGE))
+    main, rest = menu_links(client, competition)
+    assert main == [url(n, competition) for n in ("entry_index", "progress", "result_views")]
+    assert url("settings", competition) not in rest
+    assert url("members", competition) not in rest
+
+
+def test_home_menu_labels_in_finnish(client, competition):
+    client.force_login(competition.created_by)
+    with translation.override("fi"):
+        html = client.get(competition.get_absolute_url(), HTTP_ACCEPT_LANGUAGE="fi").content
+    html = html.decode()
+    labels = [
+        "Syötä tuloksia",
+        "Uusi sarja",
+        "Uusi tehtävä (rastit)",
+        "Tuo vartiot",
+        "Laskennan tilanne",
+        "Kisan määrittely",
+    ]
+    positions = [html.index(label) for label in labels]
+    assert positions == sorted(positions)

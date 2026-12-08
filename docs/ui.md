@@ -220,6 +220,15 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   expected to have values from the task they dropped out at), refreshed by
   htmx every 30 s. The entry index uses the same counts.
 
+## Competition home menu (`detail.html`)
+
+The main menu is in the order a competition is built and run: Enter results,
+New series, New task (checkpoints), Task order (route planner), Import
+patrols, Progress, Result views, Competition definition. Each link keeps its
+permission (`enter_results`, `edit_setup`; result views and the planner
+only when there are series). Rankings and selections, backup download,
+members and access codes follow in a smaller secondary bar.
+
 ## Competition definition (`/c/<slug>/settings/`)
 
 One page (`views.competition_settings`, `definition.html`) with the

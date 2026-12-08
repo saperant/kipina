@@ -20,32 +20,42 @@
 {% else %}
 <p class="muted">{% translate "This competition has no series yet. Add one, or import a competition from old Kipa." %}</p>
 {% endif %}
-<nav class="actions-bar">
+<nav class="actions-bar main-actions" aria-label="{% translate 'Competition menu' %}">
   <ul>
     {% if "enter_results" in access.permissions %}
       <li><a href="{% url 'competitions:entry_index' slug=competition.slug %}" role="button">{% translate "Enter results" %}</a></li>
+    {% endif %}
+    {% if "edit_setup" in access.permissions %}
+      <li><a href="{% url 'competitions:series_create' slug=competition.slug %}">{% translate "New series" %}</a></li>
+      <li><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task (checkpoints)" %}</a></li>
+      {% if series_list %}<li><a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Task order (route planner)" %}</a></li>{% endif %}
+      <li><a href="{% url 'competitions:patrol_import' slug=competition.slug %}">{% translate "Import patrols" %}</a></li>
+    {% endif %}
+    {% if "enter_results" in access.permissions %}
       <li><a href="{% url 'competitions:progress' slug=competition.slug %}">{% translate "Progress" %}</a></li>
     {% endif %}
     {% if series_list %}
       <li><a href="{% url 'competitions:result_views' slug=competition.slug %}">{% translate "Result views" %}</a></li>
     {% endif %}
     {% if "edit_setup" in access.permissions %}
-      <li><a href="{% url 'competitions:series_create' slug=competition.slug %}">{% translate "New series" %}</a></li>
-      <li><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "Checkpoints" %}</a></li>
-      <li><a href="{% url 'competitions:patrol_import' slug=competition.slug %}">{% translate "Import patrols" %}</a></li>
+      <li><a href="{% url 'competitions:settings' slug=competition.slug %}">{% translate "Competition definition" %}</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% if "edit_setup" in access.permissions or "manage_access" in access.permissions %}
+<nav class="actions-bar secondary-actions" aria-label="{% translate 'More' %}">
+  <ul>
+    {% if "edit_setup" in access.permissions %}
       <li><a href="{% url 'competitions:rankings' slug=competition.slug %}">{% translate "Rankings and selections" %}</a></li>
-      {% if series_list %}<li><a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Route planner" %}</a></li>{% endif %}
       <li><a href="{% url 'competitions:backup' slug=competition.slug %}">{% translate "Download backup" %}</a></li>
     {% endif %}
     {% if "manage_access" in access.permissions %}
       <li><a href="{% url 'competitions:members' slug=competition.slug %}">{% translate "Members" %}</a></li>
       <li><a href="{% url 'competitions:access_codes' slug=competition.slug %}">{% translate "Access codes" %}</a></li>
     {% endif %}
-    {% if "manage_competition" in access.permissions %}
-      <li><a href="{% url 'competitions:settings' slug=competition.slug %}">{% translate "Settings" %}</a></li>
-    {% endif %}
   </ul>
 </nav>
+{% endif %}
 {% if access.membership %}
   <form method="post" action="{% url 'competitions:leave' slug=competition.slug %}">
     {% csrf_token %}<button type="submit" class="secondary outline">{% translate "Leave competition" %}</button>

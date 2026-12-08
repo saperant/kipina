@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 01:11+0200\n"
+"POT-Creation-Date: 2026-12-09 01:23+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -407,7 +407,7 @@ msgstr "Kisan etusivu"
 msgid "Enter results"
 msgstr "Syötä tuloksia"
 
-msgid "Progress of result entry"
+msgid "Progress"
 msgstr "Laskennan tilanne"
 
 msgid "Checkpoints"
@@ -1516,6 +1516,9 @@ msgstr "Tulosten syöttö"
 msgid "Results"
 msgstr "Tulokset"
 
+msgid "Progress of result entry"
+msgstr "Laskennan tilanne"
+
 msgid "Series and patrols"
 msgstr "Sarjat ja vartiot"
 
@@ -2315,14 +2318,20 @@ msgid_plural "%(n)s tasks"
 msgstr[0] "%(n)s tehtävä"
 msgstr[1] "%(n)s tehtävää"
 
-msgid "Progress"
-msgstr "Laskennan tilanne"
+msgid "Competition menu"
+msgstr "Kisan valikko"
+
+msgid "New task (checkpoints)"
+msgstr "Uusi tehtävä (rastit)"
+
+msgid "Task order (route planner)"
+msgstr "Tehtäväjärjestys (reittisuunnittelu)"
 
 msgid "Import patrols"
 msgstr "Tuo vartiot"
 
-msgid "Settings"
-msgstr "Asetukset"
+msgid "More"
+msgstr "Muut"
 
 msgid "Leave competition"
 msgstr "Poistu kisasta"
