@@ -37,6 +37,22 @@ class Competition(models.Model):
         default=False,
         help_text=_("Anyone, also without logging in, may view the results."),
     )
+
+    class ScoringRules(models.TextChoices):
+        NEW = "new", _("New rules")
+        LEGACY = "legacy", _("Old Kipa's rules")
+
+    scoring_rules = models.CharField(
+        _("scoring rules"),
+        max_length=10,
+        choices=ScoringRules,
+        default=ScoringRules.NEW,
+        help_text=_(
+            "New rules fix old Kipa's quirks (shared placements, over-max points, "
+            "exact rounding, …). Old Kipa's rules give exactly the results of old Kipa; "
+            "competitions imported from old Kipa use them."
+        ),
+    )
     data_version = models.PositiveBigIntegerField(
         default=1,
         editable=False,
@@ -67,6 +83,13 @@ class Competition(models.Model):
 
     def get_absolute_url(self):
         return reverse("competitions:detail", kwargs={"slug": self.slug})
+
+    @property
+    def rules(self):
+        """The scoring profile (``scoring.rules``) of ``scoring_rules``."""
+        from scoring.rules import LEGACY, NEW
+
+        return NEW if self.scoring_rules == self.ScoringRules.NEW else LEGACY
 
 
 def limit_tasks(owner):
@@ -706,6 +729,7 @@ class AuditEntry(models.Model):
         CHECKED = "checked", _("task checked")
         REPLACE = "replace", _("replaced from backup")
         MOVE = "move", _("patrol moved to another series")
+        RULES = "rules", _("scoring rules changed")
 
     competition = models.ForeignKey(
         Competition,

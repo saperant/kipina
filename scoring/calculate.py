@@ -127,13 +127,16 @@ def variable_tree(series, inputs):
     return Set(tasks)
 
 
-def evaluate_cells(competition, series, rules=LEGACY):
+def evaluate_cells(competition, series, rules=None):
     """Evaluate every task formula for every patrol, rounded to 0.1.
 
     This is the expensive part. Only rule R8 (exact arithmetic) changes
     it, so the difference report evaluates once per R8 setting and
     post-processes with each profile.
-    Returns ``(inputs, table)``; ``table[patrol][task]`` is a cell value."""
+    Returns ``(inputs, table)``; ``table[patrol][task]`` is a cell value.
+    ``rules`` defaults to the competition's (``model.Competition.rules``)."""
+    if rules is None:
+        rules = competition.rules
     inputs = _Inputs(competition)
     functions = FUNCTIONS_EXACT if rules.exact_arithmetic else FUNCTIONS
     evaluation = Evaluation(variable_tree(series, inputs), functions)
@@ -169,12 +172,15 @@ def _cell(value, snap=False):
     return None
 
 
-def calculate_series(competition, series, rules=LEGACY, *, evaluated=None, grouped=False):
-    """Results of ``series`` under ``rules`` (default: the legacy profile).
+def calculate_series(competition, series, rules=None, *, evaluated=None, grouped=False):
+    """Results of ``series`` under ``rules`` (default: the competition's
+    profile, ``model.Competition.rules``, which is legacy unless set).
 
     ``evaluated`` is a result of :func:`evaluate_cells` to reuse.
     ``grouped`` ranks legacy rules like the other profiles do (each group on
     its own); the difference report compares single switches against it."""
+    if rules is None:
+        rules = competition.rules
     inputs, evaluated_table = evaluated or evaluate_cells(competition, series, rules)
     table = [list(row) for row in evaluated_table]  # post-processing changes cells
     patrols = series.patrols

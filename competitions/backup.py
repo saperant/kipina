@@ -221,6 +221,13 @@ def export_xml(competition, stream):
             ("tunnistus", "BooleanField", False),
         ],
     )
+    # Kipinä's settings of the competition (old Kipa ignores kipina-object).
+    w.object(
+        "kipina.asetukset",
+        competition.pk,
+        [("laskentasaannot", "CharField", competition.scoring_rules)],
+        element="kipina-object",
+    )
     series_list = list(competition.series.order_by("position", "pk"))
     series_ids = [s.pk for s in series_list]
     for s in series_list:

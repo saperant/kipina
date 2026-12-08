@@ -185,3 +185,21 @@ def test_new_rules_on_every_fixture(path):
             if difference.cells or difference.total_changed:
                 assert difference.causes, difference
     assert golden.snapshot(comp) == before
+
+
+def test_calculation_follows_the_competitions_rules():
+    comp, series = competition([["12"]], max_points=("10",))
+    assert comp.rules == LEGACY
+    assert calculate_series(comp, series).rows[0].cells == ["12.0 (?)"]
+    comp.rules = NEW
+    assert calculate_series(comp, series).rows[0].cells == [Decimal("10")]
+    assert calculate_series(comp, series, LEGACY).rows[0].cells == ["12.0 (?)"]
+
+
+def test_trace_follows_the_competitions_rules():
+    from scoring.trace import trace
+
+    comp, series = competition([["12"]], max_points=("10",))
+    comp.rules = NEW
+    result = trace(comp, series, series.tasks[0], series.patrols[0])
+    assert result.cell == Decimal("10")

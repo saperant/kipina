@@ -2250,13 +2250,6 @@ msgstr ""
 msgid "New rules: differences"
 msgstr "Uudet säännöt: erot"
 
-msgid ""
-"How the results would change if old Kipa's quirks were fixed. The results "
-"are still calculated with old Kipa's rules; this page only compares."
-msgstr ""
-"Miten tulokset muuttuisivat, jos vanhan Kipan omituisuudet korjattaisiin. "
-"Tulokset lasketaan yhä vanhan Kipan säännöillä; tämä sivu vain vertailee."
-
 msgid "Rules"
 msgstr "Säännöt"
 
@@ -2974,3 +2967,49 @@ msgstr ""
 
 msgid "code: %(label)s"
 msgstr "koodi: %(label)s"
+
+msgid "Old Kipa's rules"
+msgstr "Vanhan Kipan säännöt"
+
+msgid "scoring rules"
+msgstr "laskentasäännöt"
+
+msgid ""
+"New rules fix old Kipa's quirks (shared placements, over-max points, exact "
+"rounding, …). Old Kipa's rules give exactly the results of old Kipa; "
+"competitions imported from old Kipa use them."
+msgstr ""
+"Uudet säännöt korjaavat vanhan Kipan omituisuudet (jaetut sijoitukset, "
+"maksimipisteiden ylitys, tarkka pyöristys, …). Vanhan Kipan säännöt antavat "
+"täsmälleen vanhan Kipan tulokset; vanhasta Kipasta tuodut kisat käyttävät "
+"niitä."
+
+msgid "scoring rules changed"
+msgstr "laskentasäännöt vaihdettu"
+
+msgid "Calculated with old Kipa's rules."
+msgstr "Laskettu vanhan Kipan säännöillä."
+
+msgid ""
+"S = not entered or not checked · H = disqualified · E = not done · K = "
+"dropped out · ! = equal after the tie-breaks (shared placement)"
+msgstr ""
+"S = syöttämättä tai tarkistamatta · H = hylätty · E = ei tehnyt · K = "
+"keskeyttänyt · ! = tasan tasapistesääntöjenkin jälkeen (jaettu sijoitus)"
+
+msgid ""
+"How the results would change if old Kipa's quirks were fixed. This "
+"competition is calculated with old Kipa's rules; the competition's settings "
+"can switch it to the new rules."
+msgstr ""
+"Miten tulokset muuttuisivat, jos vanhan Kipan omituisuudet korjattaisiin. "
+"Tämä kisa lasketaan vanhan Kipan säännöillä; kisan asetuksista sen voi "
+"vaihtaa uusiin sääntöihin."
+
+msgid ""
+"How the results differ from old Kipa's calculation. This competition is "
+"calculated with the new rules; the competition's settings can switch it to "
+"old Kipa's rules."
+msgstr ""
+"Miten tulokset eroavat vanhan Kipan laskennasta. Tämä kisa lasketaan uusilla "
+"säännöillä; kisan asetuksista sen voi vaihtaa vanhan Kipan sääntöihin."

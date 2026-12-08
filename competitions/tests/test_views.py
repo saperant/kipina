@@ -18,11 +18,13 @@ def test_create_competition_makes_creator_owner(client, settings, user):
     settings.SIGNUP_MODE = "open"
     client.force_login(user)
     response = client.post(
-        reverse("competitions:create"), {"name": "Kevätkisa", "slug": "kevatkisa"}
+        reverse("competitions:create"),
+        {"name": "Kevätkisa", "slug": "kevatkisa", "scoring_rules": "new"},
     )
     assert response.status_code == 302
     competition = Competition.objects.get(slug="kevatkisa")
     assert Membership.objects.get(competition=competition).role == Role.OWNER
+    assert competition.scoring_rules == "new"
 
 
 def test_invite_mode_requires_permission_to_create(client, settings, user):

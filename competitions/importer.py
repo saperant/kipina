@@ -371,6 +371,8 @@ def _load(model, competition, warnings):
     _load_rankings(model, competition, ids)
     if not model.extras.get("kipina.rasti"):
         checkpoints.from_existing_tasks(competition)  # an old Kipa backup
+    competition.scoring_rules = _scoring_rules(model)
+    competition.save(update_fields=["scoring_rules"])
     bump_data_version(competition)
     _verify(model, competition, hidden)
     return ImportReport(
@@ -555,6 +557,15 @@ def _load_instruction_files(model, ids, checkpoint_ids):
             )
 
 
+def _scoring_rules(model):
+    """The backup's scoring rules (``kipina.asetukset``, written by Kipinä).
+    A backup without them comes from old Kipa: old Kipa's rules."""
+    for _pk, f in model.extras.get("kipina.asetukset", []):
+        if f.get("laskentasaannot") in Competition.ScoringRules.values:
+            return f["laskentasaannot"]
+    return Competition.ScoringRules.LEGACY
+
+
 def _int(value):
     try:
         return int(value)
@@ -570,8 +581,10 @@ def _verify(model, competition, hidden=frozenset()):
         if any(t.id in hidden for t in series.tasks):
             series.tasks = [t for t in series.tasks if t.id not in hidden]
             close_gaps(series)
-    expected = golden.snapshot(model)
-    actual = golden.snapshot(scoring_model(competition))
+    expected = golden.snapshot(model)  # the backup's rows, with old Kipa's rules
+    imported = scoring_model(competition)
+    imported.rules = model.rules
+    actual = golden.snapshot(imported)
     # Series may be renamed later, but right after import they are identical.
     differences = golden.differences(expected, actual, limit=10)
     if differences:

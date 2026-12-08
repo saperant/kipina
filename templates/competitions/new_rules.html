@@ -5,7 +5,7 @@
 {% block content %}
 <hgroup>
   <h1>{% translate "New rules: differences" %}</h1>
-  <p>{% translate "How the results would change if old Kipa's quirks were fixed. The results are still calculated with old Kipa's rules; this page only compares." %}</p>
+  <p>{% if competition.scoring_rules == "legacy" %}{% translate "How the results would change if old Kipa's quirks were fixed. This competition is calculated with old Kipa's rules; the competition's settings can switch it to the new rules." %}{% else %}{% translate "How the results differ from old Kipa's calculation. This competition is calculated with the new rules; the competition's settings can switch it to old Kipa's rules." %}{% endif %}</p>
 </hgroup>
 <section>
   <h2>{% translate "Rules" %}</h2>

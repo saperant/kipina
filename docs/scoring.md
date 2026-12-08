@@ -214,9 +214,29 @@ differences are shared placements (R3).
 
 Old Kipa's spec (legacy/kipa-spec/07, C1–C16) is not in the repository; the
 switches above were derived from the legacy code paths in `calculate.py`.
-A per-competition choice of profile (results calculated with new rules) is
-not implemented yet: results, screens, CSV, test patrols, the task editor's
-preview and backups would all need to follow it.
+### The competition's rules (`Competition.scoring_rules`)
+
+Each competition chooses its profile: `new` (the default for a new
+competition) or `legacy`. Competitions imported from old Kipa get `legacy`,
+and competitions that existed before the setting got `legacy` in the
+migration, so their results did not change.
+
+* `results.scoring_model` puts the profile on the engine model
+  (`scoring.model.Competition.rules`, `LEGACY` by default, so legacy XML
+  backups and the golden tests are legacy). `calculate_series`,
+  `evaluate_cells` and `trace` use it unless given rules explicitly, so
+  results, screens, CSV, rankings, the jury view, test patrols, the task
+  editor's preview and the calculation steps all follow the setting.
+* Changing it in the competition's settings bumps the data version (cached
+  results are recalculated) and writes an audit entry (`rules`).
+* Backups store it as `<kipina-object model="kipina.asetukset">` with
+  `laskentasaannot`; old Kipa ignores the element. Importing or replacing
+  from a backup without it (old Kipa's) sets `legacy`. The import check
+  compares the backup's legacy results with the imported data calculated
+  with legacy rules, whatever the setting.
+* Results pages say "Calculated with old Kipa's rules" in the legend of a
+  legacy competition; with new rules `!` means equal after the tie-breaks.
+* The difference page always compares legacy with new rules.
 
 ## Regenerating golden results
 

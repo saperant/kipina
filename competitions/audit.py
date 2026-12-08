@@ -80,6 +80,18 @@ def record_move(request, access, patrol, old_series, new_series, moved, lost):
     )
 
 
+def record_rules(request, access, competition, old):
+    """The competition's scoring rules changed (every result may change)."""
+    return AuditEntry.objects.create(
+        competition=competition,
+        kind=AuditEntry.Kind.RULES,
+        target=competition.name,
+        old=old,
+        new=competition.scoring_rules,
+        **_who(request, access),
+    )
+
+
 def record_replace(request, access, competition, filename):
     return AuditEntry.objects.create(
         competition=competition,

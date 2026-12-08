@@ -12,8 +12,9 @@ User = get_user_model()
 class CompetitionForm(forms.ModelForm):
     class Meta:
         model = Competition
-        fields = ["name", "slug", "results_public"]
+        fields = ["name", "slug", "results_public", "scoring_rules"]
         help_texts = {"slug": _("Used in web addresses. Letters, numbers, hyphens.")}
+        widgets = {"scoring_rules": forms.RadioSelect}
 
 
 class TaskChoiceField(forms.ModelMultipleChoiceField):

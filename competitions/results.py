@@ -135,7 +135,10 @@ def scoring_model(competition, series_list=None, *, with_inputs=True, ranking=No
         series_list = list(competition.series.all())
     series_ids = [s.pk for s in series_list]
     result = sm.Competition(
-        name=competition.name, date_text=competition.date_text, place=competition.place
+        name=competition.name,
+        date_text=competition.date_text,
+        place=competition.place,
+        rules=competition.rules,
     )
     with_hidden = set(
         Task.all_objects.filter(series__in=series_ids, hidden=True).values_list("series", flat=True)

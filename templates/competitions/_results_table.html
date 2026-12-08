@@ -29,6 +29,7 @@
 </table>
 </div>
 <p class="legend muted"><small>
-  {% translate "S = not entered or not checked · H = disqualified · E = not done · K = dropped out · ! = equal total" %}
+  {% if result.rules.is_legacy %}{% translate "S = not entered or not checked · H = disqualified · E = not done · K = dropped out · ! = equal total" %}
+  · {% translate "Calculated with old Kipa's rules." %}{% else %}{% translate "S = not entered or not checked · H = disqualified · E = not done · K = dropped out · ! = equal after the tie-breaks (shared placement)" %}{% endif %}
 </small></p>
 {% endif %}

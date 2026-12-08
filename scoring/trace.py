@@ -15,6 +15,7 @@ from .calculate import _Inputs, calculate_series, variable_tree
 from .evaluator import Evaluation, compile_formula
 from .legacy_formula import subtask_formula, task_formula
 from .parser import Call, Const, Name, Subscript
+from .runtime import FUNCTIONS, FUNCTIONS_EXACT
 
 MAX_ITEMS = 12
 
@@ -81,8 +82,8 @@ def _function_name(node):
 class TracingEvaluation(Evaluation):
     """An evaluation that records function calls (no memoisation, for clarity)."""
 
-    def __init__(self, variables):
-        super().__init__(variables)
+    def __init__(self, variables, functions=FUNCTIONS):
+        super().__init__(variables, functions)
         self.steps = []
         self._depth = 0
 
@@ -129,7 +130,8 @@ def trace(competition, series, task, patrol):
         for st in task.subtasks
     ]
     compiled = compile_formula(task_formula(task))
-    evaluation = TracingEvaluation(variable_tree(series, _Inputs(competition)))
+    functions = FUNCTIONS_EXACT if competition.rules.exact_arithmetic else FUNCTIONS
+    evaluation = TracingEvaluation(variable_tree(series, _Inputs(competition)), functions)
     value = evaluation.evaluate(compiled, number)
     result = calculate_series(competition, series)
     index = series.tasks.index(task)

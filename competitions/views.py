@@ -12,7 +12,9 @@ from django.views.decorators.http import require_POST
 from accounts.models import Invitation
 from accounts.services import create_and_send_invitation
 
+from . import audit
 from .access import Perm, forget_access_codes, remember_access_code, visible_competitions
+from .cache import bump_data_version
 from .decorators import competition_view
 from .forms import (
     AccessCodeForm,
@@ -60,9 +62,14 @@ def competition_detail(request, competition, access):
 
 @competition_view(Perm.MANAGE_COMPETITION)
 def competition_settings(request, competition, access):
+    old_rules = competition.scoring_rules
     form = CompetitionForm(request.POST or None, instance=competition)
     if form.is_valid():
-        competition = form.save()
+        with transaction.atomic():
+            competition = form.save()
+            if competition.scoring_rules != old_rules:
+                audit.record_rules(request, access, competition, old_rules)
+                bump_data_version(competition)  # every result may change
         messages.success(request, _("Settings saved."))
         return redirect(competition)
     return render(

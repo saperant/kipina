@@ -7,6 +7,8 @@ by creation order (``legacy_id``) when there are ties.
 
 from dataclasses import dataclass, field
 
+from .rules import LEGACY
+
 
 @dataclass
 class InputDef:
@@ -93,6 +95,9 @@ class Competition:
     inputs: list = field(default_factory=list)  # [InputValue] in creation order
     jury_results: list = field(default_factory=list)  # [JuryResult] in creation order
     expected_results: list = field(default_factory=list)  # legacy TestausTulos
+    #: The scoring profile (``scoring.rules``) results are calculated with.
+    #: Legacy XML backups are old Kipa's competitions: legacy rules.
+    rules: object = LEGACY
     # Raw objects of models this reader doesn't know, e.g. Kipinä's own
     # additions ("kipina.testivartio"): {model: [(pk, {field: value})]}
     extras: dict = field(default_factory=dict)

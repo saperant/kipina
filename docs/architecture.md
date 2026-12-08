@@ -137,9 +137,6 @@ See [deployment.md](deployment.md).
 
 * Formula language: keep the legacy syntax as the user-facing language, or a
   cleaner syntax with automatic translation of imported formulas.
-* Whether competitions can switch to the "new rules" profile. The profile and
-  its difference report exist (scoring.md); results are still always
-  calculated with the legacy rules.
 * Organisations (multi-tenancy) above competitions, if a hosted instance
   serves many scout groups or districts.
 
