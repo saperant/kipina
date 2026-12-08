@@ -138,8 +138,13 @@ points, estimation) and generates the standard template and parameters.
 * **Checked before saving.** The complete task formula must parse;
   *Preview points* runs the engine on the series with the edited task (as if
   checked) and shows current vs new points per patrol.
-* Task names follow old Kipa (`\w` and spaces), because names are used in
-  formulas; uniqueness in the series is checked when a name changes.
+* Task names are letters, digits, `_` and spaces (`\w`, so ä, ö and å too),
+  because names are used in formulas (key = name without spaces, lower
+  case: `...öljyntorjunta.a.a`); uniqueness in the series is checked when a
+  name changes. Old Kipa refused ä, ö and å: its formulas ran as Python 2
+  code, whose names are ASCII. Kipinä's formula names (`scoring/parser.py`
+  `_START`, `legacy_formula.py`) and parameter names take any letter; for
+  ASCII text the patterns are exactly legacy's, so old results don't change.
 * Tasks can be copied between series (definitions only, not marked checked).
 
 ## Calculation trace (`scoring/trace.py`)

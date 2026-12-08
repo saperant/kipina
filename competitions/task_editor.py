@@ -294,7 +294,7 @@ def parse_parameters(text):
             continue
         name, sep, value = line.partition("=")
         name = name.strip()
-        if not sep or not re.fullmatch(r"[A-Za-z_]\w*", name):
+        if not sep or not re.fullmatch(r"[^\W\d]\w*", name):
             raise Invalid(_("Parameters, line %(line)s: write name = value.") % {"line": number})
         if name in dict(result):
             raise Invalid(_("Parameter %(name)s is given twice.") % {"name": name})

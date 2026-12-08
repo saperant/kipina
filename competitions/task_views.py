@@ -37,7 +37,7 @@ class TaskForm(forms.ModelForm):
         model = Task
         fields = ["name", "short_name", "max_points", "formula"]
         help_texts = {
-            "name": gettext_lazy("Letters, numbers, spaces and _."),
+            "name": gettext_lazy("Letters (ä, ö and å too), numbers, spaces and _."),
             "max_points": gettext_lazy("Points above this are flagged and not counted."),
             "formula": gettext_lazy(
                 "How the sub-tasks make the task's points: ss = their sum, or e.g. (a+b)*c."

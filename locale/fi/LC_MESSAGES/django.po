@@ -3178,3 +3178,6 @@ msgstr ""
 
 msgid "longer than recommended: the results table gets wider"
 msgstr "suositusta pidempi: tulostaulukko levenee"
+
+msgid "Letters (ä, ö and å too), numbers, spaces and _."
+msgstr "Kirjaimia (myös ä, ö ja å), numeroita, välilyöntejä ja _."

@@ -346,3 +346,48 @@ def test_legacy_group_sort_quirk_is_not_blamed_on_every_switch():
     comparison = compare_series(comp, series)
     for difference in comparison.patrols:
         assert set(difference.causes) <= {"tie_break_robust", "shared_placement"}
+
+
+# --- Names with letters outside ASCII ------------------------------------------
+# Old Kipa ran formulas with Python 2 eval and refused ä, ö and å in task
+# names. Kipinä's formula language takes any letter in a name.
+
+NORDIC = ["Ensiapu ja ärsykkeet", "Öljyntorjunta", "Åland"]
+
+
+def test_task_names_with_nordic_letters_are_calculated():
+    comp, series = series_of(["a", "a*2", "a+1"], [["1", "2", "3"], ["4", "5", "6"]])
+    for task, name in zip(series.tasks, NORDIC, strict=True):
+        task.name = name
+    rows = {r.patrol.number: r.cells for r in calculate_series(comp, series).rows}
+    assert rows == {
+        1: [Decimal("1.0"), Decimal("4.0"), Decimal("4.0")],
+        2: [Decimal("4.0"), Decimal("10.0"), Decimal("7.0")],
+    }
+
+
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [
+        ("sum(...öljyntorjunta.a.a)", ["7.0", "7.0"]),  # every patrol's value
+        ("a+...öljyntorjunta.a.a.vartio", ["3.0", "9.0"]),  # this patrol's
+        ("...ensiapujaärsykkeet.a.a.vartio*10", ["10.0", "40.0"]),
+        ("max(...åland.a.a)", ["6.0", "6.0"]),
+    ],
+)
+def test_a_formula_refers_to_a_nordic_named_task(formula, expected):
+    comp, series = series_of(["a", "a", "a", formula], [["1", "2", "3", "1"], ["4", "5", "6", "4"]])
+    for task, name in zip(series.tasks, [*NORDIC, "Viittaus"], strict=True):
+        task.name = name
+    rows = {r.patrol.number: r.cells for r in calculate_series(comp, series).rows}
+    assert [rows[1][3], rows[2][3]] == [Decimal(e) for e in expected]
+
+
+def test_parameter_names_with_nordic_letters():
+    comp, series = series_of(["a"], [["2"]])
+    series.tasks[0].subtasks[0].parameters = [
+        ("vartion_kaava", "a*kerroin_ä"),
+        ("kerroin_ä", "3"),
+    ]
+    [row] = calculate_series(comp, series).rows
+    assert row.cells == [Decimal("6.0")]

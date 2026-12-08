@@ -26,7 +26,7 @@ def make_absolute(expression, stack, patrol):
     while re.search(r"([^-.+*/(),]+[.][.])", expression):
         expression = re.sub(r"([^-.+*/()]+[.][.])", "", expression, count=1)
     matches = re.finditer(
-        r"(?<!])(\.{0,3})([a-zA-Z]\w*)(?:\.(\w+))?(?:\.(\w+))?(?:\.(\w+))?(?!\w*[(])",
+        r"(?<!])(\.{0,3})([^\W\d_]\w*)(?:\.(\w+))?(?:\.(\w+))?(?:\.(\w+))?(?!\w*[(])",
         expression,
     )
     changes = []
@@ -65,7 +65,7 @@ def as_set(expression):
     result = re.sub(
         r"(([.][^-,+*/ ]+)+)(\.[^-,+*/)(]*)(?![^-,+*/() ])", r"\g<1>", expression, count=32
     )
-    return re.sub(r"(?<![a-zA-Z.])([a-zA-Z]\w*)(?!\w*[(.])", r".\g<1>", result, count=32)
+    return re.sub(r"(?<![^\W\d_])(?<!\.)([^\W\d_]\w*)(?!\w*[(.])", r".\g<1>", result, count=32)
 
 
 MAX_SUBSTITUTION_ROUNDS = 50

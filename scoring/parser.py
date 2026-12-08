@@ -27,6 +27,11 @@ class FormulaSyntaxError(ValueError):
 # --- Legacy text rewrites (taulukkolaskin.laske) ------------------------------
 
 _OPER = r"-+*/(,\[<>="
+# A name starts with a letter or _ and goes on with letters, digits and _.
+# Legacy Kipa (Python 2 eval) allowed ASCII letters only; Kipinä allows any
+# letter, so tasks may be named e.g. "Öljyntorjunta". For ASCII text these are
+# the very same patterns as legacy's [a-zA-Z_] and [a-zA-Z_0-9].
+_START = r"[^\W\d]"
 _NUM = r"-?\d+([.]\d+)?"
 
 _REWRITES = [
@@ -36,17 +41,17 @@ _REWRITES = [
         r"num('\g<1>')",
     ),
     # .x. -> ['x'].
-    (re.compile(r"\.([a-zA-Z_]\w*)(?=\.)"), r"['\g<1>']"),
+    (re.compile(r"\.(" + _START + r"\w*)(?=\.)"), r"['\g<1>']"),
     # .x -> ['x']
-    (re.compile(r"\.([a-zA-Z_]+[a-zA-Z_0-9]*)"), r"['\g<1>']"),
+    (re.compile(r"\.(" + _START + r"\w*)"), r"['\g<1>']"),
     # .12 -> ['12']
     (re.compile(r"\.(\d+)(?=[" + _OPER + "]|$|]|[)])"), r"['\g<1>']"),
     # x[ -> m['x'][
-    (re.compile(r"(?<=[" + _OPER + r"])([a-zA-Z_0-9]\w*(?=[\[]))"), r"m['\g<1>']"),
+    (re.compile(r"(?<=[" + _OPER + r"])(\w+(?=[\[]))"), r"m['\g<1>']"),
     # x -> m['x']
-    (re.compile(r"([a-zA-Z_][a-zA-Z_0-9]*(?![a-zA-Z_0-9.(]|[\['']))"), r"m['\g<1>']"),
+    (re.compile(r"(" + _START + r"\w*(?![\w.(]|[\['']))"), r"m['\g<1>']"),
     # x( -> f['x'](
-    (re.compile(r"([a-zA-Z_][a-zA-Z_0-9]*(?![a-zA-Z_0-9.]|[\['']))"), r"f['\g<1>']"),
+    (re.compile(r"(" + _START + r"\w*(?![\w.]|[\['']))"), r"f['\g<1>']"),
 ]
 _MINUS_ZERO = re.compile(r"([-][0](?![0-9.]))")
 
@@ -125,7 +130,7 @@ _TOKEN = re.compile(
     r"""
     (?P<string>'[^'\\]*')
   | (?P<number>(?:\d+\.\d*|\.\d+|\d+)(?:[eE][-+]?\d+)?)
-  | (?P<name>[A-Za-z_]\w*)
+  | (?P<name>[^\W\d]\w*)
   | (?P<op>\*\*|//|<=|>=|==|!=|[-+*/%<>()\[\],])
     """,
     re.VERBOSE,
