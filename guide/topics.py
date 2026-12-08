@@ -15,7 +15,7 @@ TOPICS = {
     "competition": _("Competition home"),
     "members": _("Members and roles"),
     "access-codes": _("Access codes for judges"),
-    "settings": _("Competition settings"),
+    "settings": _("Competition definition"),
     "entry": _("Entering results"),
     "results": _("Results"),
     "progress": _("Progress of result entry"),

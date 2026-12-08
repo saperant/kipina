@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Count
+from django.forms import modelformset_factory
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -22,9 +24,11 @@ from .forms import (
     ChangeRoleForm,
     CompetitionForm,
     MemberTasksForm,
+    PatrolStatusForm,
     RedeemCodeForm,
+    TieBreakForm,
 )
-from .models import AccessCode, Membership, Role
+from .models import AccessCode, Competition, Membership, Patrol, Role
 
 
 def competition_list(request):
@@ -60,23 +64,107 @@ def competition_detail(request, competition, access):
     )
 
 
-@competition_view(Perm.MANAGE_COMPETITION)
+PatrolStatusFormSet = modelformset_factory(
+    Patrol, form=PatrolStatusForm, fields=PatrolStatusForm.Meta.fields, extra=0
+)
+
+
+def _tie_break_form(series, data=None):
+    return TieBreakForm(data, instance=series, prefix=f"tb{series.pk}")
+
+
+def _patrol_formset(series, data=None):
+    return PatrolStatusFormSet(
+        data,
+        queryset=series.patrols.all(),
+        prefix=f"p{series.pk}",
+        form_kwargs={"series": series, "tasks": list(series.tasks.all())},
+    )
+
+
+@competition_view(Perm.EDIT_SETUP)
 def competition_settings(request, competition, access):
-    old_rules = competition.scoring_rules
-    form = CompetitionForm(request.POST or None, instance=competition)
-    if form.is_valid():
-        with transaction.atomic():
-            competition = form.save()
-            if competition.scoring_rules != old_rules:
-                audit.record_rules(request, access, competition, old_rules)
-                bump_data_version(competition)  # every result may change
-        messages.success(request, _("Settings saved."))
-        return redirect(competition)
+    """The competition definition (Kisan määrittely): one page, one form and
+    one Save button per section. Basic information needs MANAGE_COMPETITION
+    (owners); the series' tie-break tasks and patrol lists need EDIT_SETUP.
+    Every role with MANAGE_COMPETITION also has EDIT_SETUP (access.py)."""
+    can_manage = access.can(Perm.MANAGE_COMPETITION)
+    series_list = list(competition.series.all())
+    for series in series_list:
+        series.competition = competition
+    basic_form = CompetitionForm(instance=competition, prefix="basic") if can_manage else None
+    invalid = {}  # the section that was posted, with its errors
+
+    if request.method == "POST":
+        section = request.POST.get("section")
+        series = None
+        if section in ("tie_breaks", "patrols"):
+            series = next((s for s in series_list if str(s.pk) == request.POST.get("series")), None)
+            if series is None:
+                raise Http404
+        if section == "basic":
+            if not can_manage:
+                raise PermissionDenied
+            # a copy: an invalid slug must not reach the page's links
+            stored = Competition.objects.get(pk=competition.pk)
+            old_rules = stored.scoring_rules
+            basic_form = CompetitionForm(request.POST, instance=stored, prefix="basic")
+            if basic_form.is_valid():
+                with transaction.atomic():
+                    competition = basic_form.save()
+                    if competition.scoring_rules != old_rules:
+                        audit.record_rules(request, access, competition, old_rules)
+                        bump_data_version(competition)  # every result may change
+                messages.success(request, _("Basic information saved."))
+                return redirect(_settings_url(competition, "basic"))
+        elif section == "tie_breaks":
+            form = _tie_break_form(series, request.POST)
+            if form.is_valid():
+                form.save()
+                messages.success(
+                    request, _("Tie-break tasks of %(series)s saved.") % {"series": series.name}
+                )
+                return redirect(_settings_url(competition, f"series-{series.pk}"))
+            invalid[("tie_breaks", series.pk)] = form
+        elif section == "patrols":
+            formset = _patrol_formset(series, request.POST)
+            if formset.is_valid():
+                with transaction.atomic():
+                    formset.save()
+                messages.success(
+                    request, _("Patrols of %(series)s saved.") % {"series": series.name}
+                )
+                return redirect(_settings_url(competition, f"patrols-{series.pk}"))
+            invalid[("patrols", series.pk)] = formset
+        else:
+            raise Http404
+
+    sections = []
+    if access.can(Perm.EDIT_SETUP):
+        for series in series_list:
+            sections.append(
+                {
+                    "series": series,
+                    "tie_break_form": invalid.get(("tie_breaks", series.pk))
+                    or _tie_break_form(series),
+                    "patrol_formset": invalid.get(("patrols", series.pk))
+                    or _patrol_formset(series),
+                }
+            )
     return render(
         request,
-        "competitions/form.html",
-        {"form": form, "competition": competition, "access": access},
+        "competitions/definition.html",
+        {
+            "competition": competition,
+            "access": access,
+            "basic_form": basic_form,
+            "series_sections": sections,
+        },
     )
+
+
+def _settings_url(competition, anchor):
+    return reverse("competitions:settings", kwargs={"slug": competition.slug}) + f"#{anchor}"
 
 
 @competition_view(Perm.MANAGE_COMPETITION)

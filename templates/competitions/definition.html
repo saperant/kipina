@@ -1,0 +1,86 @@
+{% extends "base.html" %}{% load i18n guide %}
+{% block title %}{% translate "Competition definition" %} – {{ competition.name }}{% endblock %}
+{% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
+{% block help %}{% help_button "settings" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Competition definition" %}</h1>
+<nav class="definition-toc" aria-label="{% translate 'Sections' %}">
+  <ul>
+    {% if basic_form %}<li><a href="#basic">{% translate "Basic information" %}</a></li>{% endif %}
+    {% if series_sections %}<li><a href="#tie-breaks">{% translate "Tie-break tasks by series" %}</a></li>
+    <li><a href="#patrols">{% translate "Patrol lists by series" %}</a></li>{% endif %}
+  </ul>
+</nav>
+
+{% if basic_form %}
+<section id="basic" class="definition-section">
+  <h2>{% translate "Basic information" %}</h2>
+  <form method="post" class="narrow">
+    <input type="hidden" name="section" value="basic">
+    {% with form=basic_form %}{% include "form_snippet.html" %}{% endwith %}
+    <button type="submit">{% translate "Save basic information" %}</button>
+  </form>
+  <h3>{% translate "Backups" %}</h3>
+  <p><a href="{% url 'competitions:backup' slug=competition.slug %}" role="button" class="secondary outline">{% translate "Download backup" %}</a>
+     <a href="{% url 'competitions:replace' slug=competition.slug %}" class="secondary">{% translate "Replace from a backup…" %}</a></p>
+  <p class="muted"><small>{% translate "The backup is in old Kipa's XML format: it can be restored in Kipinä or in old Kipa." %}</small></p>
+  <p><a href="{% url 'competitions:delete' slug=competition.slug %}" class="secondary">{% translate "Delete competition…" %}</a></p>
+</section>
+{% endif %}
+
+{% if series_sections %}
+<section id="tie-breaks" class="definition-section">
+  <h2>{% translate "Tie-break tasks by series" %}</h2>
+  <p class="muted"><small>{% translate "Equal totals are ordered by these tasks' points, in this order." %}</small></p>
+  {% for item in series_sections %}{% with form=item.tie_break_form series=item.series %}
+  <form method="post" id="series-{{ series.pk }}" class="tie-break-form">
+    {% csrf_token %}<input type="hidden" name="section" value="tie_breaks"><input type="hidden" name="series" value="{{ series.pk }}">
+    <fieldset>
+      <legend><strong>{{ series.name }}</strong></legend>
+      {% if form.non_field_errors %}<p class="message message-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+      <div class="grid">
+        {% for field in form.visible_fields %}<label>{{ field.label }} {{ field }}{% if field.errors %}<small class="message-error">{{ field.errors|join:" " }}</small>{% endif %}</label>{% endfor %}
+        <div><button type="submit">{% translate "Save" %}</button></div>
+      </div>
+    </fieldset>
+  </form>
+  {% endwith %}{% endfor %}
+</section>
+
+<section id="patrols" class="definition-section">
+  <h2>{% translate "Patrol lists by series" %}</h2>
+  <p class="muted"><small>{% translate "Outside the competition: the patrol is scored but listed apart from this task on (the first task = the whole competition). Dropped out: the patrol did not do this task or any later one. Other details, moving to another series and deleting are on the patrol's own page." %}</small></p>
+  {% for item in series_sections %}{% with formset=item.patrol_formset series=item.series %}
+  <form method="post" id="patrols-{{ series.pk }}">
+    {% csrf_token %}<input type="hidden" name="section" value="patrols"><input type="hidden" name="series" value="{{ series.pk }}">
+    {{ formset.management_form }}
+    <h3>{{ series.name }}</h3>
+    {% if formset.non_form_errors %}<p class="message message-error">{{ formset.non_form_errors|join:" " }}</p>{% endif %}
+    {% if formset.forms %}
+    <div class="table-scroll">
+    <table class="patrol-status">
+      <thead><tr><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Outside the competition from task" %}</th><th scope="col">{% translate "Dropped out from task" %}</th></tr></thead>
+      <tbody>
+      {% for form in formset %}
+        <tr>
+          <td>{{ form.instance.number }}{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}</td>
+          <td><a href="{% url 'competitions:patrol_edit' slug=competition.slug patrol_pk=form.instance.pk %}">{{ form.instance.name }}</a>{% if form.non_field_errors %}<small class="message-error">{{ form.non_field_errors|join:" " }}</small>{% endif %}</td>
+          <td>{{ form.outside_from }}{% if form.outside_from.errors %}<small class="message-error">{{ form.outside_from.errors|join:" " }}</small>{% endif %}</td>
+          <td>{{ form.dropped_out_from }}{% if form.dropped_out_from.errors %}<small class="message-error">{{ form.dropped_out_from.errors|join:" " }}</small>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p><button type="submit">{% blocktranslate with series=series.name %}Save patrols of {{ series }}{% endblocktranslate %}</button>
+       <a href="{% url 'competitions:patrol_create' slug=competition.slug series_pk=series.pk %}" class="secondary">{% translate "Add patrol" %}</a></p>
+    {% else %}
+    <p class="muted">{% translate "No patrols in this series yet." %} <a href="{% url 'competitions:patrol_create' slug=competition.slug series_pk=series.pk %}">{% translate "Add patrol" %}</a></p>
+    {% endif %}
+  </form>
+  {% endwith %}{% endfor %}
+</section>
+{% elif "edit_setup" in access.permissions %}
+<p class="muted">{% translate "This competition has no series yet. Add one, or import a competition from old Kipa." %}</p>
+{% endif %}
+{% endblock %}

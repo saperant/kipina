@@ -1,20 +1,12 @@
 {% extends "base.html" %}{% load i18n guide %}
-{% block title %}{% if competition %}{% translate "Settings" %}{% else %}{% translate "New competition" %}{% endif %}{% endblock %}
-{% block nav_context %}{% if competition %}{% include "competitions/_nav.html" %}{% endif %}{% endblock %}
-{% block help %}{% help_button "settings" %}{% endblock %}
+{% block title %}{% translate "New competition" %}{% endblock %}
+{% block help %}{% help_button "competitions" %}{% endblock %}
 {% block content %}
 <article class="narrow">
-  <h1>{% if competition %}{% translate "Settings" %}{% else %}{% translate "New competition" %}{% endif %}</h1>
+  <h1>{% translate "New competition" %}</h1>
   <form method="post">
     {% include "form_snippet.html" %}
     <button type="submit">{% translate "Save" %}</button>
   </form>
-  {% if competition %}
-    <h2>{% translate "Backups" %}</h2>
-    <p><a href="{% url 'competitions:backup' slug=competition.slug %}" role="button" class="secondary outline">{% translate "Download backup" %}</a>
-       <a href="{% url 'competitions:replace' slug=competition.slug %}" class="secondary">{% translate "Replace from a backup…" %}</a></p>
-    <p class="muted"><small>{% translate "The backup is in old Kipa's XML format: it can be restored in Kipinä or in old Kipa." %}</small></p>
-    <p><a href="{% url 'competitions:delete' slug=competition.slug %}" class="secondary">{% translate "Delete competition…" %}</a></p>
-  {% endif %}
 </article>
 {% endblock %}

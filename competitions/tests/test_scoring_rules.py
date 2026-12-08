@@ -71,9 +71,8 @@ def test_switching_rules_changes_results_and_is_audited(client, user, over_max):
     version = over_max.data_version
     client.force_login(user)
     url = reverse("competitions:settings", kwargs={"slug": over_max.slug})
-    response = client.post(
-        url, {"name": over_max.name, "slug": over_max.slug, "scoring_rules": "new"}
-    )
+    form = {"section": "basic", "basic-slug": over_max.slug, "basic-scoring_rules": "new"}
+    response = client.post(url, {**form, "basic-name": over_max.name})
     assert response.status_code == 302
     over_max.refresh_from_db()
     assert over_max.scoring_rules == "new" and over_max.data_version > version
@@ -83,7 +82,8 @@ def test_switching_rules_changes_results_and_is_audited(client, user, over_max):
     entry = AuditEntry.objects.get(competition=over_max, kind=AuditEntry.Kind.RULES)
     assert (entry.old, entry.new, entry.who) == ("legacy", "new", user.get_username())
     # saving other settings is not a rules change
-    client.post(url, {"name": "Toinen", "slug": over_max.slug, "scoring_rules": "new"})
+    client.post(url, {**form, "basic-name": "Toinen"})
+    assert Competition.objects.get(pk=over_max.pk).name == "Toinen"
     assert AuditEntry.objects.filter(kind=AuditEntry.Kind.RULES).count() == 1
 
 

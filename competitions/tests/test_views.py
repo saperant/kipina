@@ -120,9 +120,16 @@ def test_delete_requires_typing_the_slug(client, competition):
     assert not Competition.objects.filter(pk=competition.pk).exists()
 
 
-def test_organiser_cannot_change_settings(client, competition, member):
+def test_organiser_cannot_change_basic_settings(client, competition, member):
     client.force_login(member(Role.ORGANISER))
-    assert client.get(url("settings", competition)).status_code == 403
+    assert client.get(url("settings", competition)).context["basic_form"] is None
+    response = client.post(
+        url("settings", competition),
+        {"section": "basic", "basic-name": "X", "basic-slug": competition.slug},
+    )
+    assert response.status_code == 403
+    competition.refresh_from_db()
+    assert competition.name == "Kide 25"
 
 
 # --- Access codes -----------------------------------------------------------

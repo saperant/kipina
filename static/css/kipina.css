@@ -607,3 +607,10 @@ table.entry-matrix td a { display: block; overflow-wrap: anywhere; font-weight: 
 table.entry-matrix .task-number { color: var(--pico-muted-color); font-weight: 400; }
 table.entry-matrix small { display: block; }
 .all-results-series { margin-bottom: 2.5rem; }
+
+/* Competition definition: one form per section, compact patrol tables */
+.definition-toc ul { flex-wrap: wrap; }
+.definition-section { margin-bottom: 3rem; }
+.tie-break-form .grid { align-items: end; }
+.tie-break-form button { width: auto; }
+table.patrol-status select { margin: 0; padding-block: 0.25rem; min-width: 10rem; }

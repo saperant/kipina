@@ -12,7 +12,7 @@ User = get_user_model()
 class CompetitionForm(forms.ModelForm):
     class Meta:
         model = Competition
-        fields = ["name", "slug", "results_public", "scoring_rules"]
+        fields = ["name", "slug", "date_text", "place", "results_public", "scoring_rules"]
         help_texts = {"slug": _("Used in web addresses. Letters, numbers, hyphens.")}
         widgets = {"scoring_rules": forms.RadioSelect}
 
@@ -193,6 +193,13 @@ class SeriesForm(forms.ModelForm):
         )
 
 
+class TieBreakForm(SeriesForm):
+    """Only a series' tie-break tasks (the competition definition page)."""
+
+    class Meta(SeriesForm.Meta):
+        fields = ["tie_break_1", "tie_break_2", "tie_break_3"]
+
+
 class PatrolForm(forms.ModelForm):
     class Meta:
         model = Patrol
@@ -256,6 +263,39 @@ class PatrolForm(forms.ModelForm):
             "confirm_move",
             _("Tick the confirmation to move the patrol anyway."),
         )
+
+
+class PatrolStatusForm(PatrolForm):
+    """A patrol's "outside the competition" and "dropped out" task, for the
+    compact patrol table of the competition definition page.
+
+    The task is chosen from the series' tasks by number (the stored value);
+    a number with no task (e.g. from an old backup) stays choosable."""
+
+    class Meta(PatrolForm.Meta):
+        fields = ["outside_from", "dropped_out_from"]
+
+    def __init__(self, *args, series, tasks, **kwargs):
+        super().__init__(*args, series=series, **kwargs)
+        self.fields.pop("series", None)  # moving is done on the patrol's own page
+        self.fields.pop("confirm_move", None)
+        choices = [(t.number, f"{t.number}. {t.name}") for t in tasks]
+        for name in self.Meta.fields:
+            current = getattr(self.instance, name)
+            options = list(choices)
+            if current is not None and current not in {n for n, _label in choices}:
+                options.append((current, str(current)))
+            self.fields[name] = forms.TypedChoiceField(
+                label=self.fields[name].label,
+                choices=[("", "—"), *sorted(options)],
+                coerce=int,
+                empty_value=None,
+                required=False,
+            )
+            self.fields[name].widget.attrs["aria-label"] = _("Patrol %(number)s: %(field)s") % {
+                "number": self.instance.number,
+                "field": self.fields[name].label,
+            }
 
 
 class ReplaceForm(forms.Form):

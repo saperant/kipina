@@ -76,10 +76,10 @@ def competition_targets(request, competition, access):
                 "url": reverse("competitions:access_codes", kwargs={"slug": slug}),
             },
         ]
-    if access.can(Perm.MANAGE_COMPETITION):
+    if access.can(Perm.EDIT_SETUP):
         targets.append(
             {
-                "label": _("Settings"),
+                "label": _("Competition definition"),
                 "group": group,
                 "url": reverse("competitions:settings", kwargs={"slug": slug}),
             }

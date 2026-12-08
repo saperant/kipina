@@ -77,10 +77,14 @@ who can set a password in the admin or with `manage.py changepassword`.
 |---|:-:|:-:|:-:|:-:|:-:|
 | View results (`view_results`) | ✓ | ✓ | ✓ | ✓ | if results are public |
 | Enter results (`enter_results`) | ✓ | ✓ | ✓ | | |
-| Edit series, patrols, tasks; jury, backup download (`edit_setup`) | ✓ | ✓ | | | |
+| Edit series, patrols, tasks; jury, backup download; tie-breaks and patrol lists on the competition definition page (`edit_setup`) | ✓ | ✓ | | | |
 | Members, invitations, access codes (`manage_access`) | ✓ | ✓ (judges and viewers only) | | | |
-| Settings, delete, replace from a backup (`manage_competition`) | ✓ | | | | |
+| Basic information on the competition definition page, delete, replace from a backup (`manage_competition`) | ✓ | | | | |
 
+* The competition definition page (`/c/<slug>/settings/`) needs `edit_setup`
+  and shows only the sections the visitor may save; posting another section
+  is refused (403). Every role with `manage_competition` also has
+  `edit_setup`.
 * The creator of a competition becomes its owner.
 * Superusers are treated as owners of every competition.
 * Nobody can change their own role or remove themselves through the members

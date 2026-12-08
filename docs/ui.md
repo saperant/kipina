@@ -211,6 +211,26 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
   expected to have values from the task they dropped out at), refreshed by
   htmx every 30 s. The entry index uses the same counts.
 
+## Competition definition (`/c/<slug>/settings/`)
+
+One page (`views.competition_settings`, `definition.html`) with the
+competition's definition in sections; each section is its own form with its
+own Save button, posting `section` (and `series`) to the same address:
+
+* *Basic information* (`CompetitionForm`: name, short name, date, place,
+  public results), backups and the delete link; `manage_competition`.
+* *Tie-break tasks by series*: `TieBreakForm` (the tie-break fields of
+  `SeriesForm`, tasks chosen by name, stored as legacy positions), one form
+  per series; `edit_setup`.
+* *Patrol lists by series*: a compact table per series (a model formset of
+  `PatrolStatusForm`, i.e. `PatrolForm` with only "outside the competition
+  from" and "dropped out from", chosen among the series' task numbers) with
+  one Save button per series; names link to the patrol's own page.
+
+Only the sections the visitor may save are shown. A failed save re-renders
+the page with the errors in that section; a successful one redirects to the
+section's anchor.
+
 ## Route planner — `static/js/plan.js`
 
 `/c/<slug>/plan/` (`checkpoint_views.plan`, `edit_setup`): the checkpoints are

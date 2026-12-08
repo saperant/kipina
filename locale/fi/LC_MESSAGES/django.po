@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Kipinä\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 01:49+0200\n"
+"POT-Creation-Date: 2026-12-09 01:02+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,9 @@ msgstr "Tunnukset"
 
 msgid "A user with this email address already exists."
 msgstr "Tällä sähköpostiosoitteella on jo käyttäjä."
+
+msgid "A username can't contain @."
+msgstr "Käyttäjätunnuksessa ei voi olla @-merkkiä."
 
 msgid "Email address"
 msgstr "Sähköpostiosoite"
@@ -292,6 +295,10 @@ msgstr[1] "Poista %(count)s tulosta, joille uudessa sarjassa ei ole tehtävää"
 msgid "Tick the confirmation to move the patrol anyway."
 msgstr "Rastita vahvistus, jos haluat siirtää vartion silti."
 
+#, python-format
+msgid "Patrol %(number)s: %(field)s"
+msgstr "Vartio %(number)s: %(field)s"
+
 msgid "Backup file"
 msgstr "Varmuuskopiotiedosto"
 
@@ -421,8 +428,8 @@ msgstr "Jäsenet"
 msgid "Access codes"
 msgstr "Pääsykoodit"
 
-msgid "Settings"
-msgstr "Asetukset"
+msgid "Competition definition"
+msgstr "Kisan määrittely"
 
 msgid "All competitions"
 msgstr "Kaikki kisat"
@@ -645,6 +652,10 @@ msgstr "syötetty arvo"
 
 msgid "input values"
 msgstr "syötetyt arvot"
+
+#, python-format
+msgid "code: %(label)s"
+msgstr "koodi: %(label)s"
 
 msgid "points"
 msgstr "pisteet"
@@ -1385,14 +1396,25 @@ msgstr "Vartio %(number)s"
 msgid "Competition created."
 msgstr "Kisa luotu."
 
-msgid "Settings saved."
-msgstr "Asetukset tallennettu."
+msgid "Basic information saved."
+msgstr "Perustiedot tallennettu."
+
+#, python-format
+msgid "Tie-break tasks of %(series)s saved."
+msgstr "Sarjan %(series)s tasatehtävät tallennettu."
+
+#, python-format
+msgid "Patrols of %(series)s saved."
+msgstr "Sarjan %(series)s vartiot tallennettu."
 
 msgid "Competition deleted."
 msgstr "Kisa poistettu."
 
 msgid "The short name did not match. Nothing was deleted."
 msgstr "Lyhenne ei täsmännyt. Mitään ei poistettu."
+
+msgid "You can't change your own role."
+msgstr "Et voi muuttaa omaa rooliasi."
 
 msgid "You may not change this member's role."
 msgstr "Et voi muuttaa tämän jäsenen roolia."
@@ -1454,9 +1476,6 @@ msgstr "Jäsenet ja roolit"
 
 msgid "Access codes for judges"
 msgstr "Tuomarien pääsykoodit"
-
-msgid "Competition settings"
-msgstr "Kisan asetukset"
 
 msgid "Entering results"
 msgstr "Tulosten syöttö"
@@ -1528,6 +1547,46 @@ msgstr "Testiviesti lähetetty osoitteeseen %(email)s."
 
 msgid "Database optimised."
 msgstr "Tietokanta optimoitu."
+
+msgid "No access"
+msgstr "Ei oikeutta"
+
+msgid "You do not have permission to open this page."
+msgstr "Sinulla ei ole oikeutta avata tätä sivua."
+
+msgid ""
+"An access code may allow entering results only for some tasks. Ask the "
+"results office if you need more."
+msgstr ""
+"Pääsykoodilla voi saada syöttää tuloksia vain joihinkin tehtäviin. Pyydä "
+"tulospalvelusta lisää, jos tarvitset."
+
+msgid "Log in"
+msgstr "Kirjaudu sisään"
+
+msgid "Page not found"
+msgstr "Sivua ei löydy"
+
+msgid ""
+"There is no such page. The address may be mistyped, or the competition, "
+"series or task has been deleted."
+msgstr ""
+"Tällaista sivua ei ole. Osoitteessa voi olla kirjoitusvirhe, tai kisa, sarja "
+"tai tehtävä on poistettu."
+
+msgid "Server error"
+msgstr "Palvelinvirhe"
+
+msgid ""
+"Something went wrong on the server. Saved results are safe; try again in a "
+"moment. If the error repeats, tell the results office what you were doing."
+msgstr ""
+"Palvelimella tapahtui virhe. Tallennetut tulokset ovat tallessa; yritä "
+"hetken päästä uudelleen. Jos virhe toistuu, kerro tulospalveluun, mitä olit "
+"tekemässä."
+
+msgid "Back to the front page"
+msgstr "Takaisin etusivulle"
 
 msgid "Hello!"
 msgstr "Hei!"
@@ -1614,9 +1673,6 @@ msgstr "Sinut on kutsuttu Kipinään."
 #, python-format
 msgid "You will join <strong>%(competition)s</strong> as %(role)s."
 msgstr "Pääset kisaan <strong>%(competition)s</strong>, roolisi on %(role)s."
-
-msgid "Log in"
-msgstr "Kirjaudu sisään"
 
 msgid "Forgot your password?"
 msgstr "Unohditko salasanan?"
@@ -1760,6 +1816,17 @@ msgstr "Kirjoita kisan, sivun, sarjan tai tehtävän nimeä…"
 
 msgid "↑↓ choose · Enter go · Esc close"
 msgstr "↑↓ valitse · Enter siirry · Esc sulje"
+
+msgid "No connection to the server. The last change was not saved; try again."
+msgstr ""
+"Ei yhteyttä palvelimeen. Viimeisintä muutosta ei tallennettu; yritä "
+"uudelleen."
+
+msgid ""
+"The server could not save the last change. Reload the page and try again."
+msgstr ""
+"Palvelin ei voinut tallentaa viimeisintä muutosta. Lataa sivu uudelleen ja "
+"yritä uudelleen."
 
 msgid "Close help"
 msgstr "Sulje ohje"
@@ -2031,6 +2098,9 @@ msgstr "Vanhenee"
 msgid "Last used"
 msgstr "Käytetty viimeksi"
 
+msgid "none"
+msgstr "ei yhtään"
+
 msgid "all"
 msgstr "kaikki"
 
@@ -2091,6 +2161,70 @@ msgstr "Muokkaa rastia"
 msgid "* own scoring in that series"
 msgstr "* oma arvostelu siinä sarjassa"
 
+msgid "Sections"
+msgstr "Osiot"
+
+msgid "Basic information"
+msgstr "Perustiedot"
+
+msgid "Tie-break tasks by series"
+msgstr "Tasatehtävät sarjoittain"
+
+msgid "Patrol lists by series"
+msgstr "Vartiolistat sarjoittain"
+
+msgid "Save basic information"
+msgstr "Tallenna perustiedot"
+
+msgid "Backups"
+msgstr "Varmuuskopiot"
+
+msgid "Download backup"
+msgstr "Lataa varmuuskopio"
+
+msgid "Replace from a backup…"
+msgstr "Korvaa varmuuskopiosta…"
+
+msgid ""
+"The backup is in old Kipa's XML format: it can be restored in Kipinä or in "
+"old Kipa."
+msgstr ""
+"Varmuuskopio on vanhan Kipan XML-muodossa: sen voi palauttaa Kipinään tai "
+"vanhaan Kipaan."
+
+msgid "Delete competition…"
+msgstr "Poista kisa…"
+
+msgid ""
+"Outside the competition: the patrol is scored but listed apart from this "
+"task on (the first task = the whole competition). Dropped out: the patrol "
+"did not do this task or any later one. Other details, moving to another "
+"series and deleting are on the patrol's own page."
+msgstr ""
+"Ulkopuolella: vartion pisteet lasketaan, mutta se listataan erikseen tästä "
+"tehtävästä alkaen (ensimmäinen tehtävä = koko kisan). Keskeyttänyt: vartio "
+"ei tehnyt tätä eikä myöhempiä tehtäviä. Muut tiedot, siirto toiseen sarjaan "
+"ja poistaminen ovat vartion omalla sivulla."
+
+msgid "Outside the competition from task"
+msgstr "Ulkopuolella tehtävästä"
+
+msgid "Dropped out from task"
+msgstr "Keskeyttänyt tehtävästä"
+
+#, python-format
+msgid "Save patrols of %(series)s"
+msgstr "Tallenna sarjan %(series)s vartiot"
+
+msgid "Add patrol"
+msgstr "Lisää vartio"
+
+msgid ""
+"This competition has no series yet. Add one, or import a competition from "
+"old Kipa."
+msgstr ""
+"Kisassa ei ole vielä sarjoja. Lisää sarja tai tuo kisa vanhasta Kipasta."
+
 msgid "Delete competition"
 msgstr "Poista kisa"
 
@@ -2124,20 +2258,14 @@ msgid_plural "%(n)s tasks"
 msgstr[0] "%(n)s tehtävä"
 msgstr[1] "%(n)s tehtävää"
 
-msgid ""
-"This competition has no series yet. Add one, or import a competition from "
-"old Kipa."
-msgstr ""
-"Kisassa ei ole vielä sarjoja. Lisää sarja tai tuo kisa vanhasta Kipasta."
-
 msgid "Progress"
 msgstr "Laskennan tilanne"
 
 msgid "Import patrols"
 msgstr "Tuo vartiot"
 
-msgid "Download backup"
-msgstr "Lataa varmuuskopio"
+msgid "Settings"
+msgstr "Asetukset"
 
 msgid "Leave competition"
 msgstr "Poistu kisasta"
@@ -2164,22 +2292,6 @@ msgstr ""
 
 msgid "New competition"
 msgstr "Uusi kisa"
-
-msgid "Backups"
-msgstr "Varmuuskopiot"
-
-msgid "Replace from a backup…"
-msgstr "Korvaa varmuuskopiosta…"
-
-msgid ""
-"The backup is in old Kipa's XML format: it can be restored in Kipinä or in "
-"old Kipa."
-msgstr ""
-"Varmuuskopio on vanhan Kipan XML-muodossa: sen voi palauttaa Kipinään tai "
-"vanhaan Kipaan."
-
-msgid "Delete competition…"
-msgstr "Poista kisa…"
 
 msgid "Import from old Kipa"
 msgstr "Tuo vanhasta Kipasta"
@@ -2233,9 +2345,6 @@ msgstr "Käyttäjä"
 
 msgid "Change"
 msgstr "Muuta"
-
-msgid "none"
-msgstr "ei yhtään"
 
 msgid "Add a member"
 msgstr "Lisää jäsen"
@@ -2539,9 +2648,6 @@ msgstr[1] "%(n)s päätöstä tässä sarjassa."
 msgid "The series needs patrols and tasks first."
 msgstr "Sarjaan tarvitaan ensin vartiot ja tehtävät."
 
-msgid "Add patrol"
-msgstr "Lisää vartio"
-
 msgid "Edit series"
 msgstr "Muokkaa sarjaa"
 
@@ -2619,6 +2725,19 @@ msgstr "Tallenna ja lisää seuraava"
 msgid "Delete…"
 msgstr "Poista…"
 
+msgid "Who entered"
+msgstr "Syöttäjät"
+
+msgid ""
+"Both entries of every value and who saved each one last. Every change is "
+"also in the audit trail."
+msgstr ""
+"Jokaisen arvon molemmat syötöt ja kuka kummankin viimeksi tallensi. Jokainen "
+"muutos on myös muutoslokissa."
+
+msgid "This task has no inputs."
+msgstr "Tehtävällä ei ole syötteitä."
+
 msgid "Copy tasks"
 msgstr "Kopioi tehtäviä"
 
@@ -2648,9 +2767,6 @@ msgid ""
 msgstr ""
 "Toinen syöttö: syötä tulokset uudelleen paperista katsomatta ensimmäistä "
 "syöttöä. Solut, joissa syötöt eroavat, korostetaan."
-
-msgid "This task has no inputs."
-msgstr "Tehtävällä ei ole syötteitä."
 
 msgid ""
 "Values are saved as you move to the next cell. Type numbers with a comma or "
@@ -2906,67 +3022,6 @@ msgstr "ei tehtäviä"
 
 msgid "No pending invitations."
 msgstr "Ei odottavia kutsuja."
-
-msgid "No access"
-msgstr "Ei oikeutta"
-
-msgid "You do not have permission to open this page."
-msgstr "Sinulla ei ole oikeutta avata tätä sivua."
-
-msgid ""
-"An access code may allow entering results only for some tasks. Ask the "
-"results office if you need more."
-msgstr ""
-"Pääsykoodilla voi saada syöttää tuloksia vain joihinkin tehtäviin. Pyydä "
-"tulospalvelusta lisää, jos tarvitset."
-
-msgid "Page not found"
-msgstr "Sivua ei löydy"
-
-msgid ""
-"There is no such page. The address may be mistyped, or the competition, "
-"series or task has been deleted."
-msgstr ""
-"Tällaista sivua ei ole. Osoitteessa voi olla kirjoitusvirhe, tai kisa, "
-"sarja tai tehtävä on poistettu."
-
-msgid "Server error"
-msgstr "Palvelinvirhe"
-
-msgid ""
-"Something went wrong on the server. Saved results are safe; try again in a "
-"moment. If the error repeats, tell the results office what you were doing."
-msgstr ""
-"Palvelimella tapahtui virhe. Tallennetut tulokset ovat tallessa; yritä "
-"hetken päästä uudelleen. Jos virhe toistuu, kerro tulospalveluun, mitä olit "
-"tekemässä."
-
-msgid "Back to the front page"
-msgstr "Takaisin etusivulle"
-msgid "A username can't contain @."
-msgstr "Käyttäjätunnuksessa ei voi olla @-merkkiä."
-
-msgid "You can't change your own role."
-msgstr "Et voi muuttaa omaa rooliasi."
-
-msgid "No connection to the server. The last change was not saved; try again."
-msgstr "Ei yhteyttä palvelimeen. Viimeisintä muutosta ei tallennettu; yritä uudelleen."
-
-msgid "The server could not save the last change. Reload the page and try again."
-msgstr "Palvelin ei voinut tallentaa viimeisintä muutosta. Lataa sivu uudelleen ja yritä uudelleen."
-
-msgid "Who entered"
-msgstr "Syöttäjät"
-
-msgid ""
-"Both entries of every value and who saved each one last. Every change is "
-"also in the audit trail."
-msgstr ""
-"Jokaisen arvon molemmat syötöt ja kuka kummankin viimeksi tallensi. Jokainen "
-"muutos on myös muutoslokissa."
-
-msgid "code: %(label)s"
-msgstr "koodi: %(label)s"
 
 msgid "Old Kipa's rules"
 msgstr "Vanhan Kipan säännöt"
