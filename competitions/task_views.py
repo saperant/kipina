@@ -18,6 +18,7 @@ from .cache import bump_data_version
 from .decorators import competition_view
 from .instruction_views import instructions_context
 from .models import (
+    SHORT_NAME_RECOMMENDED,
     Checkpoint,
     InputDefinition,
     InputValue,
@@ -37,7 +38,6 @@ class TaskForm(forms.ModelForm):
         fields = ["name", "short_name", "max_points", "formula"]
         help_texts = {
             "name": gettext_lazy("Letters, numbers, spaces and _."),
-            "short_name": gettext_lazy("Shown as the column heading in results, if given."),
             "max_points": gettext_lazy("Points above this are flagged and not counted."),
             "formula": gettext_lazy(
                 "How the sub-tasks make the task's points: ss = their sum, or e.g. (a+b)*c."
@@ -54,6 +54,18 @@ class TaskForm(forms.ModelForm):
         self.series = series
         self.checkpoint = checkpoint
         self.fields["formula"].required = False
+        short_name = self.fields["short_name"]
+        short_name.help_text = _(
+            "Column heading in results (the name if empty). Recommended at most "
+            "%(count)s characters, to keep the table narrow."
+        ) % {"count": SHORT_NAME_RECOMMENDED}
+        # static/js/kipina.js shows a character counter that warns above this
+        short_name.widget.attrs.update(
+            {
+                "data-recommended-length": SHORT_NAME_RECOMMENDED,
+                "data-length-warning": _("longer than recommended: the results table gets wider"),
+            }
+        )
         if self.instance.series_id and self.instance.checkpoint_id:
             # a checkpoint's task with own scoring: the rest follows the checkpoint
             for name in checkpoints.FOLLOWED:

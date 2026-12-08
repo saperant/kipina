@@ -156,3 +156,32 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
   else render();
 })();
+
+// Character counter for fields with a recommended (not enforced) length,
+// e.g. a task's short name: "7/10", and a gentle warning above it.
+(function () {
+  "use strict";
+  function update(input) {
+    var counter = input._counter;
+    var max = parseInt(input.dataset.recommendedLength, 10);
+    var n = Array.from(input.value).length;
+    var over = n > max;
+    counter.textContent = n + "/" + max + (over ? " – " + input.dataset.lengthWarning : "");
+    counter.classList.toggle("char-count-over", over);
+  }
+  function init() {
+    document.querySelectorAll("input[data-recommended-length]").forEach(function (input) {
+      if (input._counter) return;
+      var counter = document.createElement("small");
+      counter.className = "char-count";
+      counter.id = input.id + "-count";
+      input.insertAdjacentElement("afterend", counter);
+      input.setAttribute("aria-describedby", ((input.getAttribute("aria-describedby") || "") + " " + counter.id).trim());
+      input._counter = counter;
+      input.addEventListener("input", function () { update(input); });
+      update(input);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

@@ -448,6 +448,11 @@ class TaskManager(models.Manager):
         return super().get_queryset().filter(series__isnull=False, hidden=False)
 
 
+# A task's short name is the results column heading: the task form recommends
+# (does not require) at most this many characters, to keep the table narrow.
+SHORT_NAME_RECOMMENDED = 10
+
+
 class Task(models.Model):
     """A task (tehtävä) done by every patrol of the series.
 
@@ -481,6 +486,8 @@ class Task(models.Model):
         _("number"), null=True, blank=True, help_text=_("Order on the course.")
     )
     name = models.CharField(_("name"), max_length=200)
+    # The results column heading. Longer ones are allowed, but the task form
+    # recommends at most SHORT_NAME_RECOMMENDED characters.
     short_name = models.CharField(_("short name"), max_length=50, blank=True)
     formula = models.CharField(
         _("formula"), max_length=255, default="ss", help_text=_("ss = sum of the sub-tasks")

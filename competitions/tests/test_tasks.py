@@ -438,3 +438,23 @@ def test_new_task_name_may_not_repeat_a_hidden_task(client, user, kisa_a):
     client.force_login(user)
     response = client.post(create_url(kisa_a, series), new_task_data() | {"name": hidden.name})
     assert "name" in response.context["form"].errors
+
+
+def test_short_name_length_is_a_recommendation(client, user, kisa_a):
+    """The short name is the results column heading: at most
+    SHORT_NAME_RECOMMENDED characters is advised, not enforced."""
+    from django.utils import translation
+
+    from competitions.models import SHORT_NAME_RECOMMENDED
+
+    series = kisa_a.series.first()
+    client.force_login(user)
+    with translation.override("fi"):
+        page = client.get(create_url(kisa_a, series)).content.decode()
+    assert f'data-recommended-length="{SHORT_NAME_RECOMMENDED}"' in page
+    assert f"Suositus enintään {SHORT_NAME_RECOMMENDED} merkkiä" in page
+    long = "Pitkä lyhyt nimi"
+    assert len(long) > SHORT_NAME_RECOMMENDED
+    response = client.post(create_url(kisa_a, series), new_task_data() | {"short_name": long})
+    assert response.status_code == 302
+    assert series.tasks.get(name="Uusi tehtava").label == long

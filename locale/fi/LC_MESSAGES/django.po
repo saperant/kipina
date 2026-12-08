@@ -3168,3 +3168,13 @@ msgstr "Tallennus epäonnistui: viimeisin muutos ei tallentunut"
 
 msgid "Saves automatically"
 msgstr "Tallentuu automaattisesti"
+
+msgid ""
+"Column heading in results (the name if empty). Recommended at most "
+"%(count)s characters, to keep the table narrow."
+msgstr ""
+"Tulosten sarakeotsikko (tyhjänä käytetään nimeä). Suositus enintään "
+"%(count)s merkkiä, jotta taulukko pysyy kapeana."
+
+msgid "longer than recommended: the results table gets wider"
+msgstr "suositusta pidempi: tulostaulukko levenee"

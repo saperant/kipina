@@ -628,3 +628,7 @@ nav.secondary-actions a { color: var(--pico-muted-color); }
 .autosave-status[data-state="unsaved"] { border-color: #8a6a00; }
 .autosave-status[data-state="unsaved"] [data-autosave-text]::before { color: #b08400; }
 .autosave-status[data-state="invalid"], .autosave-status[data-state="failed"] { border-color: #b91c1c; color: #b91c1c; font-weight: 600; }
+
+/* --- Character counter (input[data-recommended-length], kipina.js) --- */
+.char-count { display: block; margin-top: calc(var(--pico-spacing) * -0.5); font-size: .8rem; color: var(--pico-muted-color); }
+.char-count-over { color: #8a5a00; }

@@ -299,6 +299,15 @@ editor. A linked series task shows its definition read-only
 task number in the series is shown, not edited (it comes from the order).
 Browser tests: `e2e/test_plan.py`.
 
+## Task short name
+
+`Task.short_name` (max 50) is the results column heading (`Task.label`, the
+name if empty). The task form (also for checkpoints) recommends at most
+`models.SHORT_NAME_RECOMMENDED` (10) characters in its help text; it is a
+recommendation, longer ones are saved. The field carries
+`data-recommended-length` and `data-length-warning`, and `kipina.js` adds a
+counter under any such field ("7/10", warning colour and text above).
+
 ## Formula highlighting — `static/js/formula.js`
 
 * Spreadsheet-style: bracket pairs (`()` and `[]`) and the function name

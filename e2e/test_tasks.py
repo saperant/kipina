@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
+from playwright.sync_api import expect
 
 from competitions.models import Competition, Role, Series
 
@@ -96,3 +97,21 @@ def test_read_only_formulas_are_highlighted(page, live_server, series):
     code = page.locator("code.formula")
     assert code.locator(".f-param").all_text_contents() == ["raja"]
     assert code.locator(".f-fn").all_text_contents() == ["min"]
+
+
+def test_short_name_counter_warns_above_the_recommendation(page, live_server, series):
+    page.goto(
+        live_server.url
+        + reverse(
+            "competitions:task_create",
+            kwargs={"slug": series.competition.slug, "series_pk": series.pk},
+        )
+    )
+    counter = page.locator("#id_short_name-count")
+    expect(counter).to_have_text("0/10")
+    page.fill("#id_short_name", "Ä-ty")
+    expect(counter).to_have_text("4/10")
+    expect(counter).not_to_have_class("char-count char-count-over")
+    page.fill("#id_short_name", "Ensiapukilpailu")
+    expect(counter).to_contain_text("15/10")
+    expect(counter).to_have_class("char-count char-count-over")
