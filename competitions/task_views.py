@@ -433,6 +433,28 @@ def _checkpoint_previews(competition, checkpoint, fields, prepared):
     return previews
 
 
+def _move_input(request, blocks, position):
+    """Move input row ``j`` of sub-task ``i`` (``"i-j"``) up by one, e.g. to put
+    a sheet's 0-point column first. Inputs are named by their order, so the
+    moved ones get new names: the formulas must follow (nothing is saved yet)."""
+    try:
+        i, j = (int(n) for n in position.split("-"))
+        inputs = blocks[i]["inputs"]
+    except (ValueError, IndexError):
+        return
+    if not 0 < j < len(inputs):
+        return
+    inputs[j - 1], inputs[j] = inputs[j], inputs[j - 1]
+    if any(f.is_valid() and f.cleaned_data["label"].strip() for f in inputs[j - 1 : j + 1]):
+        messages.warning(
+            request,
+            _(
+                "Input moved. Inputs are named a, b, c… in their order, so check the "
+                "formulas that use them before saving."
+            ),
+        )
+
+
 def _process(request, competition, access, series, task, checkpoint=None):
     post = request.POST
     action = post.get("action", "save")
@@ -443,7 +465,9 @@ def _process(request, competition, access, series, task, checkpoint=None):
     blocks = _blocks_from_post(post)
     extra_context = {"checkpoint": checkpoint} if checkpoint is not None else {}
 
-    if action == "add-subtask" or action.startswith("add-inputs-"):
+    if action.startswith(("add-subtask", "add-inputs-", "move-input-")):
+        if action.startswith("move-input-"):
+            _move_input(request, blocks, action.removeprefix("move-input-"))
         items, removed = _post_items(blocks)
         extra = {}
         if action == "add-subtask":

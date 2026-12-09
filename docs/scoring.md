@@ -146,6 +146,11 @@ points, estimation) and generates the standard template and parameters.
   `_START`, `legacy_formula.py`) and parameter names take any letter; for
   ASCII text the patterns are exactly legacy's, so old results don't change.
 * Tasks can be copied between series (definitions only, not marked checked).
+* **Input order.** The ↑ button of an input row (`move-input-<i>-<j>`, no
+  JavaScript) swaps it with the row above and re-renders without saving;
+  the inputs keep their ids (so their values), but their names follow the
+  new order, and a message reminds that formulas must follow. Used e.g. to
+  put a sheet's 0-point column first.
 * **Count check** (`SubTask.expected_count`, `InputDefinition.counted`;
   `competitions/count_check.py`). Kipinä-only, not part of the formula:
   the engine never sees it, so points and the golden results can't change.

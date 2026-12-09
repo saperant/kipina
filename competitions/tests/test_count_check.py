@@ -424,3 +424,38 @@ def test_competition_in_double_entry_still_works_without_checks(setup):
     c.save(update_fields=["entry_mode"])
     checking.resync(c)
     assert verified(setup["task"])
+
+
+def test_editor_moves_an_input_up_without_saving(client, setup):
+    """E.g. a 0-point column added last to an existing task, moved first."""
+    c, task = setup["competition"], setup["task"]
+    client.force_login(c.created_by)
+    edit = reverse("competitions:task_edit", kwargs={"slug": c.slug, "task_pk": task.pk})
+    data = form_data(client.get(edit))
+    bonus = setup["bonus"]
+    assert data["s0-i3-id"] == bonus.pk
+    page = client.post(edit, data | {"action": "move-input-0-3"})
+    assert page.status_code == 200
+    moved = form_data(page)
+    assert (moved["s0-i2-id"], moved["s0-i2-label"]) == (bonus.pk, "Bonus")
+    assert moved["s0-i3-label"] == "1 p" and moved["s0-i3-counted"] == "on"
+    assert "s0-i2-counted" not in moved
+    assert text(
+        page,
+        "Input moved. Inputs are named a, b, c… in their order, so check the formulas "
+        "that use them before saving.",
+    ) in [str(m) for m in page.context["messages"]]
+    assert InputDefinition.objects.get(pk=bonus.pk).name == "d"  # nothing saved yet
+
+    moved["s0-formula"] = "0.5*b+d"
+    assert client.post(edit, moved | {"action": "save"}).status_code == 302
+    names = {i.label: (i.name, i.counted) for i in setup["subtask"].inputs.all()}
+    assert names == {
+        "0 p": ("a", True),
+        "0,5 p": ("b", True),
+        "Bonus": ("c", False),
+        "1 p": ("d", True),
+    }
+    # nonsense positions change nothing
+    for action in ("move-input-0-0", "move-input-9-1", "move-input-x"):
+        assert client.post(edit, moved | {"action": action}).status_code == 200

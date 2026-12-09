@@ -3231,3 +3231,14 @@ msgstr "Lukumäärät"
 
 msgid "Count check: these inputs add up to the expected total count"
 msgstr "Lukumäärätarkistus: näiden syötteiden summan pitää olla odotettu lukumäärä"
+
+msgid ""
+"Input moved. Inputs are named a, b, c… in their order, so check the formulas "
+"that use them before saving."
+msgstr ""
+"Syöte siirretty. Syötteet nimetään järjestyksessä a, b, c…, joten tarkista "
+"niitä käyttävät kaavat ennen tallentamista."
+
+#, python-format
+msgid "Move input %(name)s up"
+msgstr "Siirrä syöte %(name)s ylös"
