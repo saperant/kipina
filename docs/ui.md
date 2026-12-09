@@ -124,6 +124,14 @@ with the patrol's current points at the end of the row.
   (`_entry_check.html`) shows what is missing ("second entries missing: 3 ·
   entries differ: 1") and is updated out of band after each save and by
   the live sync; the progress page shows the same counts.
+* **Count check** (`competitions/count_check.py`, see architecture.md).
+  A task with one gets a *Count check* column at the end of the grid
+  (`_entry_counts.html`): a patrol whose count columns are all entered but
+  don't add up to the sub-task's expected total gets "Counts total 11,
+  expected 12" there, and the row turns yellow (CSS `tr:has(td.counts-mismatch)`,
+  no JS). The cell is swapped out of band after each save and by the live
+  sync, like the points; the checked badge counts the patrols ("counts don't
+  add up: 2 patrols"). Each mode checks its own entry.
 * **Formats** (`competitions/entry.py`): numbers with comma or dot (spaces
   and non-breaking spaces allowed as thousands separators), times as
   `h:mm:ss`/`h:mm`/`h.mm.ss`, also with commas (`1,5` = 1:05:00 like `1.5`;

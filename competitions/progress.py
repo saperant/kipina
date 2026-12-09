@@ -5,13 +5,14 @@ A task needs one value per patrol and input. Patrols that dropped out are
 not expected to have values for tasks from the one they dropped out at on.
 A ``kesk`` value counts as entered. In double-entry mode each task also
 has its ``checking.CheckCounts`` (second entries missing, entries differing):
-the task is checked automatically when they are complete.
+the task is checked automatically when they are complete. Patrols whose
+counts don't add up (``count_check``) are counted in every mode.
 """
 
 from collections import defaultdict
 from dataclasses import dataclass
 
-from . import checking, entry
+from . import checking, count_check, entry
 from .checking import expected
 from .models import EntryMode, InputValue, Series
 from .results import series_results
@@ -25,6 +26,7 @@ class TaskProgress:
     entered: int = 0
     required: int = 0
     mismatches: int = 0
+    count_mismatches: int = 0  # patrols whose counts don't add up (count_check)
     errors: int = 0  # patrols whose points could not be calculated
     check: checking.CheckCounts | None = None  # double-entry mode only
 
@@ -78,9 +80,13 @@ def competition_progress(competition, *, with_errors=False):
     )
     entered = defaultdict(int)  # (patrol id, task id) -> values entered
     mismatches = defaultdict(int)  # task id -> differing double entries
-    for patrol_id, task_id, value, verification in InputValue.objects.filter(
+    values = {}  # (patrol id, input id) -> (value, verification)
+    for patrol_id, definition_id, task_id, value, verification in InputValue.objects.filter(
         patrol__series__competition=competition
-    ).values_list("patrol_id", "definition__subtask__task_id", "value", "verification"):
+    ).values_list(
+        "patrol_id", "definition_id", "definition__subtask__task_id", "value", "verification"
+    ):
+        values[(patrol_id, definition_id)] = (value, verification)
         if value not in (None, ""):
             entered[(patrol_id, task_id)] += 1
         if entry.differs(value, verification):
@@ -106,6 +112,9 @@ def competition_progress(competition, *, with_errors=False):
                 mismatches=mismatches[task.pk],
                 errors=errors[task.pk],
                 check=checks.get(task.pk),
+            )
+            progress.count_mismatches = count_check.count_patrols(
+                task, [p for p in patrols if expected(p, task)], values
             )
             for patrol in patrols:
                 done = entered[(patrol.pk, task.pk)]

@@ -39,6 +39,7 @@
         <th scope="col">{% translate "Patrol" %}</th>
         {% for subtask, definition in columns %}<th scope="col" class="num" title="{{ subtask.name }}.{{ definition.name }}">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% endif %}</small></th>{% endfor %}
         <th scope="col" class="num">{% translate "Points" %}</th>
+        {% if count_check %}<th scope="col">{% translate "Count check" %}</th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -47,9 +48,10 @@
           <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
           {% for cell in row.cells %}{% include "competitions/_entry_grid_cell.html" %}{% endfor %}
           <td id="score-{{ row.patrol.pk }}" class="num score">{{ row.score|cell }}</td>
+          {% if count_check %}{% include "competitions/_entry_counts.html" with patrol=row.patrol counts=row.counts %}{% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="{{ columns|length|add:2 }}" class="muted">{% translate "No patrols in this series yet." %}</td></tr>
+        <tr><td colspan="{{ columns|length|add:3 }}" class="muted">{% translate "No patrols in this series yet." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

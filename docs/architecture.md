@@ -159,7 +159,7 @@ See [deployment.md](deployment.md).
 Competition backups use old Kipa's XML format (Django serializer, `tupa.*`
 models), so a backup opens in Kipinä and in old Kipa; restoring a Kipinä
 export in old Kipa was checked to give identical results. Kipinä-only data
-(test patrols, checkpoints, hidden tasks) is written as `<kipina-object>` elements: Django's
+(test patrols, checkpoints, hidden tasks, count checks) is written as `<kipina-object>` elements: Django's
 deserializer, which old Kipa uses, reads only `<object>` elements and rejects
 unknown model names, so those must not be `<object>`s. *Replace from a
 backup* imports into the existing competition in one transaction and keeps
@@ -360,6 +360,32 @@ stale stored flag in the database for single mode to inherit.
 * Each automatic change is one `AuditEntry` (`CHECKED`, who = "automatic:
   double entry"), only when the flag actually flips; the mode switch and
   imports are not recorded task by task.
+
+## Count check of scoring sheets (`competitions/count_check.py`)
+
+Judges' sheets often have a column per point value (0, 0.5, 1 p…) with the
+number of items that got it. A sub-task's inputs for those columns are
+marked `InputDefinition.counted` and the sub-task gets `expected_count`
+(the number of items). For each patrol not dropped out, a row whose count
+columns all have a number (no marker, none empty) must add up to it as a
+`Decimal`, and every count must be whole; otherwise it is a mismatch.
+Empty and partly entered rows are not checked (not entered yet).
+
+* **Never scoring.** The check is outside the formula language and the
+  engine; only entry, progress and double-entry checking read it. The
+  0-point column is an ordinary input no formula refers to.
+* **Where it shows.** The entry grid (per mode: first or second entry), the
+  checked badge, the progress page (patrols with a mismatch in either entry)
+  and `checking.CheckCounts.count_mismatches`: in double-entry mode a task
+  with a mismatch is not checked. The task form preview and test patrols
+  don't show it.
+* **Copies.** The settings are part of a task's definition: checkpoint
+  sync, `checkpoints.signature`, making checkpoints of existing tasks and
+  task copy carry them. Backups write `kipina.lukumaarat` per series
+  sub-task (`odotettu`, `sarakkeet` = JSON list of input pks) and
+  `expected_count`/`counted` (input indexes) in a checkpoint's
+  `maaritys`; old Kipa ignores them, and files without them import with no
+  check.
 
 ## Audit trail (`competitions/audit.py`, `AuditEntry`)
 

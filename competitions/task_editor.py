@@ -21,6 +21,11 @@ matches what the type would write; otherwise they are shown as *custom*, so
 editing never changes a formula the user didn't touch. Saving keeps the
 original template of a standard sub-task (old Kipa had three equivalent-ish
 versions) and parameters the editor doesn't manage.
+
+Every type also has the count check (``competitions.count_check``): inputs
+marked as count columns and the expected total count. It never changes the
+formula or the points, so an input only for the check (the 0-point column
+of a sheet) is simply an input no formula uses.
 """
 
 import re
@@ -94,6 +99,7 @@ class InputData:
     id: int | None = None
     kind: str = "piste"
     label: str = ""
+    counted: bool = False  # a count column (count_check)
 
 
 @dataclass
@@ -111,6 +117,7 @@ class SubTaskData:
     zero_value: str = ""
     estimate: bool = False
     correct: str = ""
+    expected_count: int | None = None  # count_check: the count columns' total
 
 
 # --------------------------------------------------------------------------
@@ -142,8 +149,14 @@ def _custom(subtask, params, inputs):
 
 def from_subtask(subtask):
     """Editor data for a stored sub-task (custom if it fits no type)."""
+    data = _from_subtask(subtask)
+    data.expected_count = subtask.expected_count
+    return data
+
+
+def _from_subtask(subtask):
     params = [(p.name, p.value) for p in subtask.parameters.all()]
-    inputs = [InputData(i.pk, i.kind, i.label) for i in subtask.inputs.all()]
+    inputs = [InputData(i.pk, i.kind, i.label, i.counted) for i in subtask.inputs.all()]
     by_name = dict(params)
     kinds = [i.kind for i in inputs]
     duplicate_names = len(by_name) != len(params)
@@ -311,15 +324,30 @@ class Stored:
     parameters: list  # [(name, value)]: the managed ones; see replace_parameters
     replace_parameters: bool  # True: exactly these; False: upsert, keep others
     inputs: list  # [InputData] with kinds fixed
+    expected_count: int | None = None  # count_check
 
 
 def to_stored(data, existing=None):
     """Turn editor data into stored form. ``existing``: the stored sub-task."""
+    stored = _to_stored(data, existing)
+    stored.expected_count = data.expected_count or None
+    counted = [i for i in stored.inputs if i.counted]
+    if any(i.kind != "piste" for i in counted):
+        raise Invalid(_("A count column must be a number input."))
+    if stored.expected_count and not counted:
+        raise Invalid(_("Mark the inputs whose counts add up to the expected total."))
+    return stored
+
+
+def _to_stored(data, existing):
     kind = data.kind
     if kind in FIXED_INPUTS:
         wanted = FIXED_INPUTS[kind]
         inputs = (list(data.inputs) + [InputData() for _ in wanted])[: len(wanted)]
-        inputs = [InputData(i.id, k, i.label.strip()) for i, k in zip(inputs, wanted, strict=True)]
+        inputs = [
+            InputData(i.id, k, i.label.strip(), i.counted)
+            for i, k in zip(inputs, wanted, strict=True)
+        ]
     else:
         inputs = [i for i in data.inputs if i.label.strip()]
         if not inputs and kind != "custom":

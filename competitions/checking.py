@@ -2,7 +2,9 @@
 
 With ``Competition.entry_mode`` = double, a task is checked exactly when
 every value it needs has a first and a second entry and the two agree
-(compared as decimals, like the mismatch highlighting: ``entry.differs``).
+(compared as decimals, like the mismatch highlighting: ``entry.differs``),
+and no patrol's counts disagree with the task's count check
+(``competitions.count_check``).
 A value is needed for every input of the task and every patrol of the series
 that had not dropped out by then (``expected``), as on the progress page.
 
@@ -20,7 +22,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 
-from . import audit, entry
+from . import audit, count_check, entry
 from .models import EntryMode, InputValue, Series, Task
 
 
@@ -37,6 +39,7 @@ class CheckCounts:
     first: int = 0  # needed values with a first entry
     second: int = 0  # needed values with a second entry
     differ: int = 0  # needed values whose two entries disagree
+    count_mismatches: int = 0  # patrols whose counts don't add up (count_check)
 
     @property
     def first_missing(self):
@@ -48,8 +51,10 @@ class CheckCounts:
 
     @property
     def complete(self):
-        """Both entries of every needed value, all agreeing."""
-        return not (self.first_missing or self.second_missing or self.differ)
+        """Both entries of every needed value, all agreeing, and the counts add up."""
+        return not (
+            self.first_missing or self.second_missing or self.differ or self.count_mismatches
+        )
 
 
 def _filled(value):
@@ -84,6 +89,9 @@ def counts(series_list):
                     item.second += _filled(verification)
                     if _filled(value) and entry.differs(value, verification):
                         item.differ += 1
+            item.count_mismatches = count_check.count_patrols(
+                task, [p for p in patrols if expected(p, task)], values
+            )
             result[task.pk] = item
     return result
 

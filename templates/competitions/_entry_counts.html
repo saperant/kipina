@@ -1,0 +1,1 @@
+{% load i18n %}<td id="counts-{{ patrol.pk }}" class="counts{% if counts %} counts-mismatch{% endif %}"{% if oob %} hx-swap-oob="true"{% endif %}>{% if counts %}⚠ {{ counts }}{% endif %}</td>

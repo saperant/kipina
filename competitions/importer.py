@@ -390,6 +390,7 @@ def _load(model, competition, warnings):
         )
 
     _load_trials(model, competition, ids)
+    _load_count_checks(model, ids)
     hidden, checkpoint_ids = _load_checkpoints(model, competition, ids)
     _load_instruction_files(model, ids, checkpoint_ids)
     _load_rankings(model, competition, ids)
@@ -477,6 +478,37 @@ def _load_rankings(model, competition, ids):
         selection.patrols.set([p for p in patrols(f) if members is None or p.pk in members])
 
 
+def _load_count_checks(model, ids):
+    """Series sub-tasks' count checks (``kipina.lukumaarat``); none in old files."""
+    for _pk, f in model.extras.get("kipina.lukumaarat", []):
+        subtask = ids["subtask"].get(_int(f.get("osa_tehtava")))
+        if subtask is None:
+            continue
+        expected = _positive(f.get("odotettu"))
+        if expected != subtask.expected_count:
+            subtask.expected_count = expected
+            SubTask.objects.filter(pk=subtask.pk).update(expected_count=expected)
+        try:
+            columns = json.loads(f.get("sarakkeet") or "[]")
+        except ValueError:
+            columns = []
+        counted = [
+            ids["input"][pk].pk
+            for pk in (_int(c) for c in columns if isinstance(c, int | str))
+            if pk in ids["input"] and ids["input"][pk].subtask_id == subtask.pk
+        ]
+        InputDefinition.objects.filter(pk__in=counted, kind="piste").update(counted=True)
+
+
+def _positive(value):
+    """A positive whole number from a backup, or None."""
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
 def _load_checkpoints(model, competition, ids):
     """Kipinä's checkpoints and the tasks' links to them; returns hidden task ids."""
     checkpoint_ids = {}
@@ -504,19 +536,22 @@ def _load_checkpoints(model, competition, ids):
                 name=str(st.get("name", ""))[:20],
                 kind=str(st.get("kind", ""))[:10],
                 formula=str(st.get("formula", "")),
+                expected_count=_positive(st.get("expected_count")),
             )
             Parameter.objects.bulk_create(
                 Parameter(subtask=subtask, name=str(n)[:100], value=str(v))
                 for n, v in st.get("parameters", [])
             )
+            counted = st.get("counted") or []
             inputs = InputDefinition.objects.bulk_create(
                 InputDefinition(
                     subtask=subtask,
                     name=str(n)[:20],
                     kind=k if k in ("piste", "aika") else "piste",
                     label=str(label)[:255],
+                    counted=index in counted and k == "piste",
                 )
-                for n, k, label in st.get("inputs", [])
+                for index, (n, k, label) in enumerate(st.get("inputs", []))
             )
             parts.append((subtask, inputs))
         checkpoint_ids[pk] = (checkpoint, parts)

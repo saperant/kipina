@@ -290,6 +290,9 @@ table.results td.total { border-right: 2px solid var(--pico-muted-border-color);
 .entry-grid .score { font-weight: 800; min-width: 4rem; }
 .entry-grid td.cell-invalid > input, .entry-grid td.cell-conflict > input { background: #fde2e1; color: #7f1d1d; }
 .entry-grid td.cell-mismatch > input { background: #fff3c4; color: #5c4400; }
+.entry-grid td.counts { font-size: 0.85rem; white-space: nowrap; }
+.entry-grid td.counts-mismatch { color: #5c4400; font-weight: 600; }
+.entry-grid tr:has(td.counts-mismatch) > * { background: #fff3c4; }
 .entry-grid td.cell-saved > input { animation: kipina-saved 1.2s ease-out; }
 @keyframes kipina-saved { from { background: rgba(63, 143, 79, 0.35); } to { background: transparent; } }
 .entry-status { min-height: 1.5em; font-size: 0.9rem; color: var(--pico-muted-color); }

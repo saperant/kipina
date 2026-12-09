@@ -146,6 +146,13 @@ points, estimation) and generates the standard template and parameters.
   `_START`, `legacy_formula.py`) and parameter names take any letter; for
   ASCII text the patterns are exactly legacy's, so old results don't change.
 * Tasks can be copied between series (definitions only, not marked checked).
+* **Count check** (`SubTask.expected_count`, `InputDefinition.counted`;
+  `competitions/count_check.py`). Kipinä-only, not part of the formula:
+  the engine never sees it, so points and the golden results can't change.
+  An input that no formula uses (the 0-point column) was always allowed:
+  the engine only reads the inputs formulas refer to (and markers h/e of any
+  input, as legacy does). The editor refuses a total without count columns
+  and a time input as a count column.
 
 ## Calculation trace (`scoring/trace.py`)
 

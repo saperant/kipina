@@ -49,13 +49,14 @@
     <div data-kinds="custom">{% with field=f.parameters %}{% include "competitions/_field.html" %}{% endwith %}</div>
 
     <table class="inputs">
-      <thead><tr><th>{% translate "Input" %}</th><th>{% translate "Description" %}</th><th data-kinds="vk pk custom">{% translate "Type" %}</th></tr></thead>
+      <thead><tr><th>{% translate "Input" %}</th><th>{% translate "Description" %}</th><th data-kinds="vk pk custom">{% translate "Type" %}</th><th data-kinds="vk pk custom" title="{% translate 'Count check: these inputs add up to the expected total count' %}">{% translate "Count column" %}</th></tr></thead>
       <tbody>
       {% for input in block.inputs %}
         <tr data-input-row>
           <td><code>{{ forloop.counter0|input_name }}</code>{{ input.id }}</td>
           <td>{{ input.label }}</td>
           <td data-kinds="vk pk custom">{{ input.kind }}</td>
+          <td data-kinds="vk pk custom">{{ input.counted }}</td>
         </tr>
       {% endfor %}
       </tbody>
@@ -63,6 +64,7 @@
     <input type="hidden" name="s{{ i }}-input_count" value="{{ block.inputs|length }}">
     <p data-kinds="vk pk custom"><small class="muted">{% translate "An input without a description is removed." %}</small>
       <button type="submit" name="action" value="add-inputs-{{ i }}" class="secondary outline small">{% translate "More inputs" %}</button></p>
+    <div data-kinds="vk pk custom" class="count-check">{% with field=f.expected_count %}{% include "competitions/_field.html" %}{% endwith %}</div>
 
     <div data-kinds="rp ka ala vk" class="points-rule">
       {% with field=f.points %}{% include "competitions/_field.html" %}{% endwith %}

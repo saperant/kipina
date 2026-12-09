@@ -3181,3 +3181,53 @@ msgstr "suositusta pidempi: tulostaulukko levenee"
 
 msgid "Letters (ä, ö and å too), numbers, spaces and _."
 msgstr "Kirjaimia (myös ä, ö ja å), numeroita, välilyöntejä ja _."
+
+#, python-format
+msgid "Counts must be whole numbers (total %(total)s, expected %(expected)s)"
+msgstr "Lukumäärien pitää olla kokonaislukuja (yhteensä %(total)s, odotettiin %(expected)s)"
+
+#, python-format
+msgid "Counts total %(total)s, expected %(expected)s"
+msgstr "Lukumäärät yhteensä %(total)s, odotettiin %(expected)s"
+
+msgid "expected total count"
+msgstr "odotettu lukumäärä yhteensä"
+
+msgid "count column"
+msgstr "lukumääräsarake"
+
+msgid "A count column must be a number input."
+msgstr "Lukumääräsarakkeen pitää olla lukusyöte."
+
+msgid "Mark the inputs whose counts add up to the expected total."
+msgstr "Merkitse lukumääräsarakkeiksi syötteet, joiden summa on odotettu lukumäärä."
+
+msgid "Expected total count"
+msgstr "Odotettu lukumäärä yhteensä"
+
+msgid ""
+"Count check: the count columns must add up to this for every patrol, e.g. "
+"the number of items on the sheet. Empty = no check. Doesn't affect points."
+msgstr ""
+"Lukumäärätarkistus: lukumääräsarakkeiden summan pitää olla jokaisella "
+"vartiolla tämä, esim. arvostelulomakkeen kohtien määrä. Tyhjä = ei "
+"tarkistusta. Ei vaikuta pisteisiin."
+
+msgid "Count column"
+msgstr "Lukumääräsarake"
+
+#, python-format
+msgid "counts don't add up: %(n)s patrol"
+msgid_plural "counts don't add up: %(n)s patrols"
+msgstr[0] "lukumäärät eivät täsmää: %(n)s vartio"
+msgstr[1] "lukumäärät eivät täsmää: %(n)s vartiota"
+
+#, python-format
+msgid "Count columns add up to %(n)s"
+msgstr "Lukumääräsarakkeiden summa %(n)s"
+
+msgid "Count check"
+msgstr "Lukumäärät"
+
+msgid "Count check: these inputs add up to the expected total count"
+msgstr "Lukumäärätarkistus: näiden syötteiden summan pitää olla odotettu lukumäärä"

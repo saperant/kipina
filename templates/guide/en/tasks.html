@@ -22,6 +22,13 @@
 <h3>Formulas</h3>
 <p>Inputs are referred to by their names: <code>a</code>, <code>b</code>… inside the sub-task. Arithmetic <code>+ - * /</code> and parentheses work. A dot refers to all patrols of the series: <code>.a</code> is everybody's input a, so <code>max(.a)</code> is the best of them. Functions: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (median), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(condition, then, else)</code>, <code>interpoloi(x, full, points, zero)</code>, <code>aikavali(start, end)</code>.</p>
 <p>Formulas are coloured as you type, as in a spreadsheet: each pair of brackets and its function name get a colour by nesting depth, and the pair of the bracket next to the cursor is highlighted. A bracket without a pair is red. Inputs and other variables are <strong>bold</strong>, parameter names <em>italic</em>. The same colours are used on the series Tasks tab and in the calculation steps.</p>
+<h3>Count check</h3>
+<p>A scoring sheet often has a column per point value (e.g. 0, 0.5 and 1 p), and the judge writes in each how many items got that value. The points are calculated from the counts, e.g. the points formula <code>0.5*b+c</code>. To check each sheet as it is entered:</p>
+<ul>
+  <li>Add an <strong>input for the 0-point column</strong> too, in its place on the sheet (usually first). An input that no formula uses is allowed and does not affect the points; it is there so that the results office keeps its place in the columns.</li>
+  <li>Tick <strong>Count column</strong> for these inputs, and give the sub-task the <strong>Expected total count</strong>, e.g. 12 when the sheet has 12 items. Leave other inputs (times, bonus points) unticked.</li>
+</ul>
+<p>When all of a patrol's count columns have been entered, they must add up to the expected total. Otherwise its row is highlighted in result entry right away, with e.g. <em>Counts total 11, expected 12</em> at the end of the row: the sheet was miscounted or a number went into the wrong column. A count that is not a whole number (e.g. 0.5) is an error too. The check never changes points. An empty total = no check.</p>
 <h3>Check before saving</h3>
 <p><strong>Preview points</strong> calculates the points of every patrol with the results entered so far, next to the current points, without saving. Changed rows are highlighted. A formula with an error cannot be saved.</p>
 <p>Removing a sub-task or an input deletes its entered values; you are asked to confirm first. A task's results are shown only after it has been marked as checked on its entry page.</p>

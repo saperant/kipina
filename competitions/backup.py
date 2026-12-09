@@ -2,7 +2,7 @@
 
 The file is Django's XML serialisation of old Kipa's ``tupa`` models, so it
 can be restored in Kipinä *and* in old Kipa. Kipinä-only data (test patrols,
-checkpoints, links of tasks to checkpoints, hidden tasks) is added as
+checkpoints, links of tasks to checkpoints, hidden tasks, count checks) is added as
 ``<kipina-object model="kipina.…">`` elements (also the competition's
 settings that old Kipa lacks, ``kipina.asetukset``): Django's XML deserializer
 (old Kipa's importer) reads only ``<object>`` elements and would reject
@@ -18,6 +18,8 @@ import base64
 import json
 import re
 from xml.sax.saxutils import XMLGenerator
+
+from django.db.models import Q
 
 from .models import (
     Checkpoint,
@@ -92,6 +94,11 @@ def template_json(template):
                 "formula": st.formula,
                 "parameters": [[p.name, p.value] for p in st.parameters.order_by("pk")],
                 "inputs": [[i.name, i.kind, i.label] for i in st.inputs.order_by("name", "pk")],
+                # the count check (count_check): the total and the count columns' indexes
+                "expected_count": st.expected_count,
+                "counted": [
+                    index for index, i in enumerate(st.inputs.order_by("name", "pk")) if i.counted
+                ],
             }
         )
     return json.dumps(
@@ -154,6 +161,33 @@ def _write_checkpoints(w, competition, series_ids):
                 ("oma_arvostelu", "BooleanField", t.own_scoring),
                 ("piilotettu", "BooleanField", t.hidden),
                 ("lahteet", "TextField", _sources(t, subtask_index, input_index)),
+            ],
+            element="kipina-object",
+        )
+
+
+def _write_count_checks(w, series_ids):
+    """Series sub-tasks' count checks (``kipina.lukumaarat``): the expected
+    total and the count columns (a JSON list of input pks)."""
+    subtasks = (
+        SubTask.objects.filter(task__series__in=series_ids)
+        .filter(Q(expected_count__isnull=False) | Q(inputs__counted=True))
+        .distinct()
+        .prefetch_related("inputs")
+        .order_by("pk")
+    )
+    for st in subtasks:
+        w.object(
+            "kipina.lukumaarat",
+            st.pk,
+            [
+                ("osa_tehtava", "FK:tupa.osatehtava", st.pk),
+                ("odotettu", "IntegerField", st.expected_count),
+                (
+                    "sarakkeet",
+                    "TextField",
+                    json.dumps(sorted(i.pk for i in st.inputs.all() if i.counted)),
+                ),
             ],
             element="kipina-object",
         )
@@ -384,6 +418,7 @@ def export_xml(competition, stream):
             element="kipina-object",
         )
     _write_checkpoints(w, competition, series_ids)
+    _write_count_checks(w, series_ids)
     _write_instruction_files(w, competition, series_ids)
     _write_rankings(w, competition, series_ids)
     w.text("\n")

@@ -187,6 +187,15 @@ class SubTaskForm(forms.Form):
         required=False,
     )
     correct = forms.CharField(label=gettext_lazy("Correct answer"), required=False)
+    expected_count = forms.IntegerField(
+        label=gettext_lazy("Expected total count"),
+        required=False,
+        min_value=1,
+        help_text=gettext_lazy(
+            "Count check: the count columns must add up to this for every patrol, e.g. the "
+            "number of items on the sheet. Empty = no check. Doesn't affect points."
+        ),
+    )
     remove = forms.BooleanField(label=gettext_lazy("Remove this sub-task"), required=False)
 
     def data_object(self):
@@ -204,6 +213,7 @@ class SubTaskForm(forms.Form):
             zero_value=d.get("zero_value", ""),
             estimate=d.get("estimate", False),
             correct=d.get("correct", ""),
+            expected_count=d.get("expected_count"),
         )
 
 
@@ -220,6 +230,15 @@ class InputForm(forms.Form):
         choices=InputDefinition.KINDS,
         widget=forms.Select(attrs={"aria-label": gettext_lazy("Type")}),
     )
+    counted = forms.BooleanField(
+        label=gettext_lazy("Count column"),
+        required=False,
+        widget=forms.CheckboxInput(attrs={"aria-label": gettext_lazy("Count column")}),
+    )
+
+    def data_object(self):
+        d = self.cleaned_data
+        return te.InputData(d.get("id"), d["kind"], d["label"], d.get("counted", False))
 
 
 def _initial(data):
@@ -236,6 +255,7 @@ def _initial(data):
         "zero_value": data.zero_value,
         "estimate": data.estimate,
         "correct": data.correct,
+        "expected_count": data.expected_count,
     }
 
 
@@ -257,7 +277,13 @@ def _blocks_from_data(items, removed=(), extra_rows=None):
                 "form": SubTaskForm(prefix=f"s{i}", initial=initial),
                 "inputs": [
                     InputForm(
-                        prefix=f"s{i}-i{j}", initial={"id": r.id, "kind": r.kind, "label": r.label}
+                        prefix=f"s{i}-i{j}",
+                        initial={
+                            "id": r.id,
+                            "kind": r.kind,
+                            "label": r.label,
+                            "counted": r.counted,
+                        },
                     )
                     for j, r in enumerate(rows)
                 ],
@@ -299,7 +325,7 @@ def _post_items(blocks):
             if form.cleaned_data.get("remove"):
                 removed.add(i)
         data.inputs = [
-            te.InputData(f.cleaned_data.get("id"), f.cleaned_data["kind"], f.cleaned_data["label"])
+            f.data_object()
             for f in block["inputs"]
             if f.is_valid() and (f.cleaned_data["label"].strip() or f.cleaned_data.get("id"))
         ]
@@ -376,8 +402,12 @@ def _mapped(prepared, mapping):
     """``prepared`` with the template's input ids replaced by a linked task's."""
     result = []
     for block, old, stored, params, name in prepared:
-        inputs = [te.InputData(mapping.get(i.id), i.kind, i.label) for i in stored.inputs]
-        copy = te.Stored(stored.kind, stored.formula, stored.parameters, False, inputs)
+        inputs = [
+            te.InputData(mapping.get(i.id), i.kind, i.label, i.counted) for i in stored.inputs
+        ]
+        copy = te.Stored(
+            stored.kind, stored.formula, stored.parameters, False, inputs, stored.expected_count
+        )
         result.append((block, old, copy, params, name))
     return result
 
@@ -418,7 +448,7 @@ def _process(request, competition, access, series, task, checkpoint=None):
         extra = {}
         if action == "add-subtask":
             items.append(te.SubTaskData())
-        else:
+        elif action.startswith("add-inputs-"):
             suffix = action.removeprefix("add-inputs-")
             if suffix.isdigit():
                 extra[int(suffix)] = 3
@@ -443,10 +473,7 @@ def _process(request, competition, access, series, task, checkpoint=None):
         if form.cleaned_data.get("remove"):
             continue
         data = form.data_object()
-        data.inputs = [
-            te.InputData(f.cleaned_data.get("id"), f.cleaned_data["kind"], f.cleaned_data["label"])
-            for f in input_forms
-        ]
+        data.inputs = [f.data_object() for f in input_forms]
         old = existing.get(data.id)
         if data.id is not None and old is None:
             data.id = None  # not this task's sub-task: treat as new
@@ -564,6 +591,7 @@ def _save(task_form, series, prepared, checkpoint=None):
         subtask.name = name
         subtask.kind = stored.kind
         subtask.formula = stored.formula
+        subtask.expected_count = stored.expected_count
         subtask.save()
         kept.append(subtask.pk)
         # parameters: rewrite in order (order matters for substitution)
@@ -580,6 +608,7 @@ def _save(task_form, series, prepared, checkpoint=None):
             definition.name = te.NAMES[index]
             definition.kind = item.kind
             definition.label = item.label
+            definition.counted = item.counted
             definition.save()
             keep_inputs.append(definition.pk)
         subtask.inputs.exclude(pk__in=keep_inputs).delete()
@@ -804,7 +833,12 @@ def copy_task(task, target):
         InputDefinition.objects.bulk_create(
             [
                 InputDefinition(
-                    subtask=subtask, name=i.name, kind=i.kind, label=i.label, source_id=i.source_id
+                    subtask=subtask,
+                    name=i.name,
+                    kind=i.kind,
+                    label=i.label,
+                    counted=i.counted,
+                    source_id=i.source_id,
                 )
                 for i in inputs
             ]

@@ -532,6 +532,11 @@ class SubTask(models.Model):
     name = models.CharField(_("name"), max_length=20)
     kind = models.CharField(_("type"), max_length=10, blank=True)
     formula = models.TextField(_("formula"), blank=True)
+    #: Count check (Kipinä only): the sub-task's count columns (inputs with
+    #: ``counted``) must add up to this for every patrol, e.g. the 12 items
+    #: of a scoring sheet with a column per point value. Empty = no check.
+    #: Never affects points (see competitions.count_check).
+    expected_count = models.PositiveIntegerField(_("expected total count"), null=True, blank=True)
     # In a task linked to a checkpoint: the template's sub-task this copies.
     source = models.ForeignKey(
         "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="copies"
@@ -572,6 +577,8 @@ class InputDefinition(models.Model):
     name = models.CharField(_("name"), max_length=20)
     kind = models.CharField(_("type"), max_length=10, choices=KINDS, default="piste")
     label = models.CharField(_("description"), max_length=255, blank=True)
+    #: A count column: added up for the sub-task's ``expected_count`` check.
+    counted = models.BooleanField(_("count column"), default=False)
     # In a task linked to a checkpoint: the template's input this copies.
     source = models.ForeignKey(
         "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="copies"

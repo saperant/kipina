@@ -170,3 +170,47 @@ def test_save_status_follows_typing_saving_and_failures(entry_page):
     expect(page.locator("#request-error")).to_be_visible()
     expect(status).to_have_attribute("data-state", "failed")
     expect(status).to_contain_text("Tallennus epäonnistui")
+
+
+def test_count_check_warns_live_when_a_row_does_not_add_up(live_server, page):
+    from competitions.models import (
+        Competition,
+        InputDefinition,
+        Membership,
+        Patrol,
+        Role,
+        Series,
+        SubTask,
+        Task,
+    )
+
+    user = get_user_model().objects.create_user("judge", password="pw-For-tests-123")
+    competition = Competition.objects.create(name="K", slug="k", created_by=user)
+    Membership.objects.create(competition=competition, user=user, role=Role.OWNER)
+    series = Series.objects.create(competition=competition, name="S")
+    Patrol.objects.create(series=series, number=1, name="P")
+    task = Task.objects.create(series=series, number=1, name="Ensiapu", formula="ss")
+    subtask = SubTask.objects.create(
+        task=task, name="a", kind="pk", formula="0.5*b+c", expected_count=12
+    )
+    for name in "abc":
+        InputDefinition.objects.create(subtask=subtask, name=name, label=name, counted=True)
+    page.goto(f"{live_server.url}/accounts/login/")
+    page.fill("#id_username", "judge")
+    page.fill("#id_password", "pw-For-tests-123")
+    page.click("main button[type=submit]")
+    page.goto(f"{live_server.url}/c/k/enter/{task.pk}/")
+
+    inputs = grid_inputs(page)
+    inputs.nth(0).focus()
+    for value in ("1", "4", "6"):  # 0 p, 0.5 p and 1 p items: 11, not 12
+        page.keyboard.type(value)
+        page.keyboard.press("Tab")
+    warning = page.locator("td.counts-mismatch")
+    expect(warning).to_contain_text("11")
+    expect(page.locator("#check-status .badge-warn")).to_be_visible()
+    inputs.nth(0).focus()
+    page.keyboard.type("2")
+    page.keyboard.press("Enter")
+    expect(warning).to_have_count(0)
+    expect(page.locator("#check-status .badge-warn")).to_have_count(0)

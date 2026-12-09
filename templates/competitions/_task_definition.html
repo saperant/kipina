@@ -5,7 +5,8 @@
   {% for subtask in task.subtasks.all %}
     <tr>
       <td>{{ subtask.name }}{% if subtask.kind %} <small class="muted">({{ subtask.kind }})</small>{% endif %}</td>
-      <td>{% for input in subtask.inputs.all %}<div><code>{{ input.name }}</code> {{ input.label }} <small class="muted">({{ input.get_kind_display }})</small></div>{% endfor %}</td>
+      <td>{% for input in subtask.inputs.all %}<div><code>{{ input.name }}</code> {{ input.label }} <small class="muted">({{ input.get_kind_display }}{% if input.counted %}, {% translate "count column" %}{% endif %})</small></div>{% endfor %}
+        {% if subtask.expected_count %}<div><small class="muted">{% blocktranslate with n=subtask.expected_count %}Count columns add up to {{ n }}{% endblocktranslate %}</small></div>{% endif %}</td>
       <td><code class="formula" data-parameters="{% for p in subtask.parameters.all %}{{ p.name }} {% endfor %}">{{ subtask.formula }}</code>
         {% if subtask.parameters.all %}<details><summary><small>{% translate "Parameters" %}</small></summary>
           {% for p in subtask.parameters.all %}<div><small><code class="formula" data-parameter-list>{{ p.name }} = {{ p.value }}</code></small></div>{% endfor %}

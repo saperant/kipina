@@ -7,6 +7,8 @@
 * Without JavaScript the grid is an ordinary form with a Save button.
 * Double entry: the same grid in "second entry" mode stores verification
   values; cells whose two entries disagree are highlighted.
+* Count check (``count_check``): a row whose count columns don't add up to
+  the expected total gets a warning, in the entry being shown.
 """
 
 from collections import defaultdict
@@ -21,7 +23,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from . import audit, checking, entry, instructions
+from . import audit, checking, count_check, entry, instructions
 from .access import Perm
 from .cache import bump_data_version
 from .checking import expected
@@ -66,13 +68,44 @@ def _cell(patrol, definition, row, mode, *, typed=None, error=None, conflict=Fal
     }
 
 
-def _check_context(competition, task, *, refresh=False):
+def _count_warnings(task, mode):
+    """The count check's warning per patrol pk, for the rows that don't add up.
+
+    Only in the entry being shown (``mode``) and for patrols expected to have
+    values (not dropped out)."""
+    task_rules = count_check.rules(task)
+    if not task_rules:
+        return {}
+    values = {
+        (patrol_id, definition_id): value
+        for patrol_id, definition_id, value in InputValue.objects.filter(
+            definition__subtask__task=task
+        ).values_list("patrol_id", "definition_id", mode)
+    }
+    warnings = {}
+    for patrol in task.series.patrols.all():
+        if not expected(patrol, task):
+            continue
+        found = count_check.mismatches(task_rules, lambda pk, p=patrol.pk: values.get((p, pk)))
+        if found:
+            warnings[patrol.pk] = count_check.row_text(found, task_rules)
+    return warnings
+
+
+def _check_context(competition, task, mode="value", *, refresh=False, warnings=None):
     """The task's checked state for the page (``_entry_check.html``); in
-    double-entry mode also what is still missing before it is checked."""
+    double-entry mode also what is still missing before it is checked, and
+    the rows whose counts don't add up (``warnings``: ``_count_warnings``)."""
     if refresh:
         task.verified = Task.all_objects.values_list("verified", flat=True).get(pk=task.pk)
     double = competition.entry_mode == EntryMode.DOUBLE
-    return {"double_entry": double, "check": checking.task_counts(task) if double else None}
+    if warnings is None:
+        warnings = _count_warnings(task, mode)
+    return {
+        "double_entry": double,
+        "check": checking.task_counts(task) if double else None,
+        "count_mismatches": len(warnings),
+    }
 
 
 def _score_cells(competition, task):
@@ -108,7 +141,8 @@ def task_entry(request, competition, access, task_pk):
         return _save_form(request, competition, access, task, mode)
 
     columns = _columns(task)
-    grid = _grid(competition, task, columns, mode)
+    warnings = _count_warnings(task, mode)
+    grid = _grid(competition, task, columns, mode, warnings)
     tasks = [t for t in task.series.tasks.all() if access.can_enter_task(t)]
     index = [t.pk for t in tasks].index(task.pk)
     all_series = list(competition.series.all())
@@ -131,10 +165,11 @@ def task_entry(request, competition, access, task_pk):
             "columns": columns,
             "grid": grid,
             "mode": mode,
+            "count_check": bool(count_check.rules(task)),
             # in double-entry mode the task is checked automatically
             "can_verify": access.can(Perm.EDIT_SETUP)
             and competition.entry_mode != EntryMode.DOUBLE,
-            **_check_context(competition, task),
+            **_check_context(competition, task, mode, warnings=warnings),
             "previous_task": tasks[index - 1] if index > 0 else None,
             "next_task": tasks[index + 1] if index + 1 < len(tasks) else None,
             "previous_series_task": first_task(all_series[series_index - 1])
@@ -148,8 +183,9 @@ def task_entry(request, competition, access, task_pk):
     )
 
 
-def _grid(competition, task, columns, mode):
-    """Rows of the entry grid: the patrol, its cells, its score and whether it dropped out."""
+def _grid(competition, task, columns, mode, warnings):
+    """Rows of the entry grid: the patrol, its cells, its score, whether it
+    dropped out and its count check warning (``_count_warnings``)."""
     rows_by_key = {
         (v.patrol_id, v.definition_id): v
         for v in InputValue.objects.filter(definition__subtask__task=task)
@@ -163,6 +199,7 @@ def _grid(competition, task, columns, mode):
             ],
             "score": scores.get(patrol.pk),
             "dropped": not expected(patrol, task),
+            "counts": warnings.get(patrol.pk, ""),
         }
         for patrol in task.series.patrols.all()
     ]
@@ -220,12 +257,14 @@ def entry_changes(request, competition, access, task_pk):
         return HttpResponse(status=204)
     mode = _mode(request)
     columns = _columns(task)
+    warnings = _count_warnings(task, mode)
     context = {
         "competition": competition,
         "task": task,
         "mode": mode,
-        "grid": _grid(competition, task, columns, mode),
-        **_check_context(competition, task, refresh=True),
+        "grid": _grid(competition, task, columns, mode, warnings),
+        "count_check": bool(count_check.rules(task)),
+        **_check_context(competition, task, mode, refresh=True, warnings=warnings),
     }
     return HttpResponse(render_to_string("competitions/_entry_changes.html", context, request))
 
@@ -348,6 +387,7 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
         )
     competition.refresh_from_db(fields=["data_version"])
     score = _score_cells(competition, task).get(patrol.pk)
+    warnings = _count_warnings(task, mode)
     messages_by_outcome = {
         "saved": _dropped_out_text(patrol, task)
         if cell.get("dropped_out")
@@ -372,7 +412,9 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
             "status": messages_by_outcome[outcome],
             "outcome": outcome,
             "saved": outcome == "saved",
-            **_check_context(competition, task, refresh=True),
+            "count_check": bool(count_check.rules(task)),
+            "counts": warnings.get(patrol.pk, ""),
+            **_check_context(competition, task, mode, refresh=True, warnings=warnings),
         },
         request=request,
     )

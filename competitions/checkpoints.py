@@ -123,12 +123,14 @@ def sync(task, template=None, parts=None):
         subtask = existing.pop(source.pk, None)
         if subtask is None:
             subtask = SubTask(task=task, source=source)
-        changed = (subtask.name, subtask.kind, subtask.formula) != (
+        changed = (subtask.name, subtask.kind, subtask.formula, subtask.expected_count) != (
             source.name,
             source.kind,
             source.formula,
+            source.expected_count,
         )
         subtask.name, subtask.kind, subtask.formula = source.name, source.kind, source.formula
+        subtask.expected_count = source.expected_count
         if changed or subtask.pk is None:
             subtask.save()
         kept.append(subtask.pk)
@@ -141,16 +143,12 @@ def sync(task, template=None, parts=None):
         keep_inputs = []
         for item in inputs:
             definition = old_inputs.get(item.pk) or InputDefinition(subtask=subtask, source=item)
-            if definition.pk is None or (definition.name, definition.kind, definition.label) != (
-                item.name,
-                item.kind,
-                item.label,
+            fields = ("name", "kind", "label", "counted")
+            if definition.pk is None or any(
+                getattr(definition, f) != getattr(item, f) for f in fields
             ):
-                definition.name, definition.kind, definition.label = (
-                    item.name,
-                    item.kind,
-                    item.label,
-                )
+                for f in fields:
+                    setattr(definition, f, getattr(item, f))
                 definition.save()
             keep_inputs.append(definition.pk)
         subtask.inputs.exclude(pk__in=keep_inputs).delete()
@@ -221,7 +219,8 @@ def signature(task):
                 st.kind,
                 st.formula,
                 tuple((p.name, p.value) for p in st.parameters.all()),
-                tuple((i.name, i.kind, i.label) for i in st.inputs.all()),
+                tuple((i.name, i.kind, i.label, i.counted) for i in st.inputs.all()),
+                st.expected_count,
             )
             for st in task.subtasks.all()
         ),
@@ -242,14 +241,20 @@ def _copy_definition(task, checkpoint):
     )
     for subtask in task.subtasks.all():
         copy = SubTask.objects.create(
-            task=template, name=subtask.name, kind=subtask.kind, formula=subtask.formula
+            task=template,
+            name=subtask.name,
+            kind=subtask.kind,
+            formula=subtask.formula,
+            expected_count=subtask.expected_count,
         )
         Parameter.objects.bulk_create(
             [Parameter(subtask=copy, name=p.name, value=p.value) for p in subtask.parameters.all()]
         )
         InputDefinition.objects.bulk_create(
             [
-                InputDefinition(subtask=copy, name=i.name, kind=i.kind, label=i.label)
+                InputDefinition(
+                    subtask=copy, name=i.name, kind=i.kind, label=i.label, counted=i.counted
+                )
                 for i in subtask.inputs.all()
             ]
         )
