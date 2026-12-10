@@ -403,13 +403,14 @@ class Selection(models.Model):
 
 
 class Checkpoint(models.Model):
-    """A checkpoint (rasti): a task defined once for the whole competition.
+    """A task template (tehtäväpohja): a task defined once for the competition.
 
-    The definition (name, formula, sub-tasks, inputs) is a *template* task
-    without a series. Series tasks linked to the checkpoint are kept as
-    copies of it (checkpoints.sync), so results, entry and backups work on
-    series tasks as before. The number is administrative (planning, sheets);
-    each series has its own order of tasks.
+    The UI calls this a task template; "rasti" (checkpoint) there means only
+    the place, the optional ``number``. The definition (name, formula,
+    sub-tasks, inputs) is a *template* task without a series. Series tasks
+    linked to it are kept as copies of it (checkpoints.sync), so results,
+    entry and backups work on series tasks as before. Each series has its
+    own order of tasks.
     """
 
     competition = models.ForeignKey(
@@ -418,21 +419,18 @@ class Checkpoint(models.Model):
         related_name="checkpoints",
         verbose_name=_("competition"),
     )
-    number = models.PositiveIntegerField(_("checkpoint number"))
+    # The place (rasti) where the task is done, if the competition numbers
+    # them; several tasks can be done at the same checkpoint.
+    number = models.PositiveIntegerField(_("checkpoint number"), null=True, blank=True)
 
     class Meta:
-        verbose_name = _("checkpoint")
-        verbose_name_plural = _("checkpoints")
-        ordering = ["number", "pk"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["competition", "number"], name="checkpoint_number_unique"
-            ),
-        ]
+        verbose_name = _("task template")
+        verbose_name_plural = _("task templates")
+        ordering = [models.F("number").asc(nulls_last=True), "pk"]
 
     def __str__(self):
         template = self.template
-        return f"{self.number}. {template.name if template else ''}"
+        return template.name if template else ""
 
     @property
     def template(self):
@@ -471,12 +469,12 @@ class Task(models.Model):
         null=True,
         blank=True,
         related_name="tasks",
-        verbose_name=_("checkpoint"),
+        verbose_name=_("task template"),
     )
     own_scoring = models.BooleanField(
         _("own scoring in this series"),
         default=False,
-        help_text=_("The checkpoint's scoring is not used in this series."),
+        help_text=_("The task template's scoring is not used in this series."),
     )
     hidden = models.BooleanField(
         _("hidden"), default=False, help_text=_("Kept with its results but not used.")

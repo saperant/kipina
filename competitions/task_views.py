@@ -19,7 +19,6 @@ from .decorators import competition_view
 from .instruction_views import instructions_context
 from .models import (
     SHORT_NAME_RECOMMENDED,
-    Checkpoint,
     InputDefinition,
     InputValue,
     Parameter,
@@ -70,7 +69,7 @@ class TaskForm(forms.ModelForm):
             # a checkpoint's task with own scoring: the rest follows the checkpoint
             for name in checkpoints.FOLLOWED:
                 self.fields[name].disabled = True
-                self.fields[name].help_text = _("Set on the checkpoint.")
+                self.fields[name].help_text = _("Set in the task template.")
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
@@ -85,7 +84,7 @@ class TaskForm(forms.ModelForm):
                 checkpoint__competition=self.checkpoint.competition, series=None
             ).exclude(pk=self.instance.pk)
             if any(checkpoints.name_key(t.name) == key for t in others):
-                raise forms.ValidationError(_("Another checkpoint already has this name."))
+                raise forms.ValidationError(_("Another task template already has this name."))
             if self.checkpoint.pk:
                 clash = checkpoints.name_conflicts(self.checkpoint, name)
                 if clash:
@@ -121,26 +120,22 @@ class TaskForm(forms.ModelForm):
 
 
 class TemplateForm(TaskForm):
-    """A checkpoint's definition: the task fields and the checkpoint number."""
+    """A task template: the task fields and the optional checkpoint (place) number."""
 
     checkpoint_number = forms.IntegerField(
-        label=gettext_lazy("Checkpoint number"),
+        label=gettext_lazy("Checkpoint"),
         min_value=1,
-        help_text=gettext_lazy("For planning and checkpoint papers. Series have their own order."),
+        required=False,
+        help_text=gettext_lazy(
+            "Optional: the number of the checkpoint where the task is done, for planning and "
+            "checkpoint papers. A checkpoint can have several tasks."
+        ),
     )
-    field_order = ["checkpoint_number"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.checkpoint is not None and not self.is_bound:
             self.initial.setdefault("checkpoint_number", self.checkpoint.number)
-
-    def clean_checkpoint_number(self):
-        number = self.cleaned_data["checkpoint_number"]
-        others = Checkpoint.objects.filter(competition=self.checkpoint.competition, number=number)
-        if others.exclude(pk=self.checkpoint.pk).exists():
-            raise forms.ValidationError(_("Another checkpoint has this number."))
-        return number
 
 
 class SubTaskForm(forms.Form):
@@ -662,7 +657,7 @@ def _process(request, competition, access, series, task, checkpoint=None):
             checkpoints.sync_all(checkpoint)
     bump_data_version(competition)
     if checkpoint is not None:
-        messages.success(request, _("Checkpoint %(name)s saved.") % {"name": task.name})
+        messages.success(request, _("Task template %(name)s saved.") % {"name": task.name})
         if action == "save-new":
             return redirect("competitions:checkpoint_create", slug=competition.slug)
         return redirect(
@@ -777,13 +772,13 @@ def task_scoring(request, competition, access, task_pk):
                     "competition": competition,
                     "access": access,
                     "object": task,
-                    "heading": _("Use the checkpoint's scoring again?"),
+                    "heading": _("Use the task template's scoring again?"),
                     "warning": _(
-                        "This deletes %(count)s entered values of inputs the checkpoint "
+                        "This deletes %(count)s entered values of inputs the task template "
                         "does not have."
                     )
                     % {"count": lost},
-                    "button": _("Delete the values and use the checkpoint's scoring"),
+                    "button": _("Delete the values and use the task template's scoring"),
                     "fields": {"own": "0", "confirm_delete": "1"},
                 },
             )
@@ -796,7 +791,7 @@ def task_scoring(request, competition, access, task_pk):
     if own:
         messages.success(request, _("The task now has its own scoring in this series."))
     else:
-        messages.success(request, _("The task follows the checkpoint's scoring again."))
+        messages.success(request, _("The task follows the task template's scoring again."))
     return redirect("competitions:task_edit", slug=competition.slug, task_pk=task.pk)
 
 

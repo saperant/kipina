@@ -167,18 +167,23 @@ its members and access codes. Task limits of codes and judge memberships
 (hidden tasks included) are relinked by series and task name: a code with a
 missing task is revoked, a judge stays limited to the tasks found.
 
-## Checkpoints and routes (`competitions/checkpoints.py`)
+## Task templates and task order (`competitions/checkpoints.py`)
 
 Old Kipa has only series tasks: each series defines its own copy of every
 task, and the order number (`jarjestysnro`) is the only numbering. In a real
-competition the checkpoints (*rastit*) are the same for all series, have
-their own administrative numbers, and series visit them in different orders
-(to avoid queues), not all series visiting every checkpoint.
+competition the tasks are the same for all series, and series do them in
+different orders (to avoid queues), not all series doing every task.
 
-* `Checkpoint` (competition, `number`). Its definition is a **template
-  task**: a `Task` with `series = NULL` and `checkpoint` set (one per
-  checkpoint, a partial unique constraint), edited with the normal task
-  editor (`TemplateForm`).
+* `Checkpoint` (competition, `number`), shown to users as a **task
+  template** (*tehtäväpohja*). The code name is historical: one
+  `Checkpoint` holds exactly one task, so calling it *rasti* in the UI read
+  as a new name for a task and confused users of old Kipa. Its optional
+  `number` is the place (*rasti*) where the task is done; several templates
+  can share it (no unique constraint since migration 0023). Kipa imports
+  and *Make task templates of the tasks* leave it empty.
+* Its definition is a **template task**: a `Task` with `series = NULL` and
+  `checkpoint` set (one per checkpoint, a partial unique constraint),
+  edited with the normal task editor (`TemplateForm`).
 * Series tasks stay as they were, so the scoring engine, result entry,
   backups and the old Kipa format are unchanged. A series task linked to a
   checkpoint (`Task.checkpoint`) is kept as a **copy** of the template by

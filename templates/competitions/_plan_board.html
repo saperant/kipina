@@ -3,16 +3,16 @@
   {% if not columns %}<p class="muted">{% translate "Add series first." %}</p>{% endif %}
   <div class="plan-grid">
     <section class="plan-column plan-palette" aria-labelledby="plan-palette-title">
-      <h2 id="plan-palette-title">{% translate "Checkpoints" %}</h2>
+      <h2 id="plan-palette-title">{% translate "Task templates" %}</h2>
       <ol class="plan-list" data-palette>
         {% for checkpoint in palette %}
         <li class="plan-card" data-item="c{{ checkpoint.pk }}" data-checkpoint="{{ checkpoint.pk }}">
-          <span class="cp-number">{{ checkpoint.number }}</span>
+          {% if checkpoint.number %}<span class="cp-number" title="{% translate 'Checkpoint' %}">{{ checkpoint.number }}</span>{% endif %}
           <a href="{% url 'competitions:checkpoint_edit' slug=competition.slug checkpoint_pk=checkpoint.pk %}" class="plan-name" title="{{ checkpoint.template.name }}">{{ checkpoint.template.name }}</a>
-          <small class="muted plan-usage" title="{% translate 'Series that visit the checkpoint' %}">{{ checkpoint.used_in|length }}/{{ columns|length }}</small>
+          <small class="muted plan-usage" title="{% translate 'Series that have the task' %}">{{ checkpoint.used_in|length }}/{{ columns|length }}</small>
         </li>
         {% empty %}
-        <li class="muted plan-empty">{% translate "No checkpoints yet." %}</li>
+        <li class="muted plan-empty">{% translate "No task templates yet." %}</li>
         {% endfor %}
       </ol>
       <p class="plan-hint muted"><small>{% translate "Drag a task back here to remove it from its series." %}</small></p>
@@ -28,7 +28,7 @@
         <li class="plan-card{% if task.checkpoint_id is None %} plan-own{% endif %}{% if task.hidden %} plan-card-hidden{% endif %}" data-item="t{{ task.pk }}"{% if task.checkpoint_id %} data-checkpoint="{{ task.checkpoint_id }}"{% endif %}>
           <span class="task-number">{{ task.number }}.</span>
           <a href="{% url 'competitions:task_edit' slug=competition.slug task_pk=task.pk %}" class="plan-name" title="{{ task.name }}{% if task.hidden %} ({% translate 'hidden' %}){% endif %}">{% if task.hidden %}<s>{{ task.name }}</s><span class="visually-hidden"> ({% translate "hidden" %})</span>{% else %}{{ task.name }}{% endif %}</a>
-          <span class="plan-marks">{% if task.has_results %}<small class="plan-results" title="{% translate 'Has results: removing hides it' %}" aria-label="{% translate 'Has results' %}">●</small>{% endif %}{% if task.own_scoring %}<small class="plan-own-scoring" title="{% translate 'Own scoring in this series' %}" aria-label="{% translate 'Own scoring in this series' %}">*</small>{% endif %}{% if task.checkpoint %}<small class="cp-number" title="{% translate 'Checkpoint' %}">{{ task.checkpoint.number }}</small>{% else %}<small class="badge" title="{% translate 'Not a checkpoint task: edited in the series' %}">{% translate "own" %}</small>{% endif %}</span>
+          <span class="plan-marks">{% if task.has_results %}<small class="plan-results" title="{% translate 'Has results: removing hides it' %}" aria-label="{% translate 'Has results' %}">●</small>{% endif %}{% if task.own_scoring %}<small class="plan-own-scoring" title="{% translate 'Own scoring in this series' %}" aria-label="{% translate 'Own scoring in this series' %}">*</small>{% endif %}{% if task.checkpoint %}{% if task.checkpoint.number %}<small class="cp-number" title="{% translate 'Checkpoint' %}">{{ task.checkpoint.number }}</small>{% endif %}{% else %}<small class="badge" title="{% translate 'Not from a task template: edited in the series' %}">{% translate "own" %}</small>{% endif %}</span>
           <form method="post" action="{{ plan_url }}" hx-post="{{ plan_url }}" class="plan-buttons">
             {% csrf_token %}<input type="hidden" name="series" value="{{ series.pk }}"><input type="hidden" name="task" value="{{ task.pk }}">
             <button type="submit" name="move" value="up" class="link" title="{% translate 'Move up' %}" aria-label="{% blocktranslate with name=task.name %}Move {{ name }} up{% endblocktranslate %}"{% if forloop.first %} disabled{% endif %}>↑</button>
@@ -42,8 +42,8 @@
       {% if column.addable %}
       <form method="post" action="{{ plan_url }}" hx-post="{{ plan_url }}" class="plan-add">
         {% csrf_token %}<input type="hidden" name="series" value="{{ series.pk }}">
-        <select name="add" aria-label="{% blocktranslate with name=series.name %}Checkpoint to add to {{ name }}{% endblocktranslate %}">
-          {% for checkpoint in column.addable %}<option value="{{ checkpoint.pk }}">{{ checkpoint.number }}. {{ checkpoint.template.name }}</option>{% endfor %}
+        <select name="add" aria-label="{% blocktranslate with name=series.name %}Task to add to {{ name }}{% endblocktranslate %}">
+          {% for checkpoint in column.addable %}<option value="{{ checkpoint.pk }}">{{ checkpoint.template.name }}{% if checkpoint.number %} ({% translate "checkpoint" %} {{ checkpoint.number }}){% endif %}</option>{% endfor %}
         </select>
         <button type="submit" class="secondary outline small">{% translate "Add" %}</button>
       </form>

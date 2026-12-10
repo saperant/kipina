@@ -230,8 +230,7 @@ class PatrolForm(forms.ModelForm):
                 empty_label=None,
                 required=False,
                 help_text=_(
-                    "Moving keeps the number. Results move to the same checkpoints or "
-                    "tasks of the new series."
+                    "Moving keeps the number. Results move to the same tasks of the new series."
                 ),
             )
             self.fields["confirm_move"] = forms.BooleanField(

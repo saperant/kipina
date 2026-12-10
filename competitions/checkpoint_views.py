@@ -55,7 +55,7 @@ def checkpoint_list(request, competition, access):
 
 @competition_view(Perm.EDIT_SETUP)
 def checkpoint_create(request, competition, access):
-    checkpoint = Checkpoint(competition=competition, number=checkpoints.next_number(competition))
+    checkpoint = Checkpoint(competition=competition)
     if request.method == "POST":
         return _process(request, competition, access, None, None, checkpoint)
     form = TemplateForm(initial={"formula": "ss"}, checkpoint=checkpoint)
@@ -97,7 +97,7 @@ def checkpoint_delete(request, competition, access, checkpoint_pk):
             checkpoint.template.delete()
             checkpoint.delete()  # tasks with results are unlinked (SET_NULL)
         bump_data_version(competition)
-        messages.success(request, _("Checkpoint %(name)s deleted.") % {"name": name})
+        messages.success(request, _("Task template %(name)s deleted.") % {"name": name})
         return redirect("competitions:checkpoint_list", slug=competition.slug)
     kept = [t for t in linked if t.pk in with_results]
     if kept:
@@ -129,7 +129,7 @@ def checkpoints_from_tasks(request, competition, access):
         count = checkpoints.from_existing_tasks(competition)
         bump_data_version(competition)
         messages.success(
-            request, _("Made %(count)s checkpoints of the series' tasks.") % {"count": count}
+            request, _("Made %(count)s task templates of the series' tasks.") % {"count": count}
         )
     return redirect("competitions:checkpoint_list", slug=competition.slug)
 

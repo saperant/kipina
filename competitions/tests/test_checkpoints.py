@@ -149,13 +149,51 @@ def test_checkpoint_preview_shows_each_series(setup, client):
     assert previews[0]["rows"][0][2] == 4
 
 
+def test_checkpoint_number_is_optional_and_can_be_shared(setup, client):
+    """The number is the place (rasti); several task templates can share it."""
+    competition, checkpoint, a, b = setup
+    response = client.post(url("checkpoint_create", competition), checkpoint_data("Kartta", ""))
+    assert response.status_code == 302
+    kartta = Checkpoint.objects.get(tasks__name="Kartta", tasks__series=None)
+    assert kartta.number is None
+    response = client.post(url("checkpoint_create", competition), checkpoint_data("Solmut", "5"))
+    assert response.status_code == 302
+    assert competition.checkpoints.filter(number=5).count() == 2
+    # numbered ones first, then those without a number
+    assert list(competition.checkpoints.all())[-1] == kartta
+    page = client.get(url("checkpoint_list", competition)).content.decode()
+    assert 'title="Rasti">5<' in page
+
+
+def test_competition_without_checkpoint_numbers_never_says_rasti(setup, client):
+    """Task templates are not places: without numbers, building pages don't say rasti."""
+    competition, checkpoint, a, b = setup
+    competition.checkpoints.update(number=None)
+    task = a.tasks.get()
+    pages = [
+        url("checkpoint_list", competition),
+        url("plan", competition),
+        url("checkpoint_edit", competition, checkpoint_pk=checkpoint.pk),
+        url("checkpoint_create", competition),
+        url("series_tasks", competition, series_pk=a.pk),
+        url("task_edit", competition, task_pk=task.pk),
+    ]
+    for page in pages:
+        text = client.get(page).content.decode().lower()
+        # the task template form's optional field is the only place
+        field_help = (
+            "vapaaehtoinen: sen rastin numero, jolla tehtävä tehdään, suunnittelua ja "
+            "rastipapereita varten. samalla rastilla voi olla useita tehtäviä."
+        )
+        text = text.replace(">rasti</label>", "").replace(field_help, "")
+        assert "rasti" not in text, page
+
+
 def test_checkpoint_name_must_be_unique_and_free_in_its_series(setup, client):
     competition, checkpoint, a, b = setup
     add_task(a, "Kartta", 2)
     response = client.post(url("checkpoint_create", competition), checkpoint_data("Ensi apu", 6))
     assert "name" in response.context["form"].errors  # same key as Ensiapu
-    response = client.post(url("checkpoint_create", competition), checkpoint_data("X", "5"))
-    assert "checkpoint_number" in response.context["form"].errors
     edit = url("checkpoint_edit", competition, checkpoint_pk=checkpoint.pk)
     data = form_data(client.get(edit)) | {"name": "Kartta", "action": "save"}
     assert "name" in client.post(edit, data).context["form"].errors

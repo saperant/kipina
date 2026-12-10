@@ -7,7 +7,7 @@
   <p><a href="{{ instructions_task.instructions_url }}" target="_blank" rel="noopener noreferrer">{{ instructions_task.instructions_url }}</a></p>
   {% endif %}
   {% if instructions_task.series_id and instructions_task.checkpoint_id %}
-  <p class="muted">{% if instructions_inherited %}{% translate "Leave empty to use the checkpoint's instructions:" %} <a href="{{ instructions_inherited }}" target="_blank" rel="noopener noreferrer">{% translate "checkpoint's instructions" %}</a>{% else %}{% translate "The checkpoint has no instructions. Instructions given here are for this series only." %}{% endif %}{% if instructions_file or instructions_task.instructions_url %} {% translate "This series uses its own instructions." %}{% endif %}</p>
+  <p class="muted">{% if instructions_inherited %}{% translate "Leave empty to use the task template's instructions:" %} <a href="{{ instructions_inherited }}" target="_blank" rel="noopener noreferrer">{% translate "task template's instructions" %}</a>{% else %}{% translate "The task template has no instructions. Instructions given here are for this series only." %}{% endif %}{% if instructions_file or instructions_task.instructions_url %} {% translate "This series uses its own instructions." %}{% endif %}</p>
   {% endif %}
   <form method="post" enctype="multipart/form-data" action="{% url 'competitions:task_instructions' slug=competition.slug task_pk=instructions_task.pk %}">
     {% csrf_token %}

@@ -22,7 +22,7 @@ TOPICS = {
     "setup": _("Series and patrols"),
     "patrol-import": _("Importing patrols"),
     "rankings": _("Rankings and selections"),
-    "checkpoints": _("Checkpoints and routes"),
+    "checkpoints": _("Task templates and task order"),
     "tasks": _("Tasks and formulas"),
     "jury": _("Jury decisions"),
     "import": _("Importing from old Kipa"),

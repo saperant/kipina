@@ -308,6 +308,13 @@ a palette column, each series a column of its tasks in order.
 * The board takes the full window width on wide screens and scrolls
   sideways; the palette stays in view.
 
+Wording (users' feedback, 2026-12): the UI calls a `Checkpoint` a **task
+template** (*tehtäväpohja*). *Rasti* (checkpoint) means only the place: the
+optional number on the template form (field *Rasti*, shared numbers allowed)
+and checkpoint judges. A competition that leaves the numbers empty never sees
+the word on its building pages (`test_competition_without_checkpoint_numbers_never_says_rasti`).
+Verb *rastita* (tick a box) is a different word.
+
 Checkpoints are listed at `/c/<slug>/checkpoints/` and edited with the task
 editor. A linked series task shows its definition read-only
 (`task_linked.html`) with links to the checkpoint and to own scoring; the

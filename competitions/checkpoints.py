@@ -21,7 +21,7 @@ a hidden task keeps its number (5, 7 when 6 is hidden).
 from collections import Counter, defaultdict
 
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Q
 from django.utils.translation import gettext as _
 
 from .models import (
@@ -72,15 +72,9 @@ def linked_tasks(checkpoint):
     )
 
 
-def next_number(competition):
-    return (competition.checkpoints.aggregate(m=Max("number"))["m"] or 0) + 1
-
-
 def create_checkpoint(competition, number=None, **fields):
     """A new checkpoint with an empty template (``fields`` set on the template)."""
-    checkpoint = Checkpoint.objects.create(
-        competition=competition, number=number or next_number(competition)
-    )
+    checkpoint = Checkpoint.objects.create(competition=competition, number=number)
     template = Task.all_objects.create(checkpoint=checkpoint, series=None, number=None, **fields)
     checkpoint._template = template
     return checkpoint
@@ -299,7 +293,6 @@ def from_existing_tasks(competition):
     groups = defaultdict(list)
     for task in tasks:
         groups[name_key(task.name)].append(task)
-    number = next_number(competition)
     created = 0
     for group in groups.values():
         # the definition most series use (the first one on a tie) is the checkpoint's
@@ -307,8 +300,7 @@ def from_existing_tasks(competition):
         counts = Counter(signatures)
         reference = max(signatures, key=lambda sig: counts[sig])
         first = group[signatures.index(reference)]
-        checkpoint = Checkpoint.objects.create(competition=competition, number=number)
-        number += 1
+        checkpoint = Checkpoint.objects.create(competition=competition)
         created += 1
         template = _copy_definition(first, checkpoint)
         seen = set()
@@ -404,7 +396,7 @@ def arrange(series, items, hide=()):
             else:
                 final.append(checkpoints[pk])
         elif not (kind == "task" and pk in by_pk):
-            raise Conflict(_("The task or checkpoint no longer exists. Reload the page."))
+            raise Conflict(_("The task no longer exists. Reload the page."))
 
     removed = [t for t in old_order if t not in final]
     with_results = tasks_with_results(removed) | set(hide)

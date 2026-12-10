@@ -113,8 +113,8 @@ msgstr ""
 "%(inputs)s tulosta. Tulosten tarkistettiin vastaavan varmuuskopiota."
 
 #, python-format
-msgid "Checkpoint %(name)s deleted."
-msgstr "Rasti %(name)s poistettu."
+msgid "Task template %(name)s deleted."
+msgstr "Tehtäväpohja %(name)s poistettu."
 
 #, python-format
 msgid ""
@@ -128,8 +128,8 @@ msgid "Its tasks are removed from all series."
 msgstr "Sen tehtävät poistetaan kaikista sarjoista."
 
 #, python-format
-msgid "Made %(count)s checkpoints of the series' tasks."
-msgstr "Sarjojen tehtävistä tehtiin %(count)s rastia."
+msgid "Made %(count)s task templates of the series' tasks."
+msgstr "Sarjojen tehtävistä tehtiin %(count)s tehtäväpohjaa."
 
 msgid "The change could not be read. Reload the page."
 msgstr "Muutosta ei voitu lukea. Lataa sivu uudelleen."
@@ -142,8 +142,8 @@ msgstr ""
 "Tehtäviä, joissa on tuloksia, ei poisteta vaan ne piilotetaan: %(count)s "
 "piilotettu sarjassa %(series)s."
 
-msgid "The task or checkpoint no longer exists. Reload the page."
-msgstr "Tehtävää tai rastia ei enää ole. Lataa sivu uudelleen."
+msgid "The task no longer exists. Reload the page."
+msgstr "Tehtävää ei enää ole. Lataa sivu uudelleen."
 
 #, python-format
 msgid "The series would have two tasks named %(name)s."
@@ -279,11 +279,10 @@ msgid "series"
 msgstr "sarja"
 
 msgid ""
-"Moving keeps the number. Results move to the same checkpoints or tasks of "
-"the new series."
+"Moving keeps the number. Results move to the same tasks of the new series."
 msgstr ""
 "Siirrettäessä vartio säilyttää numeronsa. Tulokset siirtyvät uuden sarjan "
-"samoille rasteille tai tehtäville."
+"samoille tehtäville."
 
 #, python-format
 msgid "Series %(series)s already has a patrol with number %(number)s."
@@ -410,8 +409,8 @@ msgstr "Syötä tuloksia"
 msgid "Progress"
 msgstr "Laskennan tilanne"
 
-msgid "Checkpoints"
-msgstr "Rastit"
+msgid "Task templates"
+msgstr "Tehtäväpohjat"
 
 msgid "Route planner"
 msgstr "Reittisuunnittelu"
@@ -589,14 +588,14 @@ msgstr "rastinumero"
 msgid "checkpoint"
 msgstr "rasti"
 
-msgid "checkpoints"
-msgstr "rastit"
+msgid "task templates"
+msgstr "tehtäväpohjat"
 
 msgid "own scoring in this series"
 msgstr "oma arvostelu tässä sarjassa"
 
-msgid "The checkpoint's scoring is not used in this series."
-msgstr "Rastin arvostelua ei käytetä tässä sarjassa."
+msgid "The task template's scoring is not used in this series."
+msgstr "Tehtäväpohjan arvostelua ei käytetä tässä sarjassa."
 
 msgid "hidden"
 msgstr "piilotettu"
@@ -1203,14 +1202,14 @@ msgstr ""
 "Miten tehtävän pisteet lasketaan osatehtävistä: ss = summa, tai esim. "
 "(a+b)*c."
 
-msgid "Set on the checkpoint."
-msgstr "Asetetaan rastilla."
+msgid "Set in the task template."
+msgstr "Asetetaan tehtäväpohjassa."
 
 msgid "Use letters, numbers, spaces and _."
 msgstr "Käytä kirjaimia, numeroita, välilyöntejä ja _."
 
-msgid "Another checkpoint already has this name."
-msgstr "Toisella rastilla on jo tämä nimi."
+msgid "Another task template already has this name."
+msgstr "Toisella tehtäväpohjalla on jo tämä nimi."
 
 #, python-format
 msgid "These series already have a task with this name: %(series)s"
@@ -1225,15 +1224,12 @@ msgstr "Anna luku."
 msgid "The formula contains characters that are not allowed."
 msgstr "Kaavassa on merkkejä, joita ei sallita."
 
-msgid "Checkpoint number"
-msgstr "Rastinumero"
-
-msgid "For planning and checkpoint papers. Series have their own order."
+msgid ""
+"Optional: the number of the checkpoint where the task is done, for planning "
+"and checkpoint papers. A checkpoint can have several tasks."
 msgstr ""
-"Suunnittelua ja rastipapereita varten. Sarjoilla on oma järjestyksensä."
-
-msgid "Another checkpoint has this number."
-msgstr "Toisella rastilla on tämä numero."
+"Vapaaehtoinen: sen rastin numero, jolla tehtävä tehdään, suunnittelua ja "
+"rastipapereita varten. Samalla rastilla voi olla useita tehtäviä."
 
 msgid "Type"
 msgstr "Tyyppi"
@@ -1305,30 +1301,32 @@ msgstr ""
 "vahvistus, jos haluat silti tallentaa."
 
 #, python-format
-msgid "Checkpoint %(name)s saved."
-msgstr "Rasti %(name)s tallennettu."
+msgid "Task template %(name)s saved."
+msgstr "Tehtäväpohja %(name)s tallennettu."
 
 #, python-format
 msgid "Task %(name)s saved."
 msgstr "Tehtävä %(name)s tallennettu."
 
-msgid "Use the checkpoint's scoring again?"
-msgstr "Käytetäänkö taas rastin arvostelua?"
+msgid "Use the task template's scoring again?"
+msgstr "Käytetäänkö taas tehtäväpohjan arvostelua?"
 
 #, python-format
 msgid ""
-"This deletes %(count)s entered values of inputs the checkpoint does not have."
+"This deletes %(count)s entered values of inputs the task template does not "
+"have."
 msgstr ""
-"Tämä poistaa %(count)s syötettyä arvoa syötteistä, joita rastilla ei ole."
+"Tämä poistaa %(count)s syötettyä arvoa syötteistä, joita tehtäväpohjassa ei "
+"ole."
 
-msgid "Delete the values and use the checkpoint's scoring"
-msgstr "Poista arvot ja käytä rastin arvostelua"
+msgid "Delete the values and use the task template's scoring"
+msgstr "Poista arvot ja käytä tehtäväpohjan arvostelua"
 
 msgid "The task now has its own scoring in this series."
 msgstr "Tehtävällä on nyt tässä sarjassa oma arvostelu."
 
-msgid "The task follows the checkpoint's scoring again."
-msgstr "Tehtävä käyttää taas rastin arvostelua."
+msgid "The task follows the task template's scoring again."
+msgstr "Tehtävä käyttää taas tehtäväpohjan arvostelua."
 
 #, python-format
 msgid "Task %(name)s hidden."
@@ -1528,8 +1526,8 @@ msgstr "Vartioiden tuonti"
 msgid "Rankings and selections"
 msgstr "Laskennat ja poiminnat"
 
-msgid "Checkpoints and routes"
-msgstr "Rastit ja reitit"
+msgid "Task templates and task order"
+msgstr "Tehtäväpohjat ja tehtäväjärjestys"
 
 msgid "Tasks and formulas"
 msgstr "Tehtävät ja kaavat"
@@ -1894,18 +1892,18 @@ msgstr "Ensimmäinen ja toinen syöttö eroavat"
 msgid "Task instructions"
 msgstr "Tehtäväkäsky"
 
-msgid "Leave empty to use the checkpoint's instructions:"
-msgstr "Tyhjänä käytetään rastin tehtäväkäskyä:"
+msgid "Leave empty to use the task template's instructions:"
+msgstr "Tyhjänä käytetään tehtäväpohjan tehtäväkäskyä:"
 
-msgid "checkpoint's instructions"
-msgstr "rastin tehtäväkäsky"
+msgid "task template's instructions"
+msgstr "tehtäväpohjan tehtäväkäsky"
 
 msgid ""
-"The checkpoint has no instructions. Instructions given here are for this "
+"The task template has no instructions. Instructions given here are for this "
 "series only."
 msgstr ""
-"Rastilla ei ole tehtäväkäskyä. Tähän annettu tehtäväkäsky koskee vain tätä "
-"sarjaa."
+"Tehtäväpohjalla ei ole tehtäväkäskyä. Tähän annettu tehtäväkäsky koskee "
+"vain tätä sarjaa."
 
 msgid "This series uses its own instructions."
 msgstr "Tämä sarja käyttää omaa tehtäväkäskyään."
@@ -1919,11 +1917,11 @@ msgstr "Laskettu"
 msgid "Add series first."
 msgstr "Lisää ensin sarjat."
 
-msgid "Series that visit the checkpoint"
-msgstr "Sarjat, jotka käyvät rastilla"
+msgid "Series that have the task"
+msgstr "Sarjat, joissa tehtävä on"
 
-msgid "No checkpoints yet."
-msgstr "Ei vielä rasteja."
+msgid "No task templates yet."
+msgstr "Ei vielä tehtäväpohjia."
 
 msgid "Drag a task back here to remove it from its series."
 msgstr "Raahaa tehtävä takaisin tänne poistaaksesi sen sarjasta."
@@ -1940,8 +1938,8 @@ msgstr "Oma arvostelu tässä sarjassa"
 msgid "Checkpoint"
 msgstr "Rasti"
 
-msgid "Not a checkpoint task: edited in the series"
-msgstr "Ei rastin tehtävä: muokataan sarjassa"
+msgid "Not from a task template: edited in the series"
+msgstr "Ei tehtäväpohjasta: muokataan sarjassa"
 
 msgid "own"
 msgstr "oma"
@@ -1975,8 +1973,8 @@ msgid "Remove %(name)s"
 msgstr "Poista %(name)s"
 
 #, python-format
-msgid "Checkpoint to add to %(name)s"
-msgstr "Sarjaan %(name)s lisättävä rasti"
+msgid "Task to add to %(name)s"
+msgstr "Sarjaan %(name)s lisättävä tehtävä"
 
 msgid "Add"
 msgstr "Lisää"
@@ -2042,8 +2040,8 @@ msgstr "Syötteet"
 msgid "Task %(number)s in the series' order"
 msgstr "Sarjan järjestyksessä tehtävä %(number)s"
 
-msgid "Change the order in the route planner"
-msgstr "Muuta järjestystä reittisuunnittelussa"
+msgid "Change the order in Task order"
+msgstr "Muuta järjestystä Tehtäväjärjestyksessä"
 
 msgid ""
 "This task is hidden: it is not in the results or result entry. Its results "
@@ -2053,24 +2051,24 @@ msgstr ""
 "tulokset ja järjestysnumero säilyvät."
 
 msgid ""
-"A checkpoint's task, with its own scoring in this series. The name and short "
-"name come from the checkpoint."
+"A task from a task template, with its own scoring in this series. The name "
+"and short name come from the template."
 msgstr ""
-"Rastin tehtävä, jolla on tässä sarjassa oma arvostelu. Nimi ja lyhenne "
-"tulevat rastilta."
+"Tehtäväpohjasta tehty tehtävä, jolla on tässä sarjassa oma arvostelu. Nimi "
+"ja lyhenne tulevat pohjasta."
 
-msgid "Edit the checkpoint"
-msgstr "Muokkaa rastia"
+msgid "Edit the task template"
+msgstr "Muokkaa tehtäväpohjaa"
 
-msgid "Use the checkpoint's scoring"
-msgstr "Käytä rastin arvostelua"
+msgid "Use the task template's scoring"
+msgstr "Käytä tehtäväpohjan arvostelua"
 
 msgid ""
-"The task follows its checkpoint: it is edited on the checkpoint, and changes "
-"apply to every series that visits it."
+"The task comes from a task template: it is edited in the template, and "
+"changes apply to every series that has it."
 msgstr ""
-"Tehtävä seuraa rastiaan: sitä muokataan rastilla, ja muutokset koskevat "
-"kaikkia rastilla käyviä sarjoja."
+"Tehtävä tulee tehtäväpohjasta: sitä muokataan pohjassa, ja muutokset "
+"koskevat kaikkia sarjoja, joissa se on."
 
 msgid "Name of the test patrol"
 msgstr "Testivartion nimi"
@@ -2180,37 +2178,36 @@ msgid "Print all series"
 msgstr "Tulosta kaikki sarjat"
 
 msgid ""
-"Each checkpoint's task is defined once here. The route planner puts the "
-"checkpoints in each series' order."
+"The competition's tasks are defined here once, as task templates. Task "
+"order adds the templates to the series."
 msgstr ""
-"Kunkin rastin tehtävä määritellään täällä kerran. Reittisuunnittelussa "
-"rastit järjestetään kunkin sarjan reitille."
+"Kisan tehtävät määritellään täällä kerran tehtäväpohjina. "
+"Tehtäväjärjestyksessä pohjat lisätään sarjoihin."
 
-msgid "New checkpoint"
-msgstr "Uusi rasti"
+msgid "New task template"
+msgstr "Uusi tehtäväpohja"
 
 #, python-format
-msgid "The series have %(n)s task that is not a checkpoint's task."
-msgid_plural "The series have %(n)s tasks that are not a checkpoint's tasks."
-msgstr[0] "Sarjoissa on %(n)s tehtävä, joka ei ole minkään rastin tehtävä."
-msgstr[1] ""
-"Sarjoissa on %(n)s tehtävää, jotka eivät ole minkään rastin tehtäviä."
+msgid "The series have %(n)s task of their own."
+msgid_plural "The series have %(n)s tasks of their own."
+msgstr[0] "Sarjoissa on %(n)s sarjan oma tehtävä."
+msgstr[1] "Sarjoissa on %(n)s sarjan omaa tehtävää."
 
 msgid ""
-"Tasks with the same name in different series become one checkpoint; where "
-"their scoring differs, the series keeps its own scoring."
+"Tasks with the same name in different series become one task template; "
+"where their scoring differs, the series keeps its own scoring."
 msgstr ""
-"Samannimisistä tehtävistä eri sarjoissa tulee yksi rasti; jos arvostelu "
-"poikkeaa, sarja pitää oman arvostelunsa."
+"Samannimisistä tehtävistä eri sarjoissa tulee yksi tehtäväpohja; jos "
+"arvostelu poikkeaa, sarja pitää oman arvostelunsa."
 
-msgid "Make checkpoints of the tasks"
-msgstr "Tee tehtävistä rastit"
+msgid "Make task templates of the tasks"
+msgstr "Tee tehtävistä tehtäväpohjat"
 
 msgid "not in any series"
 msgstr "ei missään sarjassa"
 
-msgid "Edit checkpoint"
-msgstr "Muokkaa rastia"
+msgid "Edit task template"
+msgstr "Muokkaa tehtäväpohjaa"
 
 msgid "* own scoring in that series"
 msgstr "* oma arvostelu siinä sarjassa"
@@ -2553,11 +2550,11 @@ msgid "skipped"
 msgstr "ohitetaan"
 
 msgid ""
-"Drag checkpoints into the series in the order the patrols do them. The order "
-"gives the task numbers."
+"Drag task templates into the series in the order the patrols do the tasks. "
+"The order gives the task numbers."
 msgstr ""
-"Raahaa rastit sarjoihin siinä järjestyksessä, jossa vartiot ne kiertävät. "
-"Järjestys antaa tehtävien numerot."
+"Raahaa tehtäväpohjat sarjoihin siinä järjestyksessä, jossa vartiot tehtävät "
+"tekevät. Järjestys antaa tehtävien numerot."
 
 msgid "not started"
 msgstr "aloittamatta"
@@ -2750,8 +2747,8 @@ msgstr "Lisää tehtävä"
 msgid "Copy tasks from other series"
 msgstr "Kopioi tehtäviä muista sarjoista"
 
-msgid "checkpoint task"
-msgstr "rastin tehtävä"
+msgid "from a task template"
+msgstr "tehtäväpohjasta"
 
 msgid "own scoring"
 msgstr "oma arvostelu"
@@ -2860,21 +2857,16 @@ msgstr "Merkitse tarkistamattomaksi"
 msgid "Mark as checked: show results"
 msgstr "Merkitse tarkistetuksi: näytä tulokset"
 
-#, python-format
-msgid "Checkpoint %(number)s. %(name)s"
-msgstr "Rasti %(number)s. %(name)s"
-
 msgid "New task"
 msgstr "Uusi tehtävä"
 
-msgid "Changes are made in all series that visit this checkpoint"
-msgstr "Muutokset tehdään kaikkiin sarjoihin, jotka käyvät tällä rastilla"
+msgid "Changes are made in all series that have this task"
+msgstr "Muutokset tehdään kaikkiin sarjoihin, joissa tehtävä on"
 
-msgid ""
-"No series visits this checkpoint yet: add it to series in the route planner."
+msgid "No series has this task yet: add it to series in Task order."
 msgstr ""
-"Mikään sarja ei vielä käy tällä rastilla: lisää se sarjoihin "
-"reittisuunnittelussa."
+"Tehtävä ei vielä ole yhdessäkään sarjassa: lisää se sarjoihin "
+"Tehtäväjärjestyksessä."
 
 #, python-format
 msgid "Sub-task %(name)s"
@@ -2956,9 +2948,10 @@ msgstr "Nyt"
 msgid "With these settings"
 msgstr "Näillä asetuksilla"
 
-msgid "No series visits this checkpoint yet, so there are no points to show."
+msgid "No series has this task yet, so there are no points to show."
 msgstr ""
-"Mikään sarja ei vielä käy tällä rastilla, joten näytettäviä pisteitä ei ole."
+"Tehtävä ei vielä ole yhdessäkään sarjassa, joten näytettäviä pisteitä ei "
+"ole."
 
 msgid "Complete formula"
 msgstr "Koko kaava"
@@ -3305,3 +3298,6 @@ msgstr "Maali"
 
 msgid "The time inputs come after the sub-task's other inputs. An empty description gets a default one."
 msgstr "Aikasyötteet tulevat osatehtävän muiden syötteiden jälkeen. Tyhjä kuvaus saa oletuskuvauksen."
+
+msgid "task template"
+msgstr "tehtäväpohja"

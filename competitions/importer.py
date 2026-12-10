@@ -28,7 +28,6 @@ from . import checking, checkpoints, entry, instructions
 from .cache import bump_data_version
 from .models import (
     AccessCode,
-    Checkpoint,
     Competition,
     EntryMode,
     InputDefinition,
@@ -517,9 +516,7 @@ def _load_checkpoints(model, competition, ids):
             definition = json.loads(f.get("maaritys") or "{}")
         except ValueError:
             continue
-        number = _int(f.get("nro")) or checkpoints.next_number(competition)
-        if Checkpoint.objects.filter(competition=competition, number=number).exists():
-            number = checkpoints.next_number(competition)
+        number = _int(f.get("nro")) or None
         checkpoint = checkpoints.create_checkpoint(
             competition,
             number,

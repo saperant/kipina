@@ -1,17 +1,17 @@
 {% extends "base.html" %}{% load i18n guide static results %}
-{% block title %}{% if checkpoint %}{% if task %}{% blocktranslate with number=checkpoint.number name=task.name %}Checkpoint {{ number }}. {{ name }}{% endblocktranslate %}{% else %}{% translate "New checkpoint" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %} – {{ competition.name }}{% endblock %}
+{% block title %}{% if checkpoint %}{% if task %}{{ task.name }}{% else %}{% translate "New task template" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %} – {{ competition.name }}{% endblock %}
 {% block nav_context %}{% include "competitions/_nav.html" %}{% endblock %}
 {% block help %}{% help_button "tasks" %}{% endblock %}
 {% block content %}
 <script src="{% static 'js/task_editor.js' %}" defer></script>
 <script src="{% static 'js/formula.js' %}" defer></script>
 <hgroup>
-  <h1>{% if checkpoint %}{% if task %}{% blocktranslate with number=checkpoint.number name=task.name %}Checkpoint {{ number }}. {{ name }}{% endblocktranslate %}{% else %}{% translate "New checkpoint" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
+  <h1>{% if checkpoint %}{% if task %}{{ task.name }}{% else %}{% translate "New task template" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
   {% if checkpoint %}<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task" %}</a> · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Task order" %}</a></p>
   {% else %}<p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>{% endif %}
 </hgroup>
 {% if checkpoint and task %}
-  <p class="muted">{% if linked_series %}{% translate "Changes are made in all series that visit this checkpoint" %}: {% for t in linked_series %}{{ t.series.name }}{% if t.own_scoring %} ({% translate "own scoring" %}){% endif %}{% if t.hidden %} ({% translate "hidden" %}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}{% translate "No series visits this checkpoint yet: add it to series in the route planner." %}{% endif %}</p>
+  <p class="muted">{% if linked_series %}{% translate "Changes are made in all series that have this task" %}: {% for t in linked_series %}{{ t.series.name }}{% if t.own_scoring %} ({% translate "own scoring" %}){% endif %}{% if t.hidden %} ({% translate "hidden" %}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}{% translate "No series has this task yet: add it to series in Task order." %}{% endif %}</p>
 {% elif task %}
   {% include "competitions/_task_status.html" %}
 {% endif %}
@@ -20,11 +20,11 @@
   <button type="submit" name="action" value="preview" class="visually-hidden" tabindex="-1" aria-hidden="true"></button>
   {% if form.non_field_errors %}<p class="message message-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
   <div class="task-fields">
-    {% if checkpoint %}{% with field=form.checkpoint_number %}{% include "competitions/_field.html" %}{% endwith %}{% endif %}
     {% with field=form.name %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.short_name %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.max_points %}{% include "competitions/_field.html" %}{% endwith %}
     {% with field=form.formula %}{% include "competitions/_field.html" %}{% endwith %}
+    {% if checkpoint %}{% with field=form.checkpoint_number %}{% include "competitions/_field.html" %}{% endwith %}{% endif %}
   </div>
 
   <input type="hidden" name="subtask_count" value="{{ blocks|length }}">
@@ -166,7 +166,7 @@
   </div>
   {% endif %}
   {% empty %}
-  <p class="muted">{% translate "No series visits this checkpoint yet, so there are no points to show." %}</p>
+  <p class="muted">{% translate "No series has this task yet, so there are no points to show." %}</p>
   {% endfor %}
   <details><summary><small>{% translate "Complete formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre></details>
 </section>

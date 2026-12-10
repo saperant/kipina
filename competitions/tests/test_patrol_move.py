@@ -22,6 +22,11 @@ def kisa_a(user):
     ).competition
 
 
+def nth_template(competition, n):
+    """The ``n``th task template (an old Kipa import numbers no checkpoints)."""
+    return competition.checkpoints.order_by("pk")[n - 1]
+
+
 def edit_url(competition, patrol):
     return reverse(
         "competitions:patrol_edit", kwargs={"slug": competition.slug, "patrol_pk": patrol.pk}
@@ -86,15 +91,16 @@ def test_results_on_the_same_inputs_all_move(kisa_a):
 def test_results_without_a_matching_task_need_confirmation(client, user, kisa_a):
     oranssi, vihrea = kisa_a.series.get(name="Oranssi"), kisa_a.series.get(name="Vihreä")
     patrol = oranssi.patrols.get(number=102)
-    # Vihreä no longer visits checkpoint 2
-    task = vihrea.tasks.get(checkpoint__number=2)
+    # Vihreä no longer has the second task template's task
+    template = nth_template(kisa_a, 2)
+    task = vihrea.tasks.get(checkpoint=template)
     checkpoints.arrange(
         vihrea, [("task", t.pk) for t in vihrea.tasks.order_by("number") if t != task]
     )
     Task.all_objects.filter(pk=task.pk).delete()  # hidden (it had results); remove it entirely
     lost = patrols.plan_move(patrol, vihrea).lost
-    at_checkpoint_2 = patrol.input_values.filter(definition__subtask__task__checkpoint__number=2)
-    assert lost >= at_checkpoint_2.count() > 0
+    of_template = patrol.input_values.filter(definition__subtask__task__checkpoint=template)
+    assert lost >= of_template.count() > 0
     count = patrol.input_values.count()
     client.force_login(user)
     response = client.post(edit_url(kisa_a, patrol), post_data(patrol, vihrea))
@@ -126,16 +132,18 @@ def test_dropout_and_jury_follow_the_checkpoint(kisa_a):
     # Vihreä visits the checkpoints in reverse order
     checkpoints.arrange(vihrea, [("task", t.pk) for t in vihrea.tasks.order_by("-number")])
     patrol = oranssi.patrols.get(number=104)
-    patrol.dropped_out_from = 5  # checkpoint 5: number 12 in Vihreä
+    patrol.dropped_out_from = 5  # the fifth task template: number 12 in Vihreä
     patrol.save()
-    task = oranssi.tasks.get(checkpoint__number=3)
+    task = oranssi.tasks.get(checkpoint=nth_template(kisa_a, 3))
     JuryOverride.objects.create(patrol=patrol, task=task, points="2")
     plan = patrols.plan_move(patrol, vihrea)
     patrols.move(plan)
     patrol.refresh_from_db()
-    assert patrol.dropped_out_from == vihrea.tasks.get(checkpoint__number=5).number == 12
+    assert (
+        patrol.dropped_out_from == vihrea.tasks.get(checkpoint=nth_template(kisa_a, 5)).number == 12
+    )
     decision = JuryOverride.objects.get(patrol=patrol)
-    assert decision.task == vihrea.tasks.get(checkpoint__number=3)
+    assert decision.task == vihrea.tasks.get(checkpoint=nth_template(kisa_a, 3))
 
 
 def test_same_series_is_an_ordinary_edit(client, user, kisa_a):

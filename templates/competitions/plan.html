@@ -7,9 +7,9 @@
 <script src="{% static 'js/plan.js' %}" defer></script>
 <hgroup>
   <h1>{% translate "Task order" %}</h1>
-  <p>{% translate "Drag checkpoints into the series in the order the patrols do them. The order gives the task numbers." %}</p>
+  <p>{% translate "Drag task templates into the series in the order the patrols do the tasks. The order gives the task numbers." %}</p>
 </hgroup>
-<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task" %}</a> · <a href="{% url 'competitions:checkpoint_create' slug=competition.slug %}">{% translate "New checkpoint" %}</a></p>
+<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task" %}</a></p>
 {% include "competitions/_autosave_status.html" %}
 {% include "competitions/_plan_board.html" %}
 {% endblock %}

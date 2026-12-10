@@ -27,8 +27,11 @@ def kisa_a(user):
 
 
 def tasks_at(competition, number):
-    """(template, Oranssi's task, Vihreä's task) of checkpoint ``number``."""
-    checkpoint = competition.checkpoints.get(number=number)
+    """(template, Oranssi's task, Vihreä's task) of the ``number``th task template.
+
+    Old Kipa imports give the templates no checkpoint numbers; they are made
+    in the order of the tasks."""
+    checkpoint = competition.checkpoints.order_by("pk")[number - 1]
     series = {t.series.name: t for t in Task.objects.filter(checkpoint=checkpoint)}
     return checkpoint.template, series["Oranssi"], series["Vihreä"]
 
