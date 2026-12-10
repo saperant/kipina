@@ -101,12 +101,21 @@ the value) and give each input an `aria-label` such as "Patrol 12, a".
 One grid per task (`/c/<slug>/enter/<task>/`): patrols × the task's inputs,
 with the patrol's current points at the end of the row.
 
+* **Points as if checked.** The *Points* column is the results' calculation
+  (same rules, other patrols' values for best result and median, H/E/K,
+  jury points) with this task treated as checked (`_score_cells`, cached by
+  data version). The results show an unchecked task as S, which is what the
+  column used to show during entry. Each save sends every patrol's points,
+  since one value can move the best result or the median; a save of another
+  row finishing out of order is corrected by the next poll. The second
+  entry has no Points column: it would show the first entry.
+
 * **Per-cell autosave.** Each input posts itself with htmx on `change`
   (i.e. when leaving the cell; Enter on the last row, where there is no
   cell to move to, fires `change` itself in `grid.js`). The response
   replaces the cell (green flash
-  when saved, red with a message when invalid) and, out of band, the patrol's
-  points and the status line.
+  when saved, red with a message when invalid) and, out of band, every
+  patrol's points and the status line.
 * **Saves of one row run in order.** Cells use `hx-sync="closest tr:queue all"`:
   each save's response also replaces the row's points and count-check cells
   out of band, so two saves of the same row running at once could finish in

@@ -38,7 +38,7 @@
       <tr>
         <th scope="col">{% translate "Patrol" %}</th>
         {% for subtask, definition in columns %}<th scope="col" class="num" title="{{ subtask.name }}.{{ definition.name }}">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% elif definition.kind == "mmss" %} · mm:ss{% endif %}</small></th>{% endfor %}
-        <th scope="col" class="num">{% translate "Points" %}</th>
+        {% if mode != "verification" %}<th scope="col" class="num" title="{% translate "Points with the entered values, as if the task were checked. They can change when other patrols are entered (best result, median)." %}">{% translate "Points" %}</th>{% endif %}
         {% if count_check %}<th scope="col">{% translate "Count check" %}</th>{% endif %}
       </tr>
     </thead>
@@ -47,7 +47,7 @@
         <tr>
           <th scope="row"><span class="patrol-number">{{ row.patrol.number }}</span> {{ row.patrol.name }}</th>
           {% for cell in row.cells %}{% include "competitions/_entry_grid_cell.html" %}{% endfor %}
-          <td id="score-{{ row.patrol.pk }}" class="num score">{{ row.score|cell }}</td>
+          {% if mode != "verification" %}<td id="score-{{ row.patrol.pk }}" class="num score">{{ row.score|cell }}</td>{% endif %}
           {% if count_check %}{% include "competitions/_entry_counts.html" with patrol=row.patrol counts=row.counts %}{% endif %}
         </tr>
       {% empty %}

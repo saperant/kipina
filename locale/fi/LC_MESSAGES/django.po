@@ -3301,3 +3301,6 @@ msgstr "Aikasyötteet tulevat osatehtävän muiden syötteiden jälkeen. Tyhjä 
 
 msgid "task template"
 msgstr "tehtäväpohja"
+
+msgid "Points with the entered values, as if the task were checked. They can change when other patrols are entered (best result, median)."
+msgstr "Pisteet syötetyillä arvoilla, ikään kuin tehtävä olisi tarkistettu. Ne voivat muuttua, kun muita vartioita syötetään (paras tulos, mediaani)."

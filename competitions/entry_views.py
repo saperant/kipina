@@ -23,14 +23,16 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from scoring.calculate import calculate_series
+
 from . import audit, checking, count_check, entry, instructions
 from .access import Perm
-from .cache import bump_data_version
+from .cache import bump_data_version, cached
 from .checking import expected
 from .decorators import competition_view
 from .models import Competition, EntryMode, InputValue, Patrol, Task
 from .progress import competition_progress
-from .results import series_results
+from .results import scoring_model
 
 MODES = ("value", "verification")
 
@@ -109,11 +111,24 @@ def _check_context(competition, task, mode="value", *, refresh=False, warnings=N
 
 
 def _score_cells(competition, task):
-    """The task's current score per patrol id."""
-    task.series.competition = competition
-    result = series_results(task.series)
-    index = [t.pk for t in task.series.tasks.all()].index(task.pk)
-    return {row.patrol.id: row.cells[index] for row in result.rows}
+    """The task's points per patrol id with the entered values, as if the task
+    were checked.
+
+    The results show an unchecked task as S, but while entering the judges
+    want to see the points the values give (and compare them with the paper).
+    Otherwise exactly the results' calculation: the same rules, the other
+    patrols' values (best result, median), H/E/K and jury points."""
+    series = task.series
+
+    def compute():
+        model = scoring_model(competition, [series])
+        model_series = model.series[0]
+        index = next(i for i, t in enumerate(model_series.tasks) if t.id == task.pk)
+        model_series.tasks[index].verified = True
+        result = calculate_series(model, model_series)
+        return {row.patrol.id: row.cells[index] for row in result.rows}
+
+    return cached(competition, "entry-scores", task.pk, compute=compute)
 
 
 @competition_view(Perm.ENTER_RESULTS)
@@ -386,7 +401,8 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
             request.POST.get(f"o-{key}", ""),
         )
     competition.refresh_from_db(fields=["data_version"])
-    score = _score_cells(competition, task).get(patrol.pk)
+    # Every patrol's: another patrol's value can change the best result or median.
+    scores = sorted(_score_cells(competition, task).items())
     warnings = _count_warnings(task, mode)
     messages_by_outcome = {
         "saved": _dropped_out_text(patrol, task)
@@ -408,7 +424,7 @@ def save_cell(request, competition, access, task_pk, patrol_pk, definition_pk):
             "competition": competition,
             "mode": mode,
             "patrol": patrol,
-            "score": score,
+            "scores": scores,
             "status": messages_by_outcome[outcome],
             "outcome": outcome,
             "saved": outcome == "saved",
