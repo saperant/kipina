@@ -13,9 +13,10 @@
   <thead><tr><th>{% translate "Number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Scout group" %}</th><th>{% translate "District" %}</th><th>{% translate "Status" %}</th></tr></thead>
   <tbody>
   {% for patrol in patrols %}
-    <tr>
+    <tr{% if patrol.absent %} class="patrol-absent"{% endif %}>
       <td>{{ patrol.number }}</td><td>{% if "edit_setup" in access.permissions %}<a href="{% url 'competitions:patrol_edit' slug=competition.slug patrol_pk=patrol.pk %}">{{ patrol.name }}</a>{% else %}{{ patrol.name }}{% endif %}</td><td>{{ patrol.group }}</td><td>{{ patrol.district }}</td>
-      <td>{% if patrol.dropped_out_from is not None %}{% blocktranslate with n=patrol.dropped_out_from %}Dropped out from task {{ n }}{% endblocktranslate %}{% endif %}
+      <td>{% if patrol.absent %}<span class="badge">{% translate "Did not arrive" %}</span>{% endif %}
+          {% if patrol.dropped_out_from is not None %}{% blocktranslate with n=patrol.dropped_out_from %}Dropped out from task {{ n }}{% endblocktranslate %}{% endif %}
           {% if patrol.outside_from is not None %}{% blocktranslate with n=patrol.outside_from %}Outside the competition from task {{ n }}{% endblocktranslate %}{% endif %}
           {% for label in patrol.view_labels %}<span class="badge">{{ label }}</span>{% endfor %}</td>
     </tr>

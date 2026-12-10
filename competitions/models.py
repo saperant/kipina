@@ -307,8 +307,21 @@ class Series(models.Model):
         return self.name
 
 
+class PatrolManager(models.Manager):
+    """Patrols that came to the competition (not marked "did not arrive")."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(absent=False)
+
+
 class Patrol(models.Model):
-    """A patrol (vartio): the competing team."""
+    """A patrol (vartio): the competing team.
+
+    A patrol marked ``absent`` (did not arrive) is kept, but left out of
+    entry, results and checks as if it didn't exist; the default manager
+    (``objects``, also ``series.patrols``, rankings and selections) leaves
+    it out, so use ``all_objects`` to see it.
+    """
 
     series = models.ForeignKey(Series, on_delete=models.CASCADE, related_name="patrols")
     number = models.IntegerField(_("number"))
@@ -327,12 +340,21 @@ class Patrol(models.Model):
         blank=True,
         help_text=_("Number of the first task done outside the competition (1 = all)."),
     )
+    absent = models.BooleanField(
+        _("did not arrive"),
+        default=False,
+        help_text=_("Left out of result entry and results, but kept and can be brought back."),
+    )
     legacy_id = models.IntegerField(null=True, blank=True, editable=False)
+
+    objects = PatrolManager()
+    all_objects = models.Manager()  # noqa: DJ012 - a manager, not a field
 
     class Meta:
         verbose_name = _("patrol")
         verbose_name_plural = _("patrols")
         ordering = ["number", "pk"]
+        base_manager_name = "all_objects"
         constraints = [
             models.UniqueConstraint(fields=["series", "number"], name="patrol_number_unique"),
         ]

@@ -68,11 +68,11 @@ def competition_views(competition):
     def compute():
         ranking_series, selection_series = {}, {}
         for ranking_id, series_id in Ranking.patrols.through.objects.filter(
-            ranking__competition=competition
+            ranking__competition=competition, patrol__absent=False
         ).values_list("ranking_id", "patrol__series_id"):
             ranking_series.setdefault(ranking_id, set()).add(series_id)
         for selection_id, series_id in Selection.patrols.through.objects.filter(
-            selection__competition=competition
+            selection__competition=competition, patrol__absent=False
         ).values_list("selection_id", "patrol__series_id"):
             selection_series.setdefault(selection_id, set()).add(series_id)
         selections = list(competition.selections.select_related("ranking"))

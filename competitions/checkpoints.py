@@ -437,7 +437,7 @@ def arrange(series, items, hide=()):
 
     # Old numbers → tasks → new numbers.
     past_end = len(final) + 1
-    for patrol in Patrol.objects.filter(series=series).filter(
+    for patrol in Patrol.all_objects.filter(series=series).filter(
         Q(dropped_out_from__isnull=False) | Q(outside_from__isnull=False)
     ):
         dropped = _remap(patrol.dropped_out_from, old_numbers, new_numbers, past_end)

@@ -66,7 +66,7 @@
 
 <section id="patrols" class="definition-section">
   <h2>{% translate "Patrol lists by series" %}</h2>
-  <p class="muted"><small>{% translate "Outside the competition: the patrol is scored but listed apart from this task on (the first task = the whole competition). Dropped out: the patrol did not do this task or any later one. Other details, moving to another series and deleting are on the patrol's own page." %}</small></p>
+  <p class="muted"><small>{% translate "Did not arrive: the patrol is left out of result entry and results as if it didn't exist, but is kept; remove the tick if it arrives after all. Outside the competition: the patrol is scored but listed apart from this task on (the first task = the whole competition). Dropped out: the patrol did not do this task or any later one. Other details, moving to another series and deleting are on the patrol's own page." %}</small></p>
   {% for item in series_sections %}{% with formset=item.patrol_formset series=item.series %}
   <form method="post" id="patrols-{{ series.pk }}">
     {% csrf_token %}<input type="hidden" name="section" value="patrols"><input type="hidden" name="series" value="{{ series.pk }}">
@@ -76,12 +76,13 @@
     {% if formset.forms %}
     <div class="table-scroll">
     <table class="patrol-status">
-      <thead><tr><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Outside the competition from task" %}</th><th scope="col">{% translate "Dropped out from task" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Did not arrive" %}</th><th scope="col">{% translate "Outside the competition from task" %}</th><th scope="col">{% translate "Dropped out from task" %}</th></tr></thead>
       <tbody>
       {% for form in formset %}
-        <tr>
+        <tr{% if form.instance.absent %} class="patrol-absent"{% endif %}>
           <td>{{ form.instance.number }}{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}</td>
           <td><a href="{% url 'competitions:patrol_edit' slug=competition.slug patrol_pk=form.instance.pk %}">{{ form.instance.name }}</a>{% if form.non_field_errors %}<small class="message-error">{{ form.non_field_errors|join:" " }}</small>{% endif %}</td>
+          <td>{{ form.absent }}</td>
           <td>{{ form.outside_from }}{% if form.outside_from.errors %}<small class="message-error">{{ form.outside_from.errors|join:" " }}</small>{% endif %}</td>
           <td>{{ form.dropped_out_from }}{% if form.dropped_out_from.errors %}<small class="message-error">{{ form.dropped_out_from.errors|join:" " }}</small>{% endif %}</td>
         </tr>

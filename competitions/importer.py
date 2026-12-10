@@ -393,12 +393,13 @@ def _load(model, competition, warnings):
     hidden, checkpoint_ids = _load_checkpoints(model, competition, ids)
     _load_instruction_files(model, ids, checkpoint_ids)
     _load_rankings(model, competition, ids)
+    absent = _load_absent(model, ids)
     if not model.extras.get("kipina.rasti"):
         checkpoints.from_existing_tasks(competition)  # an old Kipa backup
     competition.scoring_rules = _scoring_rules(model)
     competition.save(update_fields=["scoring_rules"])
     bump_data_version(competition)
-    _verify(model, competition, hidden)
+    _verify(model, competition, hidden, absent)
     return ImportReport(
         competition=competition,
         counts={
@@ -475,6 +476,20 @@ def _load_rankings(model, competition, ids):
             continue
         selection = Selection.objects.create(competition=competition, ranking=ranking, name=name)
         selection.patrols.set([p for p in patrols(f) if members is None or p.pk in members])
+
+
+def _load_absent(model, ids):
+    """Patrols that did not arrive (``kipina.eisaapunut``); none in old files.
+    Returns the backup's ids of those patrols."""
+    absent = set()
+    for _pk, f in model.extras.get("kipina.eisaapunut", []):
+        legacy_id = _int(f.get("vartio"))
+        patrol = ids["patrol"].get(legacy_id)
+        if patrol is not None:
+            absent.add(legacy_id)
+            patrol.absent = True
+            patrol.save(update_fields=["absent"])
+    return absent
 
 
 def _load_count_checks(model, ids):
@@ -629,11 +644,13 @@ def _int(value):
         return None
 
 
-def _verify(model, competition, hidden=frozenset()):
+def _verify(model, competition, hidden=frozenset(), absent=frozenset()):
     """The imported data must give exactly the results of the backup.
 
-    Hidden tasks (Kipinä only) are left out of the backup's results too."""
+    Hidden tasks and patrols that did not arrive (Kipinä only) are left out
+    of the backup's results too."""
     for series in model.series:
+        series.patrols = [p for p in series.patrols if p.id not in absent]
         if any(t.id in hidden for t in series.tasks):
             series.tasks = [t for t in series.tasks if t.id not in hidden]
             close_gaps(series)

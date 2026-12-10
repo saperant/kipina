@@ -3,7 +3,8 @@ results office's progress page).
 
 A task needs one value per patrol and input. Patrols that dropped out are
 not expected to have values for tasks from the one they dropped out at on.
-A ``kesk`` value counts as entered. In double-entry mode each task also
+A ``kesk`` value counts as entered. Patrols that did not arrive
+(``Patrol.absent``) are not counted at all. In double-entry mode each task also
 has its ``checking.CheckCounts`` (second entries missing, entries differing):
 the task is checked automatically when they are complete. Patrols whose
 counts don't add up (``count_check``) are counted in every mode.
@@ -82,7 +83,7 @@ def competition_progress(competition, *, with_errors=False):
     mismatches = defaultdict(int)  # task id -> differing double entries
     values = {}  # (patrol id, input id) -> (value, verification)
     for patrol_id, definition_id, task_id, value, verification in InputValue.objects.filter(
-        patrol__series__competition=competition
+        patrol__series__competition=competition, patrol__absent=False
     ).values_list(
         "patrol_id", "definition_id", "definition__subtask__task_id", "value", "verification"
     ):

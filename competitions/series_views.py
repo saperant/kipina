@@ -179,7 +179,11 @@ def series_csv(request, competition, access, series_pk):
 @competition_view(Perm.VIEW_RESULTS)
 def series_patrols(request, competition, access, series_pk):
     context = _series_context(competition, access, series_pk, "patrols")
-    patrols = list(context["series"].patrols.prefetch_related("rankings", "selections__ranking"))
+    patrols = list(
+        Patrol.all_objects.filter(series=context["series"]).prefetch_related(
+            "rankings", "selections__ranking"
+        )
+    )
     for patrol in patrols:
         patrol.view_labels = [r.name for r in patrol.rankings.all()] + [
             s.label for s in patrol.selections.all()
@@ -191,7 +195,7 @@ def series_patrols(request, competition, access, series_pk):
 @competition_view(Perm.VIEW_RESULTS)
 def patrol_detail(request, competition, access, patrol_pk):
     """One patrol: its placement, points per task and (for judges) entered values."""
-    patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
+    patrol = get_object_or_404(Patrol.all_objects, pk=patrol_pk, series__competition=competition)
     context = _series_context(competition, access, patrol.series_id, "patrols")
     series = context["series"]
     tasks = list(series.tasks.prefetch_related("subtasks__inputs"))

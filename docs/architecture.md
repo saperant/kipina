@@ -159,7 +159,8 @@ See [deployment.md](deployment.md).
 Competition backups use old Kipa's XML format (Django serializer, `tupa.*`
 models), so a backup opens in Kipinä and in old Kipa; restoring a Kipinä
 export in old Kipa was checked to give identical results. Kipinä-only data
-(test patrols, checkpoints, hidden tasks, count checks) is written as `<kipina-object>` elements: Django's
+(test patrols, checkpoints, hidden tasks, count checks, patrols that did
+not arrive) is written as `<kipina-object>` elements: Django's
 deserializer, which old Kipa uses, reads only `<object>` elements and rejects
 unknown model names, so those must not be `<object>`s. *Replace from a
 backup* imports into the existing competition in one transaction and keeps
@@ -207,6 +208,20 @@ different orders (to avoid queues), not all series doing every task.
   hidden. `Task.objects` (and so `series.tasks`) leaves out hidden tasks and
   templates, so results, entry, screens, progress, jump and CSV need no
   changes; `Task.all_objects` sees everything (planner, editor, backups).
+* `Patrol.absent` ("did not arrive", ticked in the definition page's patrol
+  list) works the same way: `Patrol.objects`, `series.patrols` and the
+  ranking/selection M2M managers leave such patrols out, so entry, results,
+  screens, progress, double-entry checks and rankings treat them as if they
+  didn't exist (no effect on medians or other relative scoring), while
+  their values are kept and the mark can be removed. `Patrol.all_objects`
+  (base manager) is used where every patrol matters: the definition page's
+  formset (its id field too), the Patrols tab and patrol page/edit/delete,
+  number clashes and next numbers, patrol import, backups and task
+  renumbering. Raw `InputValue`/through-table queries filter
+  `patrol__absent=False` themselves (progress, `competition_views`).
+  Backups write `kipina.eisaapunut` (one per absent patrol) after the
+  patrols, so old Kipa shows them as normal patrols; the import's results
+  check leaves them out.
 * `checkpoints.arrange(series, items)` (also used when a task is deleted in
   the editor) sets a series' tasks in order: adds
   checkpoints, deletes removed tasks or hides those with results, and

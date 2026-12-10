@@ -8,6 +8,7 @@
   <p>{{ series.name }}{% if patrol.group %} · {{ patrol.group }}{% endif %}{% if patrol.district %} · {{ patrol.district }}{% endif %}</p>
 </hgroup>
 {% include "competitions/_series_nav.html" %}
+{% if patrol.absent %}<p class="patrol-summary"><span class="badge">{% translate "Did not arrive" %}</span> {% translate "The patrol is left out of result entry and results." %}</p>{% endif %}
 {% if row %}
 <p class="patrol-summary">
   {% translate "Place" %}: <strong>{% if row.tie %}!{% endif %}{{ row.placement }}</strong>

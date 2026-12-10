@@ -80,7 +80,7 @@ def series_delete(request, competition, access, series_pk):
             )
             % {
                 "name": series.name,
-                "patrols": series.patrols.count(),
+                "patrols": Patrol.all_objects.filter(series=series).count(),
                 "tasks": series.tasks.count(),
             },
         },
@@ -90,7 +90,9 @@ def series_delete(request, competition, access, series_pk):
 @competition_view(Perm.EDIT_SETUP)
 def patrol_create(request, competition, access, series_pk):
     series = _series(competition, series_pk)
-    next_number = (series.patrols.aggregate(m=Max("number"))["m"] or 0) + 1
+    next_number = (
+        Patrol.all_objects.filter(series=series).aggregate(m=Max("number"))["m"] or 0
+    ) + 1
     form = PatrolForm(request.POST or None, series=series, initial={"number": next_number})
     if form.is_valid():
         patrol = form.save(commit=False)
@@ -117,7 +119,7 @@ def patrol_create(request, competition, access, series_pk):
 
 @competition_view(Perm.EDIT_SETUP)
 def patrol_edit(request, competition, access, patrol_pk):
-    patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
+    patrol = get_object_or_404(Patrol.all_objects, pk=patrol_pk, series__competition=competition)
     old_series = patrol.series
     form = PatrolForm(request.POST or None, instance=patrol, series=old_series)
     if form.is_valid():
@@ -170,7 +172,7 @@ def patrol_edit(request, competition, access, patrol_pk):
 
 @competition_view(Perm.EDIT_SETUP)
 def patrol_delete(request, competition, access, patrol_pk):
-    patrol = get_object_or_404(Patrol, pk=patrol_pk, series__competition=competition)
+    patrol = get_object_or_404(Patrol.all_objects, pk=patrol_pk, series__competition=competition)
     if request.method == "POST":
         series_pk = patrol.series_id
         patrol.delete()

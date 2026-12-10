@@ -217,6 +217,7 @@ class PatrolForm(forms.ModelForm):
             "district",
             "dropped_out_from",
             "outside_from",
+            "absent",
         ]
 
     def __init__(self, *args, series, **kwargs):
@@ -247,7 +248,7 @@ class PatrolForm(forms.ModelForm):
         if number is None:
             return cleaned
         target = self.target_series()
-        clash = Patrol.objects.filter(series=target, number=number).exclude(pk=self.instance.pk)
+        clash = Patrol.all_objects.filter(series=target, number=number).exclude(pk=self.instance.pk)
         if clash.exists():
             field = "series" if target != self.series else "number"
             self.add_error(
@@ -272,21 +273,24 @@ class PatrolForm(forms.ModelForm):
 
 
 class PatrolStatusForm(PatrolForm):
-    """A patrol's "outside the competition" and "dropped out" task, for the
-    compact patrol table of the competition definition page.
+    """A patrol's "outside the competition" and "dropped out" task and its
+    "did not arrive" mark, for the compact patrol table of the competition
+    definition page.
 
     The task is chosen from the series' tasks by number (the stored value);
     a number with no task (e.g. from an old backup) stays choosable."""
 
     class Meta(PatrolForm.Meta):
-        fields = ["outside_from", "dropped_out_from"]
+        fields = ["absent", "outside_from", "dropped_out_from"]
+
+    task_fields = ("outside_from", "dropped_out_from")
 
     def __init__(self, *args, series, tasks, **kwargs):
         super().__init__(*args, series=series, **kwargs)
         self.fields.pop("series", None)  # moving is done on the patrol's own page
         self.fields.pop("confirm_move", None)
         choices = [(t.number, f"{t.number}. {t.name}") for t in tasks]
-        for name in self.Meta.fields:
+        for name in self.task_fields:
             current = getattr(self.instance, name)
             options = list(choices)
             if current is not None and current not in {n for n, _label in choices}:
@@ -298,6 +302,7 @@ class PatrolStatusForm(PatrolForm):
                 empty_value=None,
                 required=False,
             )
+        for name in self.Meta.fields:
             self.fields[name].widget.attrs["aria-label"] = _("Patrol %(number)s: %(field)s") % {
                 "number": self.instance.number,
                 "field": self.fields[name].label,

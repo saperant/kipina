@@ -282,9 +282,11 @@ own Save button, posting `section` (and `series`) to the same address:
   `SeriesForm`, tasks chosen by name, stored as legacy positions), one form
   per series; `edit_setup`.
 * *Patrol lists by series*: a compact table per series (a model formset of
-  `PatrolStatusForm`, i.e. `PatrolForm` with only "outside the competition
-  from" and "dropped out from", chosen among the series' task numbers) with
-  one Save button per series; names link to the patrol's own page.
+  `PatrolStatusForm`, i.e. `PatrolForm` with only "did not arrive" (a
+  checkbox), "outside the competition from" and "dropped out from", the
+  last two chosen among the series' task numbers) with one Save button per
+  series; names link to the patrol's own page. Absent patrols are listed
+  too (greyed), so the tick can be removed.
 
 Only the sections the visitor may save are shown. A failed save re-renders
 the page with the errors in that section; a successful one redirects to the

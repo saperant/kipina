@@ -136,7 +136,7 @@ def plan_import(competition, table, columns, *, series=None, create_series=False
     (or the later row's) wins and the row tells what was replaced."""
     existing = {s.name.casefold(): s for s in competition.series.all()}
     patrols, numbers = {}, {}
-    for p in Patrol.objects.filter(series__competition=competition).select_related("series"):
+    for p in Patrol.all_objects.filter(series__competition=competition).select_related("series"):
         patrols.setdefault(p.series_id, []).append(p)
         numbers.setdefault(p.number, []).append(p)
     rows, new_series, seen = [], [], {}
@@ -235,11 +235,14 @@ def apply_import(competition, plan):
                 number = row.number
                 if number is None:
                     if target.pk not in next_number:
-                        top = target.patrols.aggregate(m=Max("number"))["m"] or 0
+                        top = (
+                            Patrol.all_objects.filter(series=target).aggregate(m=Max("number"))["m"]
+                            or 0
+                        )
                         next_number[target.pk] = top + 1
                     number = next_number[target.pk]
                     next_number[target.pk] += 1
-                elif target.patrols.filter(number=number).exists():
+                elif Patrol.all_objects.filter(series=target, number=number).exists():
                     continue  # appeared after planning
                 Patrol.objects.create(
                     series=target,

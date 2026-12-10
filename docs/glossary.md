@@ -21,6 +21,7 @@ domain terms (and the old Kipa identifiers) to the names used in Kipinä.
 | Tuomarineuvosto | `JuryOverride` | Judges' council overriding a computed score |
 | Keskeyttänyt | dropped out | Patrol stopped competing from task N onward |
 | Ulkopuolella | outside the competition | Patrol scored but listed separately |
+| Ei saapunut | `Patrol.absent` (did not arrive) | Patrol kept but left out of entry and results as if it didn't exist |
 | Laskenta | `Ranking` | A separate ranking of some patrols, scored as if the others didn't exist (e.g. district championship) |
 | Poiminta | `Selection` | Patrols picked from a ranking's results with their points and placements (e.g. rovers) |
 | Tehtäväpohja | `Checkpoint` (its template `Task`) | A task defined once for the competition; series tasks are copies of it (UI: "task template") |

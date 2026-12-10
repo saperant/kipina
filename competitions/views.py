@@ -2,8 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.db.models import Count
-from django.forms import modelformset_factory
+from django.db.models import Count, Q
+from django.forms import BaseModelFormSet, modelformset_factory
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -56,7 +56,8 @@ def competition_create(request):
 @competition_view(Perm.VIEW_RESULTS)
 def competition_detail(request, competition, access):
     series_list = competition.series.annotate(
-        patrol_count=Count("patrols", distinct=True), task_count=Count("tasks", distinct=True)
+        patrol_count=Count("patrols", filter=Q(patrols__absent=False), distinct=True),
+        task_count=Count("tasks", distinct=True),
     )
     return render(
         request,
@@ -65,8 +66,21 @@ def competition_detail(request, competition, access):
     )
 
 
+class _AllPatrolsFormSet(BaseModelFormSet):
+    """Patrols that did not arrive are listed too (so the mark can be removed);
+    Django would look the posted ids up in the default manager, which leaves them out."""
+
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        form.fields[self.model._meta.pk.name].queryset = Patrol.all_objects.all()
+
+
 PatrolStatusFormSet = modelformset_factory(
-    Patrol, form=PatrolStatusForm, fields=PatrolStatusForm.Meta.fields, extra=0
+    Patrol,
+    form=PatrolStatusForm,
+    formset=_AllPatrolsFormSet,
+    fields=PatrolStatusForm.Meta.fields,
+    extra=0,
 )
 
 
@@ -77,7 +91,7 @@ def _tie_break_form(series, data=None):
 def _patrol_formset(series, data=None):
     return PatrolStatusFormSet(
         data,
-        queryset=series.patrols.all(),
+        queryset=Patrol.all_objects.filter(series=series),
         prefix=f"p{series.pk}",
         form_kwargs={"series": series, "tasks": list(series.tasks.all())},
     )

@@ -46,6 +46,7 @@ def create_backup() -> Path:
         call_command(
             "dumpdata",
             natural_foreign=True,
+            use_base_manager=True,  # hidden tasks, patrols that did not arrive
             exclude=["contenttypes", "auth.permission", "sessions", "admin.logentry"],
             indent=1,
             output=str(target),

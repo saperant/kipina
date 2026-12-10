@@ -2,12 +2,13 @@
 
 The file is Django's XML serialisation of old Kipa's ``tupa`` models, so it
 can be restored in Kipinä *and* in old Kipa. Kipinä-only data (test patrols,
-checkpoints, links of tasks to checkpoints, hidden tasks, count checks) is added as
+checkpoints, links of tasks to checkpoints, hidden tasks, count checks,
+patrols that did not arrive) is added as
 ``<kipina-object model="kipina.…">`` elements (also the competition's
 settings that old Kipa lacks, ``kipina.asetukset``): Django's XML deserializer
 (old Kipa's importer) reads only ``<object>`` elements and would reject
 unknown model names, but skips other elements. Hidden tasks are written as
-normal tasks, so old Kipa shows them.
+normal tasks, so old Kipa shows them; so are patrols that did not arrive.
 
 Objects are written in the order the reader needs for identical results:
 series in their order, everything else by primary key (= creation order),
@@ -218,9 +219,10 @@ def _write_rankings(w, competition, series_ids):
     ``kipina.poiminta``); the patrols as a JSON list of patrol pks."""
 
     def patrols(obj):
-        return json.dumps(
-            sorted(obj.patrols.filter(series__in=series_ids).values_list("pk", flat=True))
+        through = type(obj).patrols.through.objects.filter(  # absent patrols too
+            **{type(obj)._meta.model_name: obj}, patrol__series__in=series_ids
         )
+        return json.dumps(sorted(through.values_list("patrol_id", flat=True)))
 
     for r in competition.rankings.order_by("pk"):
         w.object(
@@ -282,7 +284,7 @@ def export_xml(competition, stream):
                 ("tasapiste_teht3", "IntegerField", _int_or_none(s.tie_break_3)),
             ],
         )
-    for p in Patrol.objects.filter(series__in=series_ids).order_by("pk"):
+    for p in Patrol.all_objects.filter(series__in=series_ids).order_by("pk"):
         w.object(
             "tupa.vartio",
             p.pk,
@@ -298,6 +300,14 @@ def export_xml(competition, stream):
                 ("keskeyttanyt", "IntegerField", p.dropped_out_from),
                 ("ulkopuolella", "IntegerField", p.outside_from),
             ],
+        )
+    # Patrols that did not arrive: old Kipa doesn't know the mark and shows them.
+    for p in Patrol.all_objects.filter(series__in=series_ids, absent=True).order_by("pk"):
+        w.object(
+            "kipina.eisaapunut",
+            p.pk,
+            [("vartio", "FK:tupa.vartio", p.pk)],
+            element="kipina-object",
         )
     # A series task following its checkpoint's link writes that link, so old
     # Kipa shows it; Kipinä's import clears it again when it is the checkpoint's.
