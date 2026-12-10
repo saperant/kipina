@@ -107,6 +107,11 @@ with the patrol's current points at the end of the row.
   replaces the cell (green flash
   when saved, red with a message when invalid) and, out of band, the patrol's
   points and the status line.
+* **Saves of one row run in order.** Cells use `hx-sync="closest tr:queue all"`:
+  each save's response also replaces the row's points and count-check cells
+  out of band, so two saves of the same row running at once could finish in
+  the wrong order and leave those cells showing the state before the later
+  save (seen as a flaky count-check e2e test in CI).
 * **No lost updates.** Each cell sends the value it was showing; if the
   stored value changed meanwhile, the save is refused and the current value
   is shown (`cell-conflict`).
