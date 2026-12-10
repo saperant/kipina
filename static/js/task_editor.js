@@ -2,7 +2,7 @@
 // Without JavaScript all fields are shown; the server uses what the type needs.
 (function () {
   "use strict";
-  var FIXED = { kp: 1, rp: 1, ka: 1, ala: 2 };
+  var FIXED = { kp: 1, rp: 1, ka: 1, ala: 2, ta: 0 };
 
   function update(fieldset) {
     var select = fieldset.querySelector("select[name$='-kind']:not([name*='-i'])");
@@ -24,6 +24,17 @@
     show(fieldset, "zero_factor", zero === "median");
     var estimate = fieldset.querySelector("input[name$='-estimate']");
     show(fieldset, "correct", !!(estimate && estimate.checked));
+    // Time limit (always on for target time)
+    var limit = fieldset.querySelector("input[name$='-time_limit']");
+    var limited = kind === "ta" || !!(limit && limit.checked);
+    fieldset.querySelectorAll("[data-time-limit]").forEach(function (el) {
+      el.hidden = !limited;
+    });
+    var mode = checked(fieldset, "time_mode") || "duration";
+    show(fieldset, "allowed_time", mode !== "overtime");
+    fieldset.querySelectorAll("[data-time-row]").forEach(function (row) {
+      row.hidden = row.getAttribute("data-time-row") !== "0" && mode !== "start_end";
+    });
   }
 
   function checked(fieldset, name) {

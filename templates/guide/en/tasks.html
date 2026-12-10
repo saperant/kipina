@@ -8,6 +8,7 @@
   <tr><th>Time → points</th><td>One time (h:mm:ss), turned into points.</td></tr>
   <tr><th>Start and end time → points</th><td>Two times; the difference is turned into points.</td></tr>
   <tr><th>Own performance formula → points</th><td>Any inputs; you write how they make the performance, e.g. <code>a+b</code> or <code>a*(1-b/1200)</code>, which is then turned into points.</td></tr>
+  <tr><th>Target time → points</th><td>Full points up to the allowed time, then overtime reduces the points (see Time limit below).</td></tr>
   <tr><th>Own points formula</th><td>Any inputs; you write the points formula yourself.</td></tr>
   <tr><th>Template and parameters</th><td>For formulas from old Kipa that fit no other type. Shown as they are stored, so nothing changes unless you edit them.</td></tr>
 </table>
@@ -19,8 +20,22 @@
   <li>Obstacle course, fastest best: full points for the smallest time, zero for 1.5 × the middle result.</li>
 </ul>
 <p><strong>Estimation</strong>: the distance to the correct answer counts (choose “the smallest result” for full points).</p>
+<h3>Time limit</h3>
+<p>Any sub-task (except template and parameters) can have a <strong>time limit</strong>: the sub-task is first scored as usual, then overtime reduces the points linearly. Give the <strong>allowed time</strong> (h:mm:ss), within which the points stay full, and the <strong>overtime that gives zero points</strong> (mm:ss). For example, allowed time 1:00:00 and zero at 15:00 overtime: 7.5 minutes over halves the points. The time is entered in one of three ways:</p>
+<ul>
+  <li>as the <strong>performance time</strong> (h:mm:ss), e.g. 1:07:30,</li>
+  <li>as <strong>start and finish times</strong> (two clock times, h:mm:ss), or</li>
+  <li><strong>directly as the overtime</strong> (mm:ss), e.g. 7:20 = 7 min 20 s. No allowed time is needed then.</li>
+</ul>
+<p>The time inputs come after the sub-task's other inputs, and in result entry their column heading shows the format (h:mm:ss or mm:ss). If the time is missing, the sub-task shows S. Examples:</p>
+<ul>
+  <li><strong>Building task</strong>: <em>Points entered directly</em> + time limit, overtime entered directly, zero at 15:00. The judge enters the points and the overtime, e.g. 8 and 7:20.</li>
+  <li><strong>Rogaining</strong>: <em>Raw points → points</em> (the collected checkpoint points as raw points, full points for the largest result, zero at 0.5 × the middle result) + time limit, e.g. start and finish time, allowed 1:00:00, zero at 15:00 overtime. The collected points are interpolated first, then overtime reduces them.</li>
+  <li><strong>Target time</strong>: the type <em>Target time → points</em> is the time limit alone. Full points up to the allowed time (e.g. 4:25:00), zero from the given overtime on (e.g. 15:00). If the points should fall over a long time instead (e.g. full up to 1:00:00 and zero after 4:25:00), use <em>Time → points</em> with fixed results.</li>
+</ul>
 <h3>Formulas</h3>
 <p>Inputs are referred to by their names: <code>a</code>, <code>b</code>… inside the sub-task. Arithmetic <code>+ - * /</code> and parentheses work. A dot refers to all patrols of the series: <code>.a</code> is everybody's input a, so <code>max(.a)</code> is the best of them. Functions: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (median), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(condition, then, else)</code>, <code>interpoloi(x, full, points, zero)</code>, <code>aikavali(start, end)</code>.</p>
+<p><strong>Conditions</strong>: <code>if(condition, then, else)</code> and the comparisons <code>&lt; &lt;= &gt; &gt;= == !=</code>. Nested conditions work like CASE: e.g. the points formula <code>if(a&lt;=3600, 10, if(a&lt;=4500, 5, 0))</code> gives a time (a, h:mm:ss) 10 points within an hour, 5 points up to 1:15:00 and 0 otherwise. Times are seconds in formulas.</p>
 <p>Formulas are coloured as you type, as in a spreadsheet: each pair of brackets and its function name get a colour by nesting depth, and the pair of the bracket next to the cursor is highlighted. A bracket without a pair is red. Inputs and other variables are <strong>bold</strong>, parameter names <em>italic</em>. The same colours are used on the series Tasks tab and in the calculation steps.</p>
 <h3>Order of inputs</h3>
 <p>Inputs are named <code>a</code>, <code>b</code>, <code>c</code>… in their order, and result entry shows them as columns in the same order. So put the inputs in the order of the columns on the judge's scoring sheet, and the results office types each sheet from left to right. The <strong>↑</strong> button on a row moves an input up (without saving). As the moved inputs get new names, correct the formulas that use them before saving; the preview shows whether the points change. Entered values stay with their inputs.</p>

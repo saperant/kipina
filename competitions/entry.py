@@ -8,7 +8,8 @@ Values are stored as text in the legacy format the scoring engine expects:
 * nothing (no row) when the cell is empty.
 
 Users may type numbers with a comma, times as ``h:mm:ss``, ``h:mm`` or
-``h.mm.ss``, and markers in either case.
+``h.mm.ss``, short times (kind ``mmss``, e.g. an overtime) as ``mm:ss``, and
+markers in either case.
 """
 
 import re
@@ -21,6 +22,9 @@ MARKERS = {"h", "e", "kesk"}
 # A comma separates like a dot, as people type decimals with a comma here:
 # "1,5" is 1:05:00 like "1.5", not 1.5 seconds.
 _TIME = re.compile(r"^(\d{1,2})[:.,](\d{1,2})(?:[:.,](\d{1,2}))?$")
+# A short time (input kind "mmss", e.g. an overtime): minutes:seconds, or
+# whole minutes. Only ":" separates: "7,5" could mean 7:05 or 7:30.
+_SHORT_TIME = re.compile(r"^(?:(\d{1,2}):)?(\d{1,4})(?::(\d{1,2}))?$")
 #: Largest accepted magnitude (10^15) and most decimals (10) of a number.
 #: Real results are far inside; the limits keep a typo like 1e999999 from
 #: becoming a million-digit value (or an overflow).
@@ -42,6 +46,8 @@ def parse(kind, text):
     lowered = text.lower()
     if lowered in MARKERS:
         return lowered
+    if kind == "mmss":
+        return _short_time(text)
     if kind == "aika":
         match = _TIME.match(text)
         if match:
@@ -62,6 +68,20 @@ def parse(kind, text):
     ):
         raise InvalidValue(_("The number is too large or has too many decimals."))
     return format(value.normalize() if value == value.to_integral() else value, "f")
+
+
+def _short_time(text):
+    """``mm:ss`` (also ``h:mm:ss`` or whole minutes) → seconds as text."""
+    match = _SHORT_TIME.match(text)
+    if not match:
+        raise InvalidValue(_("Enter a time as mm:ss (e.g. 7:20), or h, e or kesk."))
+    hours, minutes, seconds = match.groups()
+    if seconds is None and hours is not None:  # "7:20" is minutes:seconds
+        hours, minutes, seconds = None, hours, minutes
+    hours, minutes, seconds = (int(g) if g else 0 for g in (hours, minutes, seconds))
+    if seconds > 59 or (hours and minutes > 59):
+        raise InvalidValue(_("Minutes and seconds must be 0–59."))
+    return str(hours * 3600 + minutes * 60 + seconds)
 
 
 def _number(text):
@@ -123,6 +143,9 @@ def display(kind, stored):
         if kind == "aika" and value == value.to_integral() and value >= 0:
             seconds = int(value)
             return f"{seconds // 3600}:{seconds % 3600 // 60:02d}:{seconds % 60:02d}"
+        if kind == "mmss" and value == value.to_integral() and value >= 0:
+            seconds = int(value)
+            return f"{seconds // 60}:{seconds % 60:02d}"
         if value == value.to_integral():
             value = value.quantize(Decimal(1))
     except DecimalException:  # an imported value too large to show as typed

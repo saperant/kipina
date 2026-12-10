@@ -8,6 +8,7 @@
   <tr><th>Aika → pisteet</th><td>Yksi aika (h:mm:ss) muutetaan pisteiksi. ”Kokonaisaika”.</td></tr>
   <tr><th>Alku- ja loppuaika → pisteet</th><td>Kaksi aikaa; niiden erotus muutetaan pisteiksi. ”Aikaväli”.</td></tr>
   <tr><th>Oma suorituskaava → pisteet</th><td>Vapaat syötteet; kirjoitat, miten niistä tulee suoritus, esim. <code>a+b</code> tai <code>a*(1-b/1200)</code>, joka sitten muutetaan pisteiksi. ”Vapaa kaava”.</td></tr>
+  <tr><th>Tavoiteaika → pisteet</th><td>Täydet pisteet sallittuun aikaan asti, sitten ajanylitys vähentää pisteitä (ks. Aikaraja alla).</td></tr>
   <tr><th>Oma pistekaava</th><td>Vapaat syötteet; kirjoitat pistekaavan itse. ”Puhdas kaava”.</td></tr>
   <tr><th>Pohja ja parametrit</th><td>Vanhan Kipan kaavoille, jotka eivät sovi muihin tyyppeihin. Näytetään sellaisinaan, joten mikään ei muutu, jos et muokkaa niitä.</td></tr>
 </table>
@@ -19,8 +20,22 @@
   <li>Esterata, nopein paras: täydet pisteet pienimmälle ajalle, nolla 1,5 × keskimmäinen tulos.</li>
 </ul>
 <p><strong>Arviointi</strong>: ratkaisee etäisyys oikeasta vastauksesta (valitse täysille pisteille ”pienin tulos”).</p>
+<h3>Aikaraja</h3>
+<p>Mihin tahansa osatehtävään (paitsi pohjaan ja parametreihin) voi lisätä <strong>aikarajan</strong>: osatehtävä arvostellaan ensin normaalisti, ja sen jälkeen ajanylitys vähentää pisteitä suoraviivaisesti. Annetaan <strong>sallittu aika</strong> (h:mm:ss), jonka sisällä pisteet pysyvät täysinä, ja <strong>ajanylitys, jolla pisteet ovat nolla</strong> (mm:ss). Esimerkiksi sallittu aika 1:00:00 ja nollaava ylitys 15:00: 7,5 minuutin ylitys puolittaa pisteet. Aika syötetään yhdellä kolmesta tavasta:</p>
+<ul>
+  <li><strong>suoritusaikana</strong> (h:mm:ss), esim. 1:07:30,</li>
+  <li><strong>lähtö- ja maaliaikana</strong> (kaksi kellonaikaa h:mm:ss), tai</li>
+  <li><strong>suoraan ylitysaikana</strong> (mm:ss), esim. 7:20 = 7 min 20 s. Sallittua aikaa ei silloin tarvita.</li>
+</ul>
+<p>Aikasyötteet tulevat osatehtävän muiden syötteiden jälkeen, ja tulosten syötössä niiden sarakeotsikossa lukee muoto (h:mm:ss tai mm:ss). Jos aika puuttuu, osatehtävä näkyy S:nä. Esimerkkejä:</p>
+<ul>
+  <li><strong>Rakennustehtävä</strong>: <em>Pisteet syötetään suoraan</em> + aikaraja, ylitysaika suoraan, nollaava ylitys 15:00. Tuomari syöttää pisteet ja ylitysajan, esim. 8 ja 7:20.</li>
+  <li><strong>Rogaining</strong>: <em>Raakapisteet → pisteet</em> (raakapisteinä kerätyt rastipisteet, täydet pisteet suurimmalle tulokselle, nolla 0,5 × keskimmäinen tulos) + aikaraja, esim. lähtö- ja maaliaika, sallittu aika 1:00:00, nollaava ylitys 15:00. Kerätyt pisteet interpoloidaan ensin, sitten ajanylitys vähentää niitä.</li>
+  <li><strong>Tavoiteaika</strong>: tyyppi <em>Tavoiteaika → pisteet</em> on pelkkä aikaraja. Täydet pisteet saa sallittuun aikaan asti (esim. 4:25:00), ja nollaavan ylityksen (esim. 15:00) jälkeen pisteet ovat nolla. Jos pisteiden halutaan laskevan jo pitkältä ajalta (esim. täydet 1:00:00 asti ja nolla 4:25:00 jälkeen), käytä tyyppiä <em>Aika → pisteet</em> kiinteillä tuloksilla.</li>
+</ul>
 <h3>Kaavat</h3>
 <p>Syötteisiin viitataan niiden nimillä: <code>a</code>, <code>b</code>… osatehtävän sisällä. Laskutoimitukset <code>+ - * /</code> ja sulut toimivat. Piste viittaa sarjan kaikkiin vartioihin: <code>.a</code> on kaikkien syöte a, joten <code>max(.a)</code> on niistä paras. Funktiot: <code>min</code>, <code>max</code>, <code>sum</code>, <code>med</code> (keskimmäinen tulos eli mediaani), <code>mean</code>, <code>abs</code>, <code>floor</code>, <code>ceil</code>, <code>sqrt</code>, <code>pow</code>, <code>if(ehto, niin, muuten)</code>, <code>interpoloi(x, täydet, pisteet, nolla)</code>, <code>aikavali(alku, loppu)</code>.</p>
+<p><strong>Ehdot</strong>: <code>if(ehto, niin, muuten)</code> ja vertailut <code>&lt; &lt;= &gt; &gt;= == !=</code>. Sisäkkäiset ehdot toimivat kuten CASE: esim. oma pistekaava <code>if(a&lt;=3600, 10, if(a&lt;=4500, 5, 0))</code> antaa ajalle (a, h:mm:ss) 10 pistettä tunnin sisällä, 5 pistettä 1:15:00 asti ja muuten 0. Ajat ovat kaavoissa sekunteja.</p>
 <p>Kaavat väritetään kirjoittaessa kuten taulukkolaskennassa: kukin sulkupari ja sen funktion nimi saavat oman värinsä sisäkkäisyyden mukaan, ja kursorin vieressä olevan sulun pari korostetaan. Sulku, jolla ei ole paria, näkyy punaisena. Syötteet ja muut muuttujat ovat <strong>lihavoituja</strong>, parametrien nimet <em>kursiivilla</em>. Samat värit näkyvät myös sarjan Tehtävät-välilehdellä ja laskennan vaiheissa.</p>
 <h3>Syötteiden järjestys</h3>
 <p>Syötteet nimetään järjestyksessä <code>a</code>, <code>b</code>, <code>c</code>…, ja tulosten syötössä sarakkeet ovat samassa järjestyksessä. Laita syötteet siis samaan järjestykseen kuin tuomarin arvostelulomakkeen sarakkeet, niin tulostoimisto syöttää lomakkeen vasemmalta oikealle. Rivin <strong>↑</strong>-painike siirtää syötettä ylöspäin (tallentamatta). Koska siirretyt syötteet saavat uudet nimet, korjaa niitä käyttävät kaavat ennen tallentamista; esikatselu näyttää, muuttuvatko pisteet. Syötetyt arvot pysyvät syötteidensä mukana.</p>

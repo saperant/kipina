@@ -13,6 +13,7 @@ ka          total time → points                                   1 time
 ala         start and end time → points                           2 times
 vk          own formula for the performance → points              any
 pk          own formula for the points                            any
+ta          target time: points × the time limit's factor         1–2 times
 custom      template and parameters as text (anything else)       any
 ==========  ====================================================  ==============
 
@@ -21,6 +22,12 @@ matches what the type would write; otherwise they are shown as *custom*, so
 editing never changes a formula the user didn't touch. Saving keeps the
 original template of a standard sub-task (old Kipa had three equivalent-ish
 versions) and parameters the editor doesn't manage.
+
+Every type except *custom* can also have a **time limit** (aikaraja, see
+:data:`TIME_LIMIT`): the sub-task's points shrink linearly from full points
+at the allowed time to zero at the given overtime. *Target time* (``ta``)
+is the time limit alone: its points are the given points times the time
+limit's factor. The time inputs come after the sub-task's own inputs.
 
 Every type also has the count check (``competitions.count_check``): inputs
 marked as count columns and the expected total count. It never changes the
@@ -32,6 +39,7 @@ import re
 import string
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
+from types import SimpleNamespace
 
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -78,12 +86,33 @@ KINDS = [
     ("ala", gettext_lazy("Start and end time → points")),
     ("vk", gettext_lazy("Own performance formula → points")),
     ("pk", gettext_lazy("Own points formula")),
+    ("ta", gettext_lazy("Target time → points")),
     ("custom", gettext_lazy("Template and parameters (advanced)")),
 ]
 STANDARD_KINDS = ("rp", "ka", "ala", "vk")
 FIXED_INPUTS = {"kp": ["piste"], "rp": ["piste"], "ka": ["aika"], "ala": ["aika", "aika"]}
 PERFORMANCE = {"rp": "a", "ka": "a", "ala": "aikavali(a,b)"}
 NAMES = string.ascii_lowercase + string.ascii_uppercase
+
+# The time limit: ``(points)`` + TIME_LIMIT. Multiplying before dividing
+# keeps exact halves exact in both rule profiles (see docs/scoring.md, R8).
+# overtime = time - allowed, clamped to [0, zero]; points × (zero - overtime) / zero.
+TIME_LIMIT = (
+    "*(aikaraja_nolla-min([aikaraja_nolla,max([0,aikaraja_aika-aikaraja_raja])]))/aikaraja_nolla"
+)
+TIME_LIMIT_PARAMETERS = ("aikaraja_aika", "aikaraja_raja", "aikaraja_nolla")
+#: How the time is entered: input kinds, and the time from their names.
+TIME_MODES = {
+    "duration": (["aika"], lambda a: a),
+    "start_end": (["aika", "aika"], lambda a, b: f"aikavali({a},{b})"),
+    "overtime": (["mmss"], lambda a: a),
+}
+TIME_MODE_CHOICES = [
+    ("duration", gettext_lazy("performance time (h:mm:ss)")),
+    ("start_end", gettext_lazy("start and finish time")),
+    ("overtime", gettext_lazy("overtime directly (mm:ss)")),
+]
+TARGET = "jaettavat"  # the target time type's points before the time limit
 
 
 def _compact(text):
@@ -118,6 +147,11 @@ class SubTaskData:
     estimate: bool = False
     correct: str = ""
     expected_count: int | None = None  # count_check: the count columns' total
+    time_limit: bool = False  # TIME_LIMIT (always on for ta)
+    time_mode: str = "duration"  # TIME_MODES
+    allowed_time: str = ""  # h:mm:ss; not used with overtime
+    zero_overtime: str = ""  # mm:ss
+    time_inputs: list = field(default_factory=list)  # [InputData]
 
 
 # --------------------------------------------------------------------------
@@ -149,14 +183,74 @@ def _custom(subtask, params, inputs):
 
 def from_subtask(subtask):
     """Editor data for a stored sub-task (custom if it fits no type)."""
-    data = _from_subtask(subtask)
+    params = [(p.name, p.value) for p in subtask.parameters.all()]
+    inputs = [InputData(i.pk, i.kind, i.label, i.counted) for i in subtask.inputs.all()]
+    stored = SimpleNamespace(
+        pk=subtask.pk, kind=subtask.kind, formula=subtask.formula, params=params, inputs=inputs
+    )
+    data = _with_time_limit(stored) or _from_parts(stored)
     data.expected_count = subtask.expected_count
     return data
 
 
-def _from_subtask(subtask):
-    params = [(p.name, p.value) for p in subtask.parameters.all()]
-    inputs = [InputData(i.pk, i.kind, i.label, i.counted) for i in subtask.inputs.all()]
+def _with_time_limit(stored):
+    """Editor data of a sub-task with a time limit, or None if it has none."""
+    formula = _compact(stored.formula)
+    by_name = dict(stored.params)
+    suffix = ")" + TIME_LIMIT
+    if (
+        not formula.startswith("(")
+        or not formula.endswith(suffix)
+        or len(by_name) != len(stored.params)
+        or any(name not in by_name for name in TIME_LIMIT_PARAMETERS)
+    ):
+        return None
+    base = formula[1 : -len(suffix)]
+    time = _compact(by_name["aikaraja_aika"])
+    for mode, (kinds, make) in TIME_MODES.items():
+        count = len(kinds)
+        if len(stored.inputs) < count:
+            continue
+        own, timed = stored.inputs[:-count], stored.inputs[-count:]
+        names = NAMES[len(own) : len(own) + count]
+        if [i.kind for i in timed] != kinds or time != make(*names):
+            continue
+        rest = [(n, v) for n, v in stored.params if n not in TIME_LIMIT_PARAMETERS]
+        if base == TARGET and not own and stored.kind == "ka" and TARGET in by_name:
+            data = SubTaskData(
+                id=stored.pk, kind="ta", points=entry.display("piste", by_name[TARGET])
+            )
+        else:
+            data = _from_parts(
+                SimpleNamespace(
+                    pk=stored.pk, kind=stored.kind, formula=base, params=rest, inputs=own
+                )
+            )
+            if data.kind == "custom":
+                return None  # the whole sub-task is shown as custom
+        data.time_limit = True
+        data.time_mode = mode
+        data.time_inputs = timed
+        allowed = by_name["aikaraja_raja"].strip()
+        data.allowed_time = "" if mode == "overtime" else entry.display("aika", allowed)
+        data.zero_overtime = entry.display("mmss", by_name["aikaraja_nolla"].strip())
+        try:
+            again = to_stored(data, SimpleNamespace(kind=stored.kind, formula=stored.formula))
+        except Invalid:
+            return None
+        if _compact(again.formula) != formula or any(
+            not _same(by_name.get(name, "").strip(), value)
+            and not (name == "oikea" and _is_zero(by_name.get(name, "")) and _is_zero(value))
+            for name, value in again.parameters
+        ):
+            return None
+        return data
+    return None
+
+
+def _from_parts(subtask):
+    params = subtask.params
+    inputs = subtask.inputs
     by_name = dict(params)
     kinds = [i.kind for i in inputs]
     duplicate_names = len(by_name) != len(params)
@@ -236,7 +330,7 @@ def _same(a, b):
 def _round_trips(data, subtask, by_name):
     """Would saving ``data`` unchanged store the same parameter values?"""
     try:
-        stored = to_stored(data, subtask)
+        stored = _to_stored(data, subtask)
     except Invalid:
         return False
     for name, value in stored.parameters:
@@ -325,11 +419,17 @@ class Stored:
     replace_parameters: bool  # True: exactly these; False: upsert, keep others
     inputs: list  # [InputData] with kinds fixed
     expected_count: int | None = None  # count_check
+    drop: tuple = ()  # parameter names to remove (a time limit turned off)
 
 
 def to_stored(data, existing=None):
     """Turn editor data into stored form. ``existing``: the stored sub-task."""
-    stored = _to_stored(data, existing)
+    if data.kind == "ta" or (data.time_limit and data.kind != "custom"):
+        stored = _with_limit(data, existing)
+    else:
+        stored = _to_stored(data, existing)
+        if data.kind != "custom":
+            stored.drop = TIME_LIMIT_PARAMETERS
     stored.expected_count = data.expected_count or None
     counted = [i for i in stored.inputs if i.counted]
     if any(i.kind != "piste" for i in counted):
@@ -337,6 +437,65 @@ def to_stored(data, existing=None):
     if stored.expected_count and not counted:
         raise Invalid(_("Mark the inputs whose counts add up to the expected total."))
     return stored
+
+
+def _overtime_seconds(text, what):
+    try:
+        value = entry.parse("mmss", text)
+    except entry.InvalidValue as exc:
+        raise Invalid(f"{what}: {exc}") from None
+    if value is None:
+        raise Invalid(_("%(what)s is required.") % {"what": what})
+    if value in entry.MARKERS or Decimal(value) <= 0:
+        raise Invalid(_("%(what)s: enter a time longer than zero.") % {"what": what})
+    return value
+
+
+def _with_limit(data, existing):
+    """Stored form of a sub-task with a time limit (and of target time)."""
+    kinds, make = TIME_MODES.get(data.time_mode, TIME_MODES["duration"])
+    zero = _overtime_seconds(data.zero_overtime, _("Overtime that gives zero points"))
+    if data.time_mode == "overtime":
+        allowed = "0"
+    else:
+        try:
+            allowed = entry.parse("aika", data.allowed_time)
+        except entry.InvalidValue as exc:
+            raise Invalid(f"{_('Allowed time')}: {exc}") from None
+        if allowed is None or allowed in entry.MARKERS:
+            raise Invalid(_("%(what)s is required.") % {"what": _("Allowed time")})
+    base_existing = None
+    if existing is not None:
+        formula = _compact(existing.formula)
+        suffix = ")" + TIME_LIMIT
+        if formula.startswith("(") and formula.endswith(suffix):
+            formula = formula[1 : -len(suffix)]
+        base_existing = SimpleNamespace(kind=existing.kind, formula=formula)
+    if data.kind == "ta":
+        base = Stored("ka", TARGET, [(TARGET, _number(data.points, _("Points")))], False, [])
+    else:
+        base = _to_stored(data, base_existing)
+    timed = (list(data.time_inputs) + [InputData() for _ in kinds])[: len(kinds)]
+    defaults = {
+        "duration": [_("Performance time")],
+        "start_end": [_("Start time"), _("Finish time")],
+        "overtime": [_("Overtime")],
+    }[data.time_mode if data.time_mode in TIME_MODES else "duration"]
+    timed = [
+        InputData(i.id, kind, i.label.strip() or default, False)
+        for i, kind, default in zip(timed, kinds, defaults, strict=True)
+    ]
+    inputs = base.inputs + timed
+    if len(inputs) > len(NAMES):
+        raise Invalid(_("Too many inputs."))
+    names = NAMES[len(base.inputs) : len(inputs)]
+    params = list(base.parameters) + [
+        ("aikaraja_aika", make(*names)),
+        ("aikaraja_raja", allowed),
+        ("aikaraja_nolla", zero),
+    ]
+    formula = "(" + _compact(base.formula) + ")" + TIME_LIMIT
+    return Stored(base.kind, formula, params, False, inputs)
 
 
 def _to_stored(data, existing):
@@ -357,8 +516,8 @@ def _to_stored(data, existing):
 
     if kind == "kp":
         formula = existing.formula if existing and existing.kind == "kp" else "a"
-        if _compact(formula) not in ("a", "ss"):
-            formula = "a"
+        if _compact(formula) not in ("a", "ss") or data.time_limit:
+            formula = "a"  # with a time limit, "ss" would add up the times too
         return Stored("kp", formula, [], False, inputs)
     if kind == "pk":
         if not data.formula.strip():
@@ -419,6 +578,8 @@ def merged_parameters(stored, existing_parameters):
     managed = dict(stored.parameters)
     result = []
     for name, value in existing_parameters:
+        if name in stored.drop and name not in managed:
+            continue
         new = managed.pop(name, value)
         result.append((name, value if _compact(new) == _compact(value) else new))
     result.extend(managed.items())

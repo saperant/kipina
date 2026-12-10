@@ -547,7 +547,7 @@ def _load_checkpoints(model, competition, ids):
                 InputDefinition(
                     subtask=subtask,
                     name=str(n)[:20],
-                    kind=k if k in ("piste", "aika") else "piste",
+                    kind=k if k in ("piste", "aika", "mmss") else "piste",
                     label=str(label)[:255],
                     counted=index in counted and k == "piste",
                 )

@@ -571,7 +571,7 @@ class Parameter(models.Model):
 class InputDefinition(models.Model):
     """One input field of a sub-task (syötemääritte)."""
 
-    KINDS = [("piste", _("number")), ("aika", _("time"))]
+    KINDS = [("piste", _("number")), ("aika", _("time")), ("mmss", _("time mm:ss"))]
 
     subtask = models.ForeignKey(SubTask, on_delete=models.CASCADE, related_name="inputs")
     name = models.CharField(_("name"), max_length=20)

@@ -37,7 +37,7 @@
     <thead>
       <tr>
         <th scope="col">{% translate "Patrol" %}</th>
-        {% for subtask, definition in columns %}<th scope="col" class="num" title="{{ subtask.name }}.{{ definition.name }}">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% endif %}</small></th>{% endfor %}
+        {% for subtask, definition in columns %}<th scope="col" class="num" title="{{ subtask.name }}.{{ definition.name }}">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% elif definition.kind == "mmss" %} · mm:ss{% endif %}</small></th>{% endfor %}
         <th scope="col" class="num">{% translate "Points" %}</th>
         {% if count_check %}<th scope="col">{% translate "Count check" %}</th>{% endif %}
       </tr>

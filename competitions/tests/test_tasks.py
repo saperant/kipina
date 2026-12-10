@@ -34,6 +34,7 @@ def form_data(response):
     for i, block in enumerate(response.context["blocks"]):
         forms.append(block["form"])
         forms.extend(block["inputs"])
+        forms.extend(block["time_inputs"])
         data[f"s{i}-input_count"] = len(block["inputs"])
     for form in forms:
         for field in form:

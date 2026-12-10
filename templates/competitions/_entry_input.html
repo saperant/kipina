@@ -1,6 +1,6 @@
 {% load i18n %}<input name="c-{{ cell.patrol.pk }}-{{ cell.definition.pk }}" value="{{ cell.shown }}"
   aria-label="{{ cell.patrol.number }} {{ cell.patrol.name }}, {{ cell.definition.subtask.name }}.{{ cell.definition.name }} {{ cell.definition.label }}"
-  inputmode="{% if cell.definition.kind == 'aika' %}text{% else %}decimal{% endif %}" autocomplete="off" spellcheck="false"
+  inputmode="{% if cell.definition.kind == 'aika' or cell.definition.kind == 'mmss' %}text{% else %}decimal{% endif %}" autocomplete="off" spellcheck="false"
   {% if cell.error or cell.conflict %}aria-invalid="true"{% endif %}
   {% if cell.error %}title="{{ cell.error }}"{% elif cell.conflict %}title="{% translate 'Changed by someone else' %}"{% elif cell.mismatch %}title="{% translate 'The first and second entries differ' %}"{% endif %}
   hx-post="{% url 'competitions:save_cell' slug=competition.slug task_pk=task.pk patrol_pk=cell.patrol.pk definition_pk=cell.definition.pk %}"

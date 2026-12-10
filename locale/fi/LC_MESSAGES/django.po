@@ -3239,3 +3239,69 @@ msgstr ""
 #, python-format
 msgid "Move input %(name)s up"
 msgstr "Siirrä syöte %(name)s ylös"
+
+msgid "Target time → points"
+msgstr "Tavoiteaika → pisteet"
+
+msgid "performance time (h:mm:ss)"
+msgstr "suoritusaikana (h:mm:ss)"
+
+msgid "start and finish time"
+msgstr "lähtö- ja maaliaikana"
+
+msgid "overtime directly (mm:ss)"
+msgstr "suoraan ylitysaikana (mm:ss)"
+
+msgid "%(what)s: enter a time longer than zero."
+msgstr "%(what)s: anna nollaa pidempi aika."
+
+msgid "Overtime that gives zero points"
+msgstr "Ajanylitys, jolla pisteet ovat nolla"
+
+msgid "Allowed time"
+msgstr "Sallittu aika"
+
+msgid "Performance time"
+msgstr "Suoritusaika"
+
+msgid "Start time"
+msgstr "Lähtöaika"
+
+msgid "Finish time"
+msgstr "Maaliaika"
+
+msgid "Overtime"
+msgstr "Ylitysaika"
+
+msgid "Enter a time as mm:ss (e.g. 7:20), or h, e or kesk."
+msgstr "Kirjoita aika muodossa mm:ss (esim. 7:20), tai h, e tai kesk."
+
+msgid "time mm:ss"
+msgstr "aika mm:ss"
+
+msgid "Time limit: overtime reduces the points"
+msgstr "Aikaraja: ajanylitys vähentää pisteitä"
+
+msgid "The time is entered as"
+msgstr "Aika syötetään"
+
+msgid "h:mm:ss. Full points up to this time."
+msgstr "h:mm:ss. Täydet pisteet tähän aikaan asti."
+
+msgid "mm:ss. Points fall linearly from full to zero over this time."
+msgstr "mm:ss. Pisteet laskevat tällä välillä suoraviivaisesti täysistä nollaan."
+
+msgid "Full points up to the allowed time; after it the points fall linearly to zero at the given overtime."
+msgstr "Täydet pisteet sallittuun aikaan asti; sen jälkeen pisteet laskevat suoraviivaisesti nollaan annetulla ajanylityksellä."
+
+msgid "Time input"
+msgstr "Aikasyöte"
+
+msgid "Time / start"
+msgstr "Aika / lähtö"
+
+msgid "Finish"
+msgstr "Maali"
+
+msgid "The time inputs come after the sub-task's other inputs. An empty description gets a default one."
+msgstr "Aikasyötteet tulevat osatehtävän muiden syötteiden jälkeen. Tyhjä kuvaus saa oletuskuvauksen."

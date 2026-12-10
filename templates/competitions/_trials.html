@@ -8,7 +8,7 @@
     <thead>
       <tr>
         <th scope="col">{% translate "Test patrol" %}</th>
-        {% for subtask, definition in trial_columns %}<th scope="col" class="num">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% endif %}</small></th>{% endfor %}
+        {% for subtask, definition in trial_columns %}<th scope="col" class="num">{{ definition.label|default:definition.name }}<br><small>{{ subtask.name }}.{{ definition.name }}{% if definition.kind == "aika" %} · h:mm:ss{% elif definition.kind == "mmss" %} · mm:ss{% endif %}</small></th>{% endfor %}
         <th scope="col" class="num">{% translate "Points" %}</th>
         <th scope="col"><span class="visually-hidden">{% translate "Check" %}</span></th>
         <th scope="col" class="num">{% translate "Expected" %}</th>

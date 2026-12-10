@@ -41,6 +41,34 @@ def test_type_choice_shows_its_fields(page, live_server, series):
     assert page.locator("input[name='s0-best_value']").is_visible()
 
 
+def test_time_limit_shows_its_fields(page, live_server, series):
+    page.goto(
+        live_server.url
+        + reverse(
+            "competitions:task_create",
+            kwargs={"slug": series.competition.slug, "series_pk": series.pk},
+        )
+    )
+    allowed = page.locator("input[name='s0-allowed_time']")
+    finish = page.locator("input[name='s0-t1-label']")
+    assert not allowed.is_visible()
+    page.check("input[name='s0-time_limit']")
+    assert allowed.is_visible()
+    assert not finish.is_visible()
+    page.check("input[name='s0-time_mode'][value='start_end']")
+    assert finish.is_visible()
+    page.check("input[name='s0-time_mode'][value='overtime']")
+    assert not allowed.is_visible()
+    assert page.locator("input[name='s0-zero_overtime']").is_visible()
+    # Target time: the time limit alone, with points and no other inputs.
+    page.select_option("select[name='s0-kind']", "ta")
+    assert not page.locator("input[name='s0-time_limit']").is_visible()
+    assert page.locator("input[name='s0-zero_overtime']").is_visible()
+    assert page.locator("input[name='s0-points']").is_visible()
+    assert not page.locator("input[name='s0-i0-label']").is_visible()
+    assert not page.locator("input[name='s0-best_value']").is_visible()
+
+
 def test_formula_brackets_are_coloured_by_depth(page, live_server, series):
     page.goto(
         live_server.url

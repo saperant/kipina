@@ -196,6 +196,28 @@ class SubTaskForm(forms.Form):
             "number of items on the sheet. Empty = no check. Doesn't affect points."
         ),
     )
+    time_limit = forms.BooleanField(
+        label=gettext_lazy("Time limit: overtime reduces the points"), required=False
+    )
+    time_mode = forms.ChoiceField(
+        label=gettext_lazy("The time is entered as"),
+        choices=te.TIME_MODE_CHOICES,
+        required=False,
+        initial="duration",
+        widget=forms.RadioSelect,
+    )
+    allowed_time = forms.CharField(
+        label=gettext_lazy("Allowed time"),
+        required=False,
+        help_text=gettext_lazy("h:mm:ss. Full points up to this time."),
+        widget=forms.TextInput(attrs={"placeholder": "h:mm:ss"}),
+    )
+    zero_overtime = forms.CharField(
+        label=gettext_lazy("Overtime that gives zero points"),
+        required=False,
+        help_text=gettext_lazy("mm:ss. Points fall linearly from full to zero over this time."),
+        widget=forms.TextInput(attrs={"placeholder": "mm:ss"}),
+    )
     remove = forms.BooleanField(label=gettext_lazy("Remove this sub-task"), required=False)
 
     def data_object(self):
@@ -214,6 +236,10 @@ class SubTaskForm(forms.Form):
             estimate=d.get("estimate", False),
             correct=d.get("correct", ""),
             expected_count=d.get("expected_count"),
+            time_limit=d.get("time_limit", False),
+            time_mode=d.get("time_mode") or "duration",
+            allowed_time=d.get("allowed_time", ""),
+            zero_overtime=d.get("zero_overtime", ""),
         )
 
 
@@ -256,7 +282,38 @@ def _initial(data):
         "estimate": data.estimate,
         "correct": data.correct,
         "expected_count": data.expected_count,
+        "time_limit": data.time_limit,
+        "time_mode": data.time_mode,
+        "allowed_time": data.allowed_time,
+        "zero_overtime": data.zero_overtime,
     }
+
+
+TIME_INPUT_ROWS = 2  # the most time inputs a time limit uses (start and finish)
+
+
+class TimeInputForm(forms.Form):
+    id = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    label = forms.CharField(label=gettext_lazy("Description"), required=False, max_length=255)
+
+
+def _time_input_forms(i, rows=(), post=None):
+    """Description forms of the time limit's inputs (their kinds follow the mode)."""
+    if post is not None:
+        return [TimeInputForm(post, prefix=f"s{i}-t{k}") for k in range(TIME_INPUT_ROWS)]
+    rows = (list(rows) + [te.InputData()] * TIME_INPUT_ROWS)[:TIME_INPUT_ROWS]
+    return [
+        TimeInputForm(prefix=f"s{i}-t{k}", initial={"id": r.id, "label": r.label})
+        for k, r in enumerate(rows)
+    ]
+
+
+def _time_input_data(forms_):
+    return [
+        te.InputData(f.cleaned_data.get("id"), "aika", f.cleaned_data["label"])
+        for f in forms_
+        if f.is_valid()
+    ]
 
 
 def _blocks_from_data(items, removed=(), extra_rows=None):
@@ -287,6 +344,7 @@ def _blocks_from_data(items, removed=(), extra_rows=None):
                     )
                     for j, r in enumerate(rows)
                 ],
+                "time_inputs": _time_input_forms(i, data.time_inputs),
                 "errors": [],
                 "name": te.NAMES[i],
             }
@@ -309,7 +367,15 @@ def _blocks_from_post(post):
             InputForm(post, prefix=f"s{i}-i{j}")
             for j in range(_count(post, f"s{i}-input_count", 52))
         ]
-        blocks.append({"form": form, "inputs": inputs, "errors": [], "name": te.NAMES[i]})
+        blocks.append(
+            {
+                "form": form,
+                "inputs": inputs,
+                "time_inputs": _time_input_forms(i, post=post),
+                "errors": [],
+                "name": te.NAMES[i],
+            }
+        )
     return blocks
 
 
@@ -329,6 +395,7 @@ def _post_items(blocks):
             for f in block["inputs"]
             if f.is_valid() and (f.cleaned_data["label"].strip() or f.cleaned_data.get("id"))
         ]
+        data.time_inputs = _time_input_data(block["time_inputs"])
         items.append(data)
     return items, removed
 
@@ -406,7 +473,13 @@ def _mapped(prepared, mapping):
             te.InputData(mapping.get(i.id), i.kind, i.label, i.counted) for i in stored.inputs
         ]
         copy = te.Stored(
-            stored.kind, stored.formula, stored.parameters, False, inputs, stored.expected_count
+            stored.kind,
+            stored.formula,
+            stored.parameters,
+            False,
+            inputs,
+            stored.expected_count,
+            stored.drop,
         )
         result.append((block, old, copy, params, name))
     return result
@@ -498,6 +571,7 @@ def _process(request, competition, access, series, task, checkpoint=None):
             continue
         data = form.data_object()
         data.inputs = [f.data_object() for f in input_forms]
+        data.time_inputs = _time_input_data(block["time_inputs"])
         old = existing.get(data.id)
         if data.id is not None and old is None:
             data.id = None  # not this task's sub-task: treat as new

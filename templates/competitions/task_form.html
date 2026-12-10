@@ -48,7 +48,7 @@
     </div>
     <div data-kinds="custom">{% with field=f.parameters %}{% include "competitions/_field.html" %}{% endwith %}</div>
 
-    <table class="inputs">
+    <table class="inputs" data-kinds="kp rp ka ala vk pk custom">
       <thead><tr><th>{% translate "Input" %}</th><th>{% translate "Description" %}</th><th data-kinds="vk pk custom">{% translate "Type" %}</th><th data-kinds="vk pk custom" title="{% translate 'Count check: these inputs add up to the expected total count' %}">{% translate "Count column" %}</th></tr></thead>
       <tbody>
       {% for input in block.inputs %}
@@ -67,8 +67,9 @@
       <button type="submit" name="action" value="add-inputs-{{ i }}" class="secondary outline small">{% translate "More inputs" %}</button></p>
     <div data-kinds="vk pk custom" class="count-check">{% with field=f.expected_count %}{% include "competitions/_field.html" %}{% endwith %}</div>
 
-    <div data-kinds="rp ka ala vk" class="points-rule">
+    <div data-kinds="rp ka ala vk ta" class="points-rule">
       {% with field=f.points %}{% include "competitions/_field.html" %}{% endwith %}
+      <div data-kinds="rp ka ala vk">
       <div class="rule">
         {% with field=f.best_mode %}{% include "competitions/_field.html" %}{% endwith %}
         {% with field=f.best_value %}{% include "competitions/_field.html" %}{% endwith %}
@@ -84,6 +85,25 @@
       </div>
       <small class="muted" data-kinds="ka ala">{% translate "Times as h:mm:ss." %}</small>
       <small class="muted" data-kinds="vk">{% translate "Fixed results and the correct answer may be formulas." %}</small>
+      </div>
+      <small class="muted" data-kinds="ta">{% translate "Full points up to the allowed time; after it the points fall linearly to zero at the given overtime." %}</small>
+    </div>
+    <div data-kinds="kp rp ka ala vk pk ta" class="time-limit">
+      <div data-kinds="kp rp ka ala vk pk">{% with field=f.time_limit %}{% include "competitions/_field.html" %}{% endwith %}</div>
+      <div class="rule" data-time-limit>
+        {% with field=f.time_mode %}{% include "competitions/_field.html" %}{% endwith %}
+        {% with field=f.allowed_time %}{% include "competitions/_field.html" %}{% endwith %}
+        {% with field=f.zero_overtime %}{% include "competitions/_field.html" %}{% endwith %}
+        <table class="inputs">
+          <thead><tr><th>{% translate "Time input" %}</th><th>{% translate "Description" %}</th></tr></thead>
+          <tbody>
+          {% for tf in block.time_inputs %}
+            <tr data-time-row="{{ forloop.counter0 }}"><td>{% if forloop.first %}{% translate "Time / start" %}{% else %}{% translate "Finish" %}{% endif %}{{ tf.id }}</td><td>{{ tf.label }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        <small class="muted">{% translate "The time inputs come after the sub-task's other inputs. An empty description gets a default one." %}</small>
+      </div>
     </div>
     {% with field=f.remove %}{% include "competitions/_field.html" %}{% endwith %}
   </fieldset>

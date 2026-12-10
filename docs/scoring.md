@@ -159,6 +159,41 @@ points, estimation) and generates the standard template and parameters.
   input, as legacy does). The editor refuses a total without count columns
   and a time input as a count column.
 
+### Time limit and target time
+
+Users' wish (Jäpi, Dec 2026): a building task where overtime reduces the
+points, a rogaining and a target time. They share one mechanism instead of
+three new types: a **time limit** (`aikaraja`) that any sub-task except
+*custom* can have, in old Kipa's formula language, so the engine, imports and
+the golden results needed nothing new:
+
+```
+(<the sub-task's own formula>)*(aikaraja_nolla-min([aikaraja_nolla,max([0,aikaraja_aika-aikaraja_raja])]))/aikaraja_nolla
+```
+
+with parameters `aikaraja_aika` (the time: an input name, or
+`aikavali(start,finish)`), `aikaraja_raja` (allowed seconds; 0 when the
+overtime is entered directly) and `aikaraja_nolla` (overtime in seconds that
+gives zero). The points stay full up to the allowed time and fall linearly
+to 0. Multiplying before dividing keeps exact halves exact also in the
+legacy profile (1 × 225/900 = 0.25 → 0.3).
+
+* The time inputs are the sub-task's last inputs (one time, start and
+  finish, or one `mmss` input for the overtime directly). The editor shows
+  them in the time limit's own rows; their default descriptions are
+  Performance time / Start time, Finish time / Overtime.
+* **Target time** (`ta`, stored with old Kipa's kind `ka`) is the time limit
+  alone: `(jaettavat)` + the time limit.
+* Reading back (`_with_time_limit`) accepts only what saving the same
+  settings would store again; anything else is *custom*, as for the other
+  types. Turning the time limit off removes its parameters and inputs.
+* Rogaining needs no type of its own: *raw points → points* (largest is
+  best, zero at 0.5 × median) + time limit.
+* Input kind `mmss` (`competitions.entry`): typed as `mm:ss` (7:20 = 440 s),
+  whole minutes or `h:mm:ss`; only `:` separates, since "7,5" could mean
+  7:05 or 7:30. Stored as seconds like `aika`, so the engine sees no
+  difference; old Kipa shows such a value as plain seconds.
+
 ## Calculation trace (`scoring/trace.py`)
 
 `TracingEvaluation` evaluates a task's compiled formula for one patrol without
