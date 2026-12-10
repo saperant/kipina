@@ -2321,11 +2321,8 @@ msgstr[1] "%(n)s tehtävää"
 msgid "Competition menu"
 msgstr "Kisan valikko"
 
-msgid "New task (checkpoints)"
-msgstr "Uusi tehtävä (rastit)"
-
-msgid "Task order (route planner)"
-msgstr "Tehtäväjärjestys (reittisuunnittelu)"
+msgid "Task order"
+msgstr "Tehtäväjärjestys"
 
 msgid "Import patrols"
 msgstr "Tuo vartiot"

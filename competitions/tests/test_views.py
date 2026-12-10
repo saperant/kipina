@@ -261,6 +261,7 @@ def test_home_menu_follows_permissions(client, competition, member):
 
 
 def test_home_menu_labels_in_finnish(client, competition):
+    Series.objects.create(competition=competition, name="A")
     client.force_login(competition.created_by)
     with translation.override("fi"):
         html = client.get(competition.get_absolute_url(), HTTP_ACCEPT_LANGUAGE="fi").content
@@ -268,13 +269,27 @@ def test_home_menu_labels_in_finnish(client, competition):
     labels = [
         "Syötä tuloksia",
         "Uusi sarja",
-        "Uusi tehtävä (rastit)",
+        ">Uusi tehtävä</a>",
+        ">Tehtäväjärjestys</a>",
         "Tuo vartiot",
         "Laskennan tilanne",
         "Kisan määrittely",
     ]
     positions = [html.index(label) for label in labels]
     assert positions == sorted(positions)
+    # Jäpi's feedback: no old names in brackets.
+    assert "(rastit)" not in html
+    assert "(reittisuunnittelu)" not in html
+
+
+def test_new_task_and_task_order_pages_are_titled_as_in_the_menu(client, competition):
+    Series.objects.create(competition=competition, name="A")
+    client.force_login(competition.created_by)
+    with translation.override("fi"):
+        for name, title in (("checkpoint_list", "Uusi tehtävä"), ("plan", "Tehtäväjärjestys")):
+            html = client.get(url(name, competition), HTTP_ACCEPT_LANGUAGE="fi").content.decode()
+            assert f"<h1>{title}</h1>" in html
+            assert f"<title>{title} – " in html
 
 
 def test_autosave_status_is_translated_and_live():

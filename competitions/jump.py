@@ -39,7 +39,7 @@ def competition_targets(request, competition, access):
             }
         )
     if access.can(Perm.EDIT_SETUP):
-        for name, label in (("checkpoint_list", _("Checkpoints")), ("plan", _("Route planner"))):
+        for name, label in (("checkpoint_list", _("New task")), ("plan", _("Task order"))):
             url = reverse(f"competitions:{name}", kwargs={"slug": slug})
             targets.append({"label": label, "group": group, "url": url})
     for series in competition.series.prefetch_related("tasks"):

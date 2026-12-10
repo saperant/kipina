@@ -7,7 +7,7 @@
 <h1>{{ series.name }}</h1>
 {% include "competitions/_series_nav.html" %}
 {% if "edit_setup" in access.permissions %}
-<p><a href="{% url 'competitions:plan' slug=competition.slug %}" role="button">{% translate "Route planner" %}</a>
+<p><a href="{% url 'competitions:plan' slug=competition.slug %}" role="button">{% translate "Task order" %}</a>
    <a href="{% url 'competitions:task_create' slug=competition.slug series_pk=series.pk %}" role="button" class="secondary outline">{% translate "Add task" %}</a>
    <a href="{% url 'competitions:task_copy' slug=competition.slug series_pk=series.pk %}" role="button" class="secondary outline">{% translate "Copy tasks from other series" %}</a></p>
 {% endif %}

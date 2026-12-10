@@ -27,8 +27,8 @@
     {% endif %}
     {% if "edit_setup" in access.permissions %}
       <li><a href="{% url 'competitions:series_create' slug=competition.slug %}">{% translate "New series" %}</a></li>
-      <li><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task (checkpoints)" %}</a></li>
-      {% if series_list %}<li><a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Task order (route planner)" %}</a></li>{% endif %}
+      <li><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task" %}</a></li>
+      {% if series_list %}<li><a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Task order" %}</a></li>{% endif %}
       <li><a href="{% url 'competitions:patrol_import' slug=competition.slug %}">{% translate "Import patrols" %}</a></li>
     {% endif %}
     {% if "enter_results" in access.permissions %}

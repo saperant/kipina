@@ -7,7 +7,7 @@
 <script src="{% static 'js/formula.js' %}" defer></script>
 <hgroup>
   <h1>{% if checkpoint %}{% if task %}{% blocktranslate with number=checkpoint.number name=task.name %}Checkpoint {{ number }}. {{ name }}{% endblocktranslate %}{% else %}{% translate "New checkpoint" %}{% endif %}{% elif task %}{{ task }}{% else %}{% translate "New task" %}{% endif %}</h1>
-  {% if checkpoint %}<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "Checkpoints" %}</a> · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Route planner" %}</a></p>
+  {% if checkpoint %}<p><a href="{% url 'competitions:checkpoint_list' slug=competition.slug %}">{% translate "New task" %}</a> · <a href="{% url 'competitions:plan' slug=competition.slug %}">{% translate "Task order" %}</a></p>
   {% else %}<p><a href="{% url 'competitions:series_tasks' slug=competition.slug series_pk=series.pk %}">{{ series.name }}</a></p>{% endif %}
 </hgroup>
 {% if checkpoint and task %}

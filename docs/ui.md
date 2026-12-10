@@ -249,8 +249,10 @@ Browser tests for all of this are in `e2e/test_keyboard.py`.
 ## Competition home menu (`detail.html`)
 
 The main menu is in the order a competition is built and run: Enter results,
-New series, New task (checkpoints), Task order (route planner), Import
-patrols, Progress, Result views, Competition definition. Each link keeps its
+New series, New task (the checkpoints page), Task order (the route planner),
+Import patrols, Progress, Result views, Competition definition. The two
+pages are titled with the menu names (users' feedback: no old names in
+brackets). Each link keeps its
 permission (`enter_results`, `edit_setup`; result views and the planner
 only when there are series). Rankings and selections, backup download,
 members and access codes follow in a smaller secondary bar.
