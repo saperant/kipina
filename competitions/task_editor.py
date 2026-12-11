@@ -538,9 +538,11 @@ def _to_stored(data, existing):
     if existing is not None and is_standard_template(existing.formula):
         template = existing.formula  # keep the version the results were made with
     if kind == "vk":
-        if not data.formula.strip():
-            raise Invalid(_("Write the performance formula."))
         performance = data.formula.strip()
+        if not performance and len(inputs) == 1:
+            performance = "a"  # one input: it is the performance as such
+        if not performance:
+            raise Invalid(_("Write the performance formula."))
     else:
         performance = PERFORMANCE[kind]
     params = {

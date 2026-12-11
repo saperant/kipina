@@ -171,6 +171,24 @@ def test_interval_task_has_two_time_inputs(client, user, kisa_a):
     assert params["nollan_kerroin"] == "1.5"
 
 
+def test_performance_formula_may_be_empty_with_one_input(client, user, kisa_a):
+    """Sock weight: one number, the smallest wins; no formula needs writing."""
+    series = kisa_a.series.first()
+    client.force_login(user)
+    data = new_task_data(kind="vk", points="2", best_mode="min", zero_factor="0,5", formula="")
+    data["s0-i0-label"] = "Sukan paino"
+    assert client.post(create_url(kisa_a, series), data).status_code == 302
+    params = dict(
+        series.tasks.get(name="Uusi tehtava").subtasks.get().parameters.values_list("name", "value")
+    )
+    assert params["vartion_kaava"] == "a"
+    data["s0-i1-label"] = "Toinen"
+    data["name"] = "Kaksi syotetta"
+    response = client.post(create_url(kisa_a, series), data)
+    assert response.status_code == 200
+    assert "Kirjoita suorituskaava." in response.content.decode()
+
+
 def test_preview_does_not_save(client, user, kisa_a):
     series = kisa_a.series.first()
     client.force_login(user)
