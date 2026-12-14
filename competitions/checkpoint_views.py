@@ -72,6 +72,8 @@ def checkpoint_edit(request, competition, access, checkpoint_pk):
     form = TemplateForm(instance=template, checkpoint=checkpoint)
     subtasks = template.subtasks.prefetch_related("parameters", "inputs")
     blocks = _blocks_from_data([te.from_subtask(st) for st in subtasks])
+    for block, subtask in zip(blocks, subtasks, strict=True):
+        block["errors"].extend(te.saved_comma_errors(subtask))
     return _render(
         request, competition, access, None, template, form, blocks, checkpoint=checkpoint
     )

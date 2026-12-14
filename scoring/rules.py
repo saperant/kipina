@@ -55,6 +55,11 @@ class Rules:
     #: as a zero point). Legacy gets 0.7499…9 → 0.7. This changes formula
     #: results, so the cells are evaluated again.
     exact_arithmetic: bool = False
+    #: R9. A comma outside a call's or a list's brackets, nearly always a
+    #: decimal comma (``a*0,25``), makes the task an error cell. Legacy
+    #: calculates such a formula as Python reads it: ``max([0,a*0,25])``
+    #: is 25. This changes formula results, so the cells are evaluated again.
+    stray_comma_error: bool = False
 
     @classmethod
     def switches(cls):

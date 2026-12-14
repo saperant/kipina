@@ -32,6 +32,12 @@
 </details>
 {% endfor %}
 <details><summary>{% translate "Complete formula" %}</summary><pre class="formula">{{ trace.formula }}</pre></details>
+{% if trace.stray_commas %}
+<div class="message message-error">
+  <p>{% translate "A formula has a comma outside a function's brackets, usually a decimal comma: write decimals with a point (0.25, not 0,25). The comma splits the formula, so it is calculated as something else, e.g. max([0, a*0,2]) is 2. With the new rules the task is an error cell until the formula is fixed." %}</p>
+  <ul>{% for part, text in trace.stray_commas %}<li>{% if part %}{{ part }}{% else %}{% translate "Task formula" %}{% endif %}: <code class="formula">{{ text }}</code></li>{% endfor %}</ul>
+</div>
+{% endif %}
 {% if trace.syntax_error %}<p class="message message-error">{% translate "The formula has an error" %}: {{ trace.syntax_error }}</p>{% endif %}
 
 <h2>{% translate "Function calls" %}</h2>

@@ -191,6 +191,33 @@ points, estimation) and generates the standard template and parameters.
   Backups carry the kind as such (`tyyppi`); old Kipa shows it as a number.
   Existing inputs keep `piste` (migration 0025 only adds the choice).
 
+### Commas in formulas
+
+The decimal separator in formulas is a point. A comma only separates the
+arguments of a call (`max(a,b)`) or the items of a list (`[0,a]`); anywhere
+else it makes a tuple, and since sub-task formulas are substituted into the
+template as text, the tuple splits the surrounding call: the points formula
+`a*0,2` became `max([0,a*0,2])` = 2 whatever `a` was (a real competition,
+Dec 2026), and `(a*0,25)+(b*0,125)` added tuples. `scoring.parser.stray_comma`
+finds such a comma: `[` is a list, `(` after a name, `)` or `]` a call, any
+other `(` only groups.
+
+Accepting the decimal comma instead was rejected: inside a call it can't be
+told apart from an argument separator (`max(a,0,5)`), so it would still go
+wrong silently in some places, and old Kipa's formulas (golden) must keep
+their meaning. So:
+
+* The editor refuses a stray comma in the points formula, the performance
+  formula, a fixed best/zero formula and the task formula
+  (`task_editor.check_commas`, `check_new_formulas`) with a Finnish message,
+  and `static/js/formula.js` shows it red while typing. A formula that is
+  saved already is not refused unchanged, so an imported competition can
+  still be edited.
+* A saved formula with a stray comma is pointed out on opening the task
+  editor (the sub-task's error) and on the calculation-steps page.
+* Under the new rules (R9) the task is an error cell; old Kipa's rules keep
+  old Kipa's result.
+
 ### Time limit and target time
 
 Users' wish (Jäpi, Dec 2026): a building task where overtime reduces the
@@ -281,6 +308,7 @@ Each fix is a separate switch of `Rules`:
 | R6 | `dropout_by_number` | `K` from the dropout number used as a *position* | from the first task whose number is at least the dropout number (as the reference sets already do); differs only with gaps in task numbers |
 | R7 | `jury_rounded` | jury points as entered (not rounded); other text shown as is and not counted | rounded to 0.1 half up; `h`/`e`/`kesk` become `H`/`E`/`K`; other text is an error cell |
 | R8 | `exact_arithmetic` | 28-digit Decimal arithmetic in legacy order: `interpoloi` divides before multiplying, `(y1-y2)/(x1-x2)*(x-x2)`, so 1/1200 × 900 = 0.7499…9 rounds to 0.7; likewise `a/12*3` with a = 13 gives 3.2499…9 → 3.2, and a mean (`kesk`) used as a zero point can land just below a half | `interpoloi` multiplies first, and every formula result is snapped to 1e-20 (half even) before rounding to 0.1, so true halves round up: 0.75 → 0.8, 3.25 → 3.3. On the fixtures this changes 3 cells of `kisa_b` |
+| R9 | `stray_comma_error` | a comma outside a call's or a list's brackets in a formula parameter (`vartion_kaava`, `parhaan_kaava`, `nollan_kaava`) or the task formula, nearly always a decimal comma, is calculated as Python reads it: `a*0,2` as points is `max([0,a*0,2])` = 2 | the task is an error cell (`legacy_formula.stray_commas`); the editor refuses such commas and the task and calculation-steps pages point them out whatever the rules. On the fixtures this changes `vapaan_jako_vakiolla` (`…+c-1,22+d-52`) |
 
 Every profile other than legacy also ranks patrols outside the competition
 and dropped-out patrols in separate groups (what `results.split_out` does to
@@ -288,7 +316,7 @@ legacy results), so `split_out` returns such results unchanged.
 
 Not changed by new rules: unchecked tasks still show `S` (checking is a
 workflow feature, not a quirk); the formula language, value types and
-rounding of formula results are identical (apart from R8). Tie-break settings stay task
+rounding of formula results are identical (apart from R8 and R9). Tie-break settings stay task
 *positions* (Kipinä stores and maintains them so; the importer warns when an
 old backup's position and number differ).
 

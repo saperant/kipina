@@ -34,4 +34,4 @@ domain terms (and the old Kipa identifiers) to the names used in Kipinä.
 | Lukumääräsarake | `InputDefinition.counted` | An input counting the sheet's items of one point value (count check) |
 | Odotettu lukumäärä yhteensä | `SubTask.expected_count` | What the count columns must add up to for every patrol (e.g. 12 items on the sheet) |
 | Testivartio | `TrialPatrol` | Made-up patrol for checking a series' formulas |
-| Uudet säännöt | `scoring.rules.NEW` | Scoring profile that fixes old Kipa's quirks (R1–R8) |
+| Uudet säännöt | `scoring.rules.NEW` | Scoring profile that fixes old Kipa's quirks (R1–R9) |

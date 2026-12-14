@@ -430,3 +430,26 @@ def test_parameter_names_with_nordic_letters():
     ]
     [row] = calculate_series(comp, series).rows
     assert row.cells == [Decimal("6.0")]
+
+
+# --- Stray (decimal) commas (R9) ----------------------------------------------
+
+
+def test_decimal_comma_is_an_error_cell_under_new_rules():
+    """Saku's case: points a*0,2 became max([0,a*0,2]) = 2 whatever a was."""
+    comp, series = series_of(["a*0,2", "(a*0,25)+(a*0,125)", "a*0.2"], [["7", "7", "7"]])
+    legacy = calculate_series(comp, series, LEGACY).rows[0].cells
+    assert legacy == [Decimal("2.0"), None, Decimal("1.4")]  # unchanged: old Kipa's result
+    new = calculate_series(comp, series, NEW).rows[0].cells
+    assert new == [None, None, Decimal("1.4")]
+
+
+def test_r9_is_reported_as_the_cause():
+    comp, series = series_of(["a*0,2"], [["7"]])
+    comparison = compare_series(comp, series)
+    assert comparison.causes.get("stray_comma_error") == 1
+
+
+def test_commas_in_calls_and_lists_are_fine():
+    comp, series = series_of(["max(a,0.5)+min([a,1])"], [["7"]])
+    assert calculate_series(comp, series, NEW).rows[0].cells == [Decimal("8.0")]

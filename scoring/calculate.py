@@ -14,8 +14,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_FLOOR, ROUND_HALF_UP, Decimal, InvalidOperation
 
-from .evaluator import Evaluation, compile_formula
-from .legacy_formula import task_formula
+from .evaluator import Compiled, Evaluation, compile_formula
+from .legacy_formula import stray_commas, task_formula
 from .rules import LEGACY, Rules
 from .runtime import FUNCTIONS, FUNCTIONS_EXACT, Num, Set
 
@@ -25,6 +25,8 @@ TENTH = Decimal("0.1")
 #: 3.25 rounds up. Far below any real difference, far above 28-digit noise
 #: for values below about 10^8 (28 significant digits); points are far below.
 SNAP = Decimal("1e-20")
+#: A task formula with a stray (decimal) comma under rule R9: an error cell.
+STRAY_COMMA = Compiled("", None, "comma outside brackets")
 
 
 def _points(value):
@@ -130,9 +132,9 @@ def variable_tree(series, inputs):
 def evaluate_cells(competition, series, rules=None):
     """Evaluate every task formula for every patrol, rounded to 0.1.
 
-    This is the expensive part. Only rule R8 (exact arithmetic) changes
-    it, so the difference report evaluates once per R8 setting and
-    post-processes with each profile.
+    This is the expensive part. Only rules R8 (exact arithmetic) and R9
+    (stray commas) change it, so the difference report evaluates once per
+    their settings and post-processes with each profile.
     Returns ``(inputs, table)``; ``table[patrol][task]`` is a cell value.
     ``rules`` defaults to the competition's (``model.Competition.rules``)."""
     if rules is None:
@@ -140,7 +142,12 @@ def evaluate_cells(competition, series, rules=None):
     inputs = _Inputs(competition)
     functions = FUNCTIONS_EXACT if rules.exact_arithmetic else FUNCTIONS
     evaluation = Evaluation(variable_tree(series, inputs), functions)
-    compiled = [compile_formula(task_formula(task)) for task in series.tasks]
+    compiled = [
+        STRAY_COMMA
+        if rules.stray_comma_error and stray_commas(task)
+        else compile_formula(task_formula(task))
+        for task in series.tasks
+    ]
 
     snap = rules.exact_arithmetic
     table = []

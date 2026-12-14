@@ -118,6 +118,11 @@ class TaskForm(forms.ModelForm):
         formula = (self.cleaned_data.get("formula") or "").strip().lower() or "ss"
         if not re.fullmatch(r"[\w\s.+\-*/(),\[\]]+", formula):
             raise forms.ValidationError(_("The formula contains characters that are not allowed."))
+        if formula != self.instance.formula:  # old competitions: don't block other edits
+            try:
+                te.check_commas(formula, _("Formula"))
+            except te.Invalid as exc:
+                raise forms.ValidationError(str(exc)) from None
         return formula
 
 
@@ -573,6 +578,7 @@ def _process(request, competition, access, series, task, checkpoint=None):
         if data.id is not None and old is None:
             data.id = None  # not this task's sub-task: treat as new
         try:
+            te.check_new_formulas(data, old)
             stored = te.to_stored(data, old)
         except te.Invalid as exc:
             valid = False
@@ -734,6 +740,8 @@ def task_edit(request, competition, access, task_pk):
     task_form = TaskForm(instance=task, series=series)
     subtasks = task.subtasks.prefetch_related("parameters", "inputs")
     blocks = _blocks_from_data([te.from_subtask(st) for st in subtasks])
+    for block, subtask in zip(blocks, subtasks, strict=True):
+        block["errors"].extend(te.saved_comma_errors(subtask))
     return _render(request, competition, access, series, task, task_form, blocks)
 
 

@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from .calculate import _Inputs, calculate_series, variable_tree
 from .evaluator import Evaluation, compile_formula
-from .legacy_formula import subtask_formula, task_formula
+from .legacy_formula import stray_commas, subtask_formula, task_formula
 from .parser import Call, Const, Name, Subscript
 from .runtime import FUNCTIONS, FUNCTIONS_EXACT
 
@@ -47,6 +47,9 @@ class Trace:
     steps: list
     value: object  # the raw result before post-processing
     cell: object  # the final result cell, as in the results
+    #: Formulas with a stray (decimal) comma, ``legacy_formula.stray_commas``;
+    #: shown whatever the rules, an error cell under R9.
+    stray_commas: list = field(default_factory=list)
 
 
 def show(value):
@@ -144,4 +147,5 @@ def trace(competition, series, task, patrol):
         steps=evaluation.steps,
         value=value,  # a number, "S" (NOT_ENTERED) or None (ERROR)
         cell=cell,
+        stray_commas=stray_commas(task),
     )

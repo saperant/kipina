@@ -65,6 +65,39 @@ def legacy_rewrite(expression: str) -> str:
     return text
 
 
+# --- Stray commas -------------------------------------------------------------
+
+
+def stray_comma(text):
+    """Position of the first comma outside a call's or a list's brackets, or None.
+
+    In Finnish a decimal comma is natural, but in a formula a comma only
+    separates the arguments of a call (``max(a,b)``) or the items of a list
+    (``[0,a]``). Anywhere else it makes a tuple: ``(a*0,25)`` is ``(a*0, 25)``,
+    and since sub-task formulas are substituted into the template as text,
+    ``a*0,2`` as points became ``max([0,a*0,2])`` = 2. Such a comma is never
+    what was meant. Bracket kinds: ``[`` is a list; ``(`` after a name,
+    ``)`` or ``]`` is a call, any other ``(`` only groups.
+    """
+    stack = []
+    previous = ""
+    for position, char in enumerate(text or ""):
+        if char == "[":
+            stack.append(True)
+        elif char == "(":
+            stack.append(
+                bool(previous) and (previous in ")]" or previous.isalnum() or previous == "_")
+            )
+        elif char in ")]":
+            if stack:
+                stack.pop()
+        elif char == "," and not (stack and stack[-1]):
+            return position
+        if not char.isspace():
+            previous = char
+    return None
+
+
 # --- Tree --------------------------------------------------------------------
 
 

@@ -47,7 +47,8 @@ from django.utils.translation import gettext_lazy
 from scoring import model as sm
 from scoring.calculate import calculate_series
 from scoring.evaluator import compile_formula
-from scoring.legacy_formula import task_formula
+from scoring.legacy_formula import FORMULA_PARAMETERS, task_formula
+from scoring.parser import stray_comma
 
 from . import entry
 
@@ -398,6 +399,58 @@ def _value(kind, text, what):
     if kind == "rp":
         return _number(text, what)
     return text  # vk: a formula
+
+
+def check_commas(text, what):
+    """Refuse a comma outside a call's or a list's brackets (``a*0,25``).
+
+    The decimal separator in formulas is a point; see
+    :func:`scoring.parser.stray_comma` for why such a comma is never meant.
+    """
+    if stray_comma(text) is not None:
+        raise Invalid(
+            _(
+                "%(what)s: a comma outside a function's brackets. Write decimals with a "
+                "point (0.25, not 0,25); a comma only separates a function's arguments."
+            )
+            % {"what": what}
+        )
+
+
+def saved_comma_errors(subtask):
+    """Messages for a stored sub-task's formulas with a stray comma (shown on opening)."""
+    errors = []
+    for parameter in subtask.parameters.all():
+        if parameter.name in FORMULA_PARAMETERS:
+            try:
+                check_commas(parameter.value, _("Formula"))
+            except Invalid as exc:
+                errors.append(str(exc))
+    return errors
+
+
+def check_new_formulas(data, existing):
+    """:func:`check_commas` for the formulas typed in a sub-task's editor.
+
+    A formula that is saved already (``existing``, the stored sub-task) is
+    not checked, so an imported competition can still be edited.
+    """
+    saved = set()
+    if existing is not None:
+        saved = {p.value.strip() for p in existing.parameters.all()}
+    fields = []
+    if data.kind == "pk":
+        fields.append((data.formula, _("Points formula")))
+    elif data.kind == "vk":
+        fields.append((data.formula, _("Performance formula")))
+        if data.best_mode == "fixed":
+            fields.append((data.best_value, _("Full points performance")))
+        if data.zero_mode == "fixed":
+            fields.append((data.zero_value, _("Zero points performance")))
+    for text, what in fields:
+        text = (text or "").strip()
+        if text not in saved:
+            check_commas(text, what)
 
 
 def parse_parameters(text):

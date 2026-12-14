@@ -1,10 +1,11 @@
 """Difference report: one series under the legacy profile and under new rules.
 
-The formulas are evaluated once per setting of R8 (exact arithmetic), the
-only rule that changes formula results (``calculate.evaluate_cells``), and post-processed
-with each profile. Each difference is attributed to the rule
-switches (``scoring.rules``) that cause it on their own: the series is also
-calculated with legacy rules plus one switch at a time. A difference that no
+The formulas are evaluated once per setting of R8 (exact arithmetic) and
+R9 (stray commas), the only rules that change formula results
+(``calculate.evaluate_cells``), and post-processed with each profile.
+Each difference is attributed to the rule switches (``scoring.rules``)
+that cause it on their own: the series is also calculated with legacy
+rules plus one switch at a time. A difference that no
 single switch explains (switches acting together) has no cause listed.
 """
 
@@ -76,8 +77,8 @@ def compare_series(competition, series, new=NEW, legacy_display=None):
     (default :func:`~scoring.calculate.split_out`, as the results pages show it)."""
     evaluations = {}
 
-    def evaluated(rules):  # formulas evaluated once per R8 setting
-        key = rules.exact_arithmetic
+    def evaluated(rules):  # formulas evaluated once per R8 and R9 setting
+        key = (rules.exact_arithmetic, rules.stray_comma_error)
         if key not in evaluations:
             evaluations[key] = evaluate_cells(competition, series, rules)
         return evaluations[key]

@@ -1,7 +1,7 @@
 // Formula highlighting, like the formula bar of a spreadsheet:
 // each pair of brackets (and the function name before it) gets a colour by
 // nesting depth, the pair at the caret is highlighted, unmatched brackets
-// are red, variables (inputs, sub-tasks) bold and parameter names italic.
+// and commas outside a call or a list (0,5 typed for 0.5) are red, variables (inputs, sub-tasks) bold and parameter names italic.
 //
 // Editable fields (textarea.formula, input.formula) get a highlighted copy
 // behind a transparent field: the field still does all the editing, so
@@ -14,7 +14,7 @@
   var PARAMETER_LINE = /^\s*([\p{L}_][\p{L}\p{N}_]*)\s*=/gmu;
 
   function tokenize(text, perLine) {
-    var tokens = [], match, stack = [];
+    var tokens = [], match, stack = [], previous = null;
     TOKEN.lastIndex = 0;
     while ((match = TOKEN.exec(text))) {
       var token = { text: match[0], start: match.index };
@@ -28,6 +28,10 @@
         var ch = match[4];
         if (ch === "(" || ch === "[") {
           token.depth = stack.length % DEPTHS;
+          // "[" is a list and "(" after a name, number, ")" or "]" a call:
+          // commas separate there. Any other "(" only groups.
+          token.separates = ch === "[" || !!previous && (previous.kind === "name" ||
+            previous.kind === "num" || previous.text === ")" || previous.text === "]");
           stack.push(token);
         } else {
           var open = stack.pop();
@@ -40,8 +44,16 @@
             if (open) open.bad = true;
           }
         }
-      } else token.kind = "op";
+      } else {
+        token.kind = "op";
+        // Outside a call or a list a comma is never right (0,25 typed for
+        // 0.25): the decimal separator is a point; scoring.parser.stray_comma.
+        // Parameter lines are left alone: template fragments vary.
+        var inner = stack[stack.length - 1];
+        if (match[5] === "," && !(inner && inner.separates) && !perLine) token.bad = true;
+      }
       tokens.push(token);
+      if (token.kind !== "space") previous = token;
     }
     closeAll(stack);
     // A name directly before "(" is a function: colour it with its brackets.
@@ -88,6 +100,7 @@
         if (parameters[t.text] || defines) cls = "f-param";
         else { tag = "b"; cls = "f-var"; }
       } else if (t.kind === "num") cls = "f-num";
+      else if (t.bad) cls = "f-bad";
       if (!cls) {
         fragment.appendChild(document.createTextNode(t.text));
         return;

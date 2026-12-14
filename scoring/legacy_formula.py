@@ -14,6 +14,7 @@ patrol.
 import re
 
 from .evaluator import PATROL
+from .parser import stray_comma
 
 
 def make_absolute(expression, stack, patrol):
@@ -190,3 +191,27 @@ def _break_sum(formula):
         out.append(ch)
         previous = ch
     return "".join(out)
+
+
+#: Parameters that hold a formula people write (performance, best, zero).
+#: Other parameters are template fragments, where a comma may be meant.
+FORMULA_PARAMETERS = ("vartion_kaava", "parhaan_kaava", "nollan_kaava")
+
+
+def stray_commas(task):
+    """``[(part, text)]``: formulas of the task with a comma that is never meant.
+
+    Checked are the task's own formula (``part`` None) and the formula
+    parameters of its sub-tasks (``part`` is "a: vartion_kaava" etc.), each
+    on its own as written: a template may itself build a tuple on purpose
+    (older Kipa templates with an empty ``parhaan_haku``). See
+    :func:`scoring.parser.stray_comma`.
+    """
+    found = []
+    if task.formula.lower() != "ss" and stray_comma(task.formula) is not None:
+        found.append((None, task.formula))
+    for subtask in task.subtasks:
+        for name, value in subtask.parameters:
+            if name in FORMULA_PARAMETERS and stray_comma(value) is not None:
+                found.append((f"{subtask.name}: {name}", value))
+    return found

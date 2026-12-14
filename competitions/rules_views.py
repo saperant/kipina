@@ -47,6 +47,10 @@ RULES = {
         "(0.75 → 0.8). Old Kipa's arithmetic could round it down, e.g. between the best and "
         "zero point or with a mean."
     ),
+    "stray_comma_error": _(
+        "A formula with a comma outside a function's brackets, usually a decimal comma "
+        "(a*0,25 instead of a*0.25), is an error. Old Kipa calculated it as something else."
+    ),
 }
 
 

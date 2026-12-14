@@ -3371,3 +3371,33 @@ msgstr ""
 "Tehtävän kaava, jossa kunkin osatehtävän nimen paikalla on sen kaava "
 "parametrit sijoitettuina. b.a on osatehtävän b syöte a laskettavalle "
 "vartiolle, .b.a sama syöte kaikilta vartioilta."
+
+#: competitions/task_editor.py
+#, python-format
+msgid ""
+"%(what)s: a comma outside a function's brackets. Write decimals with a point "
+"(0.25, not 0,25); a comma only separates a function's arguments."
+msgstr ""
+"%(what)s: pilkku funktion sulkujen ulkopuolella. Kirjoita desimaalit "
+"pisteellä (0.25, ei 0,25); pilkku erottaa vain funktion argumentit."
+
+#: competitions/rules_views.py
+msgid ""
+"A formula with a comma outside a function's brackets, usually a decimal comma "
+"(a*0,25 instead of a*0.25), is an error. Old Kipa calculated it as something "
+"else."
+msgstr ""
+"Kaava, jossa on pilkku funktion sulkujen ulkopuolella, yleensä desimaalipilkku "
+"(a*0,25 eikä a*0.25), on virhe. Vanha Kipa laski sen joksikin muuksi."
+
+#: templates/competitions/task_trace.html
+msgid ""
+"A formula has a comma outside a function's brackets, usually a decimal comma: "
+"write decimals with a point (0.25, not 0,25). The comma splits the formula, so "
+"it is calculated as something else, e.g. max([0, a*0,2]) is 2. With the new "
+"rules the task is an error cell until the formula is fixed."
+msgstr ""
+"Kaavassa on pilkku funktion sulkujen ulkopuolella, yleensä desimaalipilkku: "
+"kirjoita desimaalit pisteellä (0.25, ei 0,25). Pilkku pilkkoo kaavan, joten se "
+"lasketaan joksikin muuksi, esim. max([0, a*0,2]) on 2. Uusilla säännöillä "
+"tehtävä on virhesolu, kunnes kaava korjataan."

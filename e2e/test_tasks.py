@@ -99,6 +99,10 @@ def test_formula_brackets_are_coloured_by_depth(page, live_server, series):
         field.press("ArrowRight")
     assert mirror.locator(".f-match").all_text_contents() == ["(", ")"]
 
+    # 0,2 typed for 0.2: commas outside a call or a list are red, others not
+    field.fill("max(a, 0)*0,2+(b*0,25)+min([a,b])")
+    assert mirror.locator(".f-bad").all_text_contents() == [",", ","]
+
 
 def test_parameter_names_are_not_variables(page, live_server, series):
     page.goto(
