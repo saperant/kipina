@@ -441,6 +441,11 @@ ul.trace-params { font-size: 0.85rem; columns: 2 18rem; }
   background: var(--pico-card-background-color); border: 1px solid var(--pico-muted-border-color);
   border-radius: var(--pico-border-radius); padding: 0.5rem; min-width: 0;
 }
+/* the scrollbar is above the series (plan.js): the board's own one is hidden */
+.plan-scrollbar { overflow-x: auto; overflow-y: hidden; margin-bottom: 0.3rem; }
+.plan-scrollbar > div { height: 1px; }
+.plan-board.plan-top-scroll .plan-grid { scrollbar-width: none; }
+.plan-board.plan-top-scroll .plan-grid::-webkit-scrollbar { display: none; }
 .plan-palette { background: var(--pico-card-sectioning-background-color); }
 @media (min-width: 40rem) { .plan-palette { position: sticky; left: 0; z-index: 1; } }
 .plan-column h2 { font-size: 1rem; margin: 0 0 0.5rem; }

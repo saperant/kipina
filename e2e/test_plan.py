@@ -151,8 +151,11 @@ def test_dragging_to_the_right_edge_scrolls_to_far_series(page, board):
         page.mouse.up()
 
     saved(page, move)
-    # the templates stayed in place
+    # the templates stayed in place, and the redrawn board kept its position
     assert page.locator("[data-palette]").bounding_box()["x"] < 100
+    assert grid.evaluate("g => g.scrollLeft") > 0
+    bar = page.locator("[data-plan-scrollbar]")
+    assert bar.evaluate("b => b.scrollLeft") == grid.evaluate("g => g.scrollLeft")
     assert [t.name for t in Series.objects.get(name="S11").tasks.all()] == ["Solmut"]
 
 
@@ -187,3 +190,24 @@ def test_failed_save_leaves_links_usable(page, board):
     assert page.url.endswith(
         reverse("competitions:task_edit", kwargs={"slug": "kisa", "task_pk": kartta.pk})
     )
+
+
+def test_scrollbar_is_above_the_series(page, board):
+    for position in range(2, 12):
+        Series.objects.create(competition=board, name=f"S{position}", position=position)
+    page.set_viewport_size({"width": 1000, "height": 800})
+    page.reload()
+    bar = page.locator("[data-plan-scrollbar]")
+    grid = page.locator(".plan-grid")
+    expect(bar).to_be_visible()
+    assert bar.bounding_box()["y"] < grid.bounding_box()["y"]
+    # the board's own scrollbar (below) is hidden
+    assert grid.evaluate("g => g.offsetHeight - g.clientHeight") == 0
+    bar.evaluate("b => { b.scrollLeft = 400; }")
+    expect(grid).to_have_js_property("scrollLeft", 400)
+    grid.evaluate("g => { g.scrollLeft = 100; }")
+    expect(bar).to_have_js_property("scrollLeft", 100)
+
+
+def test_no_scrollbar_when_the_series_fit(page, board):
+    expect(page.locator("[data-plan-scrollbar]")).to_be_hidden()

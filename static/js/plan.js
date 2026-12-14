@@ -131,7 +131,9 @@
 
   function init() {
     var board = document.getElementById("plan-board");
-    if (!window.Sortable || !board) return;
+    if (!board) return;
+    topScrollbar(board);
+    if (!window.Sortable) return;
     var palette = board.querySelector("[data-palette]");
     if (palette && !palette.sortable) {
       palette.sortable = Sortable.create(palette, Object.assign({}, common, {
@@ -168,6 +170,55 @@
     });
     board.classList.add("plan-draggable");
   }
+
+  // The sideways scrollbar is above the series, where it is in sight even
+  // when the columns are long: an empty element as wide as the board's
+  // content scrolls together with the board, both ways.
+  function topScrollbar(board) {
+    var bar = board.querySelector("[data-plan-scrollbar]");
+    var grid = board.querySelector(".plan-grid");
+    if (!bar || !grid || bar.dataset.ready) return;
+    bar.dataset.ready = "1";
+    var inner = bar.firstElementChild;
+    var syncing = false;
+    function size() {
+      inner.style.width = grid.scrollWidth + "px";
+      bar.style.width = grid.clientWidth + "px";
+      bar.hidden = grid.scrollWidth <= grid.clientWidth + 1;
+      bar.scrollLeft = grid.scrollLeft;
+    }
+    function follow(from, to) {
+      return function () {
+        if (syncing) { syncing = false; return; }
+        if (to.scrollLeft !== from.scrollLeft) { syncing = true; to.scrollLeft = from.scrollLeft; }
+      };
+    }
+    bar.addEventListener("scroll", follow(bar, grid), { passive: true });
+    grid.addEventListener("scroll", follow(grid, bar), { passive: true });
+    if (window.ResizeObserver) {
+      var observer = new ResizeObserver(size);
+      observer.observe(grid);
+      Array.prototype.forEach.call(grid.children, function (column) { observer.observe(column); });
+    } else {
+      window.addEventListener("resize", size);
+    }
+    size();
+    board.classList.add("plan-top-scroll");
+  }
+
+  // A redrawn board keeps its sideways position (e.g. after a drop into a
+  // series far right).
+  var keptScroll = 0;
+  document.addEventListener("htmx:beforeSwap", function (event) {
+    var grid = document.querySelector("#plan-board .plan-grid");
+    if (grid && event.detail.target && event.detail.target.id === "plan-board") keptScroll = grid.scrollLeft;
+  });
+  document.addEventListener("htmx:afterSwap", function (event) {
+    var grid = document.querySelector("#plan-board .plan-grid");
+    if (grid && keptScroll && event.detail.target && event.detail.target.id === "plan-board") {
+      grid.scrollLeft = keptScroll;
+    }
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { init(); });
   else init();

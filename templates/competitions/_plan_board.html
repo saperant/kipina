@@ -1,6 +1,7 @@
 {% load i18n %}{% url 'competitions:plan' slug=competition.slug as plan_url %}<div id="plan-board" class="plan-board" hx-target="#plan-board" hx-swap="outerHTML" data-plan-url="{{ plan_url }}">
   {% if request.headers.HX_Request and messages %}<div class="messages">{% for message in messages %}<p class="message message-{{ message.tags }}" role="status">{{ message }}</p>{% endfor %}</div>{% endif %}
   {% if not columns %}<p class="muted">{% translate "Add series first." %}</p>{% endif %}
+  {# sideways scrollbar above the series, kept in step with the board by plan.js; without JavaScript the board's own one below #}<div class="plan-scrollbar" data-plan-scrollbar hidden aria-hidden="true"><div></div></div>
   <div class="plan-grid">
     <section class="plan-column plan-palette" aria-labelledby="plan-palette-title">
       <h2 id="plan-palette-title">{% translate "Task templates" %}</h2>

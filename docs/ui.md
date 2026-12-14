@@ -331,7 +331,10 @@ a palette column, each series a column of its tasks in order.
   card a series task that is not a checkpoint's. The palette shows in how
   many series each checkpoint is.
 * The board takes the full window width on wide screens and scrolls
-  sideways; the palette stays in view (sticky). While dragging, the series
+  sideways; the palette stays in view (sticky). The sideways scrollbar is
+  above the series (`[data-plan-scrollbar]`, an empty element as wide as
+  the board, synced both ways; the board's own one is hidden when it is in
+  use, shown without JavaScript). A redrawn board keeps its scroll position. While dragging, the series
   scroll sideways when the pointer is within 60 px of the board's right
   edge (or beyond it, in the window margin) or just right of the palette.
   `plan.js` does this itself: Sortable's autoscroll only reacts inside the
