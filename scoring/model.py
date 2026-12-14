@@ -14,7 +14,7 @@ from .rules import LEGACY
 class InputDef:
     id: int
     name: str
-    type: str = "piste"  # "piste" (number) or "aika" (time in seconds)
+    type: str = "piste"  # "piste"/"kokonais" (number) or "aika"/"mmss" (seconds)
     label: str = ""
 
 

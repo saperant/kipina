@@ -511,7 +511,9 @@ def _load_count_checks(model, ids):
             for pk in (_int(c) for c in columns if isinstance(c, int | str))
             if pk in ids["input"] and ids["input"][pk].subtask_id == subtask.pk
         ]
-        InputDefinition.objects.filter(pk__in=counted, kind="piste").update(counted=True)
+        InputDefinition.objects.filter(
+            pk__in=counted, kind__in=InputDefinition.NUMBER_KINDS
+        ).update(counted=True)
 
 
 def _positive(value):
@@ -559,9 +561,9 @@ def _load_checkpoints(model, competition, ids):
                 InputDefinition(
                     subtask=subtask,
                     name=str(n)[:20],
-                    kind=k if k in ("piste", "aika", "mmss") else "piste",
+                    kind=k if k in dict(InputDefinition.KINDS) else "piste",
                     label=str(label)[:255],
-                    counted=index in counted and k == "piste",
+                    counted=index in counted and k in InputDefinition.NUMBER_KINDS,
                 )
                 for index, (n, k, label) in enumerate(st.get("inputs", []))
             )

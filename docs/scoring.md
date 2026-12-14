@@ -182,6 +182,14 @@ points, estimation) and generates the standard template and parameters.
   the engine only reads the inputs formulas refer to (and markers h/e of any
   input, as legacy does). The editor refuses a total without count columns
   and a time input as a count column.
+* **Whole number inputs** (input kind `kokonais`, `InputDefinition.NUMBER_KINDS`).
+  Result entry (`competitions.entry.parse`) accepts only whole numbers
+  (and h, e, kesk); `4,0` is stored as `4`. Everything else treats it as
+  `piste`: values are stored the same way, the engine never looks at the
+  kind, it may be a count column, and the editor keeps it in the one input
+  of *points entered directly* and *raw points → points* (`_fixed_kinds`).
+  Backups carry the kind as such (`tyyppi`); old Kipa shows it as a number.
+  Existing inputs keep `piste` (migration 0025 only adds the choice).
 
 ### Time limit and target time
 

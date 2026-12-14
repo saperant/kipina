@@ -3353,3 +3353,9 @@ msgstr "Aika on ajanylitys."
 
 msgid "The chart is updated when you preview or save."
 msgstr "Kuvaaja päivittyy, kun esikatselet pisteet tai tallennat."
+
+msgid "whole number"
+msgstr "kokonaisluku"
+
+msgid "Enter a whole number, or h, e or kesk."
+msgstr "Kirjoita kokonaisluku, tai h, e tai kesk."

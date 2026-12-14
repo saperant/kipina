@@ -91,6 +91,8 @@ KINDS = [
 ]
 STANDARD_KINDS = ("rp", "ka", "ala", "vk")
 FIXED_INPUTS = {"kp": ["piste"], "rp": ["piste"], "ka": ["aika"], "ala": ["aika", "aika"]}
+#: Number inputs ("piste" above may also be a whole number).
+NUMBER_KINDS = ("piste", "kokonais")
 PERFORMANCE = {"rp": "a", "ka": "a", "ala": "aikavali(a,b)"}
 NAMES = string.ascii_lowercase + string.ascii_uppercase
 
@@ -156,6 +158,11 @@ class SubTaskData:
 
 # --------------------------------------------------------------------------
 # Reading stored sub-tasks
+
+
+def _fixed_kinds(kinds):
+    """Input kinds as FIXED_INPUTS names them: a whole number is a number."""
+    return ["piste" if k in NUMBER_KINDS else k for k in kinds]
 
 
 def _is_time_kind(kind):
@@ -252,7 +259,7 @@ def _from_parts(subtask):
     params = subtask.params
     inputs = subtask.inputs
     by_name = dict(params)
-    kinds = [i.kind for i in inputs]
+    kinds = _fixed_kinds(i.kind for i in inputs)
     duplicate_names = len(by_name) != len(params)
     formula = _compact(subtask.formula)
 
@@ -432,7 +439,7 @@ def to_stored(data, existing=None):
             stored.drop = TIME_LIMIT_PARAMETERS
     stored.expected_count = data.expected_count or None
     counted = [i for i in stored.inputs if i.counted]
-    if any(i.kind != "piste" for i in counted):
+    if any(i.kind not in NUMBER_KINDS for i in counted):
         raise Invalid(_("A count column must be a number input."))
     if stored.expected_count and not counted:
         raise Invalid(_("Mark the inputs whose counts add up to the expected total."))
@@ -504,7 +511,12 @@ def _to_stored(data, existing):
         wanted = FIXED_INPUTS[kind]
         inputs = (list(data.inputs) + [InputData() for _ in wanted])[: len(wanted)]
         inputs = [
-            InputData(i.id, k, i.label.strip(), i.counted)
+            InputData(
+                i.id,
+                i.kind if k == "piste" and i.kind in NUMBER_KINDS else k,
+                i.label.strip(),
+                i.counted,
+            )
             for i, k in zip(inputs, wanted, strict=True)
         ]
     else:

@@ -9,7 +9,7 @@ Values are stored as text in the legacy format the scoring engine expects:
 
 Users may type numbers with a comma, times as ``h:mm:ss``, ``h:mm`` or
 ``h.mm.ss``, short times (kind ``mmss``, e.g. an overtime) as ``mm:ss``, and
-markers in either case.
+markers in either case. Kind ``kokonais`` accepts only whole numbers.
 """
 
 import re
@@ -67,6 +67,8 @@ def parse(kind, text):
         or value.normalize().as_tuple().exponent < -MAX_DECIMALS
     ):
         raise InvalidValue(_("The number is too large or has too many decimals."))
+    if kind == "kokonais" and value != value.to_integral():
+        raise InvalidValue(_("Enter a whole number, or h, e or kesk."))
     return format(value.normalize() if value == value.to_integral() else value, "f")
 
 

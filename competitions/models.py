@@ -591,7 +591,15 @@ class Parameter(models.Model):
 class InputDefinition(models.Model):
     """One input field of a sub-task (syötemääritte)."""
 
-    KINDS = [("piste", _("number")), ("aika", _("time")), ("mmss", _("time mm:ss"))]
+    KINDS = [
+        ("piste", _("number")),
+        ("kokonais", _("whole number")),
+        ("aika", _("time")),
+        ("mmss", _("time mm:ss")),
+    ]
+    #: Kinds entered as numbers ("kokonais" only accepts whole numbers);
+    #: scoring treats them alike.
+    NUMBER_KINDS = ("piste", "kokonais")
 
     subtask = models.ForeignKey(SubTask, on_delete=models.CASCADE, related_name="inputs")
     name = models.CharField(_("name"), max_length=20)

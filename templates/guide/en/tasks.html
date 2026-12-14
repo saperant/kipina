@@ -46,6 +46,8 @@
   <li>Full points for the smallest result and zero e.g. at 1.5 × the median result, as in an ordinary time task.</li>
 </ul>
 <p>Variations: <code>a+30*b</code> (half a minute per answer), <code>ceil(a,60)+120*b</code> (time first rounded up to whole minutes, then 2 min penalty per answer), <code>a+60*max(0,b-3)</code> (the first three wrong answers without penalty). <strong>Calculation steps</strong> shows the patrol's performance in seconds.</p>
+<h3>Input types</h3>
+<p>An input's <strong>Type</strong> says what the judges' results look like: <strong>number</strong> (decimals allowed), <strong>whole number</strong>, <strong>time</strong> (h:mm:ss) or <strong>time mm:ss</strong>. Choose <em>whole number</em> when only whole numbers make sense, e.g. the number of correct answers: result entry then refuses e.g. 4,5 (h, e and kesk are fine). Points are calculated the same way as for a number. With <em>Points entered directly</em> and <em>Raw points → points</em> the input is a number or a whole number; the time types always have time inputs.</p>
 <h3>Order of inputs</h3>
 <p>Inputs are named <code>a</code>, <code>b</code>, <code>c</code>… in their order, and result entry shows them as columns in the same order. So put the inputs in the order of the columns on the judge's scoring sheet, and the results office types each sheet from left to right. The <strong>↑</strong> button on a row moves an input up (without saving). As the moved inputs get new names, correct the formulas that use them before saving; the preview shows whether the points change. Entered values stay with their inputs.</p>
 <h3>Count check</h3>

@@ -46,6 +46,8 @@
   <li>Täydet pisteet pienimmälle tulokselle ja nolla esim. 1,5 × keskimmäinen tulos, kuten tavallisessa aikatehtävässä.</li>
 </ul>
 <p>Muunnelmia: <code>a+30*b</code> (puoli minuuttia vastaukselta), <code>ceil(a,60)+120*b</code> (aika ensin ylös täysiin minuutteihin, sitten 2 min sakkoa vastaukselta), <code>a+60*max(0,b-3)</code> (kolme ensimmäistä väärää ilman sakkoa). <strong>Laskennan vaiheet</strong> näyttää vartion suorituksen sekunteina.</p>
+<h3>Syötteiden tyypit</h3>
+<p>Syötteen <strong>tyyppi</strong> kertoo, millaisia tuloksia tuomarit antavat: <strong>numero</strong> (myös desimaalit), <strong>kokonaisluku</strong>, <strong>aika</strong> (h:mm:ss) tai <strong>aika mm:ss</strong>. Valitse <em>kokonaisluku</em>, kun vain kokonaisluvut ovat järkeviä, esim. oikeiden vastausten määrä: tulosten syöttö ei silloin hyväksy esim. lukua 4,5 (h, e ja kesk käyvät). Pisteet lasketaan samoin kuin numerosta. Tyypeissä <em>Pisteet syötetään suoraan</em> ja <em>Raakapisteet → pisteet</em> syöte on numero tai kokonaisluku; aikatyyppien syötteet ovat aina aikoja.</p>
 <h3>Syötteiden järjestys</h3>
 <p>Syötteet nimetään järjestyksessä <code>a</code>, <code>b</code>, <code>c</code>…, ja tulosten syötössä sarakkeet ovat samassa järjestyksessä. Laita syötteet siis samaan järjestykseen kuin tuomarin arvostelulomakkeen sarakkeet, niin tulostoimisto syöttää lomakkeen vasemmalta oikealle. Rivin <strong>↑</strong>-painike siirtää syötettä ylöspäin (tallentamatta). Koska siirretyt syötteet saavat uudet nimet, korjaa niitä käyttävät kaavat ennen tallentamista; esikatselu näyttää, muuttuvatko pisteet. Syötetyt arvot pysyvät syötteidensä mukana.</p>
 <h3>Lukumäärätarkistus</h3>

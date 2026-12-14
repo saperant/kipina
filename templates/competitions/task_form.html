@@ -49,14 +49,14 @@
     <div data-kinds="custom">{% with field=f.parameters %}{% include "competitions/_field.html" %}{% endwith %}</div>
 
     <table class="inputs" data-kinds="kp rp ka ala vk pk custom">
-      <thead><tr><th>{% translate "Input" %}</th><th>{% translate "Description" %}</th><th data-kinds="vk pk custom">{% translate "Type" %}</th><th data-kinds="vk pk custom" title="{% translate 'Count check: these inputs add up to the expected total count' %}">{% translate "Count column" %}</th></tr></thead>
+      <thead><tr><th>{% translate "Input" %}</th><th>{% translate "Description" %}</th><th data-kinds="kp rp vk pk custom">{% translate "Type" %}</th><th data-kinds="vk pk custom" title="{% translate 'Count check: these inputs add up to the expected total count' %}">{% translate "Count column" %}</th></tr></thead>
       <tbody>
       {% for input in block.inputs %}
         <tr data-input-row>
           <td><code>{{ forloop.counter0|input_name }}</code>{{ input.id }}{% if not forloop.first %}
             <button type="submit" name="action" value="move-input-{{ i }}-{{ forloop.counter0 }}" class="secondary outline small move-up" title="{% translate 'Move up' %}" aria-label="{% blocktranslate with name=forloop.counter0|input_name %}Move input {{ name }} up{% endblocktranslate %}">↑</button>{% endif %}</td>
           <td>{{ input.label }}</td>
-          <td data-kinds="vk pk custom">{{ input.kind }}</td>
+          <td data-kinds="kp rp vk pk custom">{{ input.kind }}</td>
           <td data-kinds="vk pk custom">{{ input.counted }}</td>
         </tr>
       {% endfor %}

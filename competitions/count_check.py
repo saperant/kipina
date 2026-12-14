@@ -20,6 +20,7 @@ from django.utils.formats import localize
 from django.utils.translation import gettext as _
 
 from . import entry
+from .models import InputDefinition
 
 
 @dataclass
@@ -52,7 +53,11 @@ def rules(task):
     for subtask in task.subtasks.all():
         if not subtask.expected_count:
             continue
-        inputs = [d.pk for d in subtask.inputs.all() if d.counted and d.kind == "piste"]
+        inputs = [
+            d.pk
+            for d in subtask.inputs.all()
+            if d.counted and d.kind in InputDefinition.NUMBER_KINDS
+        ]
         if inputs:
             result.append(Rule(subtask.name, subtask.expected_count, inputs))
     return result
