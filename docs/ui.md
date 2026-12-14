@@ -216,6 +216,15 @@ Pages can also define previous/next links for
 
 Browser tests for all of this are in `e2e/test_keyboard.py`.
 
+### Number fields and the mouse wheel — `static/js/kipina.js`
+
+Browsers change a focused `<input type="number">` when the mouse wheel turns
+over it, so scrolling a form could silently alter e.g. a sub-task's expected
+total count, tie-break tasks or a patrol's number. `kipina.js` blurs a focused
+number field on `wheel` (passive listener), so the wheel scrolls the page and
+the value stays. Applies to every number field on every page. Entry grids use
+text inputs with `inputmode` and were never affected.
+
 ## Results, patrols, screens and progress
 
 * The series results table links each patrol to its page

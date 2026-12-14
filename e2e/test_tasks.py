@@ -143,3 +143,25 @@ def test_short_name_counter_warns_above_the_recommendation(page, live_server, se
     page.fill("#id_short_name", "Ensiapukilpailu")
     expect(counter).to_contain_text("15/10")
     expect(counter).to_have_class("char-count char-count-over")
+
+
+def test_mouse_wheel_does_not_change_a_number_field(page, live_server, series):
+    page.goto(
+        live_server.url
+        + reverse(
+            "competitions:task_create",
+            kwargs={"slug": series.competition.slug, "series_pk": series.pk},
+        )
+    )
+    page.select_option("select[name='s0-kind']", "pk")
+    expected = page.locator("input[name='s0-expected_count']")
+    expected.scroll_into_view_if_needed()
+    expected.fill("12")
+    expected.focus()
+    box = expected.bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    for _ in range(3):
+        page.mouse.wheel(0, -100)
+        page.mouse.wheel(0, 100)
+    expect(expected).to_have_value("12")
+    expect(expected).not_to_be_focused()

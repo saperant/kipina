@@ -22,6 +22,16 @@
     }
   });
 
+  // The mouse wheel must not change a focused number field: scrolling the page
+  // past e.g. "Expected total count" would silently alter competition data.
+  // Dropping focus lets the wheel scroll the page instead.
+  document.addEventListener("wheel", function (event) {
+    var el = event.target;
+    if (el && el.tagName === "INPUT" && el.type === "number" && el === document.activeElement) {
+      el.blur();
+    }
+  }, { passive: true });
+
   document.addEventListener("click", function (event) {
     if (event.target.closest("[data-close-help]")) closeHelp();
   });
