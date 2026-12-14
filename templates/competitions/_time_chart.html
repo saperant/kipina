@@ -1,0 +1,15 @@
+{% load i18n %}{% if chart %}<figure class="time-chart"{% if live %} data-time-chart{% endif %}>
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" aria-hidden="true" focusable="false">
+    <line class="axis" x1="{{ chart.left }}" y1="{{ chart.bottom }}" x2="{{ chart.right }}" y2="{{ chart.bottom }}"/>
+    <line class="axis" x1="{{ chart.left }}" y1="{{ chart.top }}" x2="{{ chart.left }}" y2="{{ chart.bottom }}"/>
+    {% for tick in chart.ticks %}<line class="guide" x1="{{ tick.x|stringformat:'s' }}" y1="{{ chart.top }}" x2="{{ tick.x|stringformat:'s' }}" y2="{{ chart.bottom }}"/>
+    <text class="tick" x="{{ tick.x|stringformat:'s' }}" y="{{ chart.bottom|add:16 }}" text-anchor="middle">{{ tick.label }}</text>{% endfor %}
+    <line class="guide" x1="{{ chart.left }}" y1="{{ chart.y_half|stringformat:'s' }}" x2="{{ chart.ticks.1.x|stringformat:'s' }}" y2="{{ chart.y_half|stringformat:'s' }}"/>
+    <text class="tick" x="{{ chart.left|add:-6 }}" y="{{ chart.y_full|stringformat:'s' }}" dy="4" text-anchor="end">{% if chart.points is not None %}{{ chart.full_text }}{% else %}{% translate "full" %}{% endif %}</text>
+    <text class="tick" x="{{ chart.left|add:-6 }}" y="{{ chart.y_half|stringformat:'s' }}" dy="4" text-anchor="end">{% if chart.points is not None %}{{ chart.half_text }}{% else %}{% translate "half" %}{% endif %}</text>
+    <text class="tick" x="{{ chart.left|add:-6 }}" y="{{ chart.y_zero|stringformat:'s' }}" dy="4" text-anchor="end">0</text>
+    <polyline class="curve" points="{{ chart.path }}"/>
+    <text class="axis-label" x="{{ chart.right }}" y="{{ chart.height|add:-4 }}" text-anchor="end">{% if chart.overtime %}{% translate "overtime (mm:ss)" %}{% else %}{% translate "time (h:mm:ss)" %}{% endif %}</text>
+  </svg>
+  <figcaption><small>{% if chart.points is not None %}{% blocktranslate with full=chart.full_text half=chart.half_text t1=chart.ticks.0.label t2=chart.ticks.1.label t3=chart.ticks.2.label %}Full points ({{ full }}) up to {{ t1 }}, half ({{ half }}) at {{ t2 }}, zero from {{ t3 }}.{% endblocktranslate %}{% else %}{% blocktranslate with t1=chart.ticks.0.label t2=chart.ticks.1.label t3=chart.ticks.2.label %}Full points up to {{ t1 }}, half at {{ t2 }}, zero from {{ t3 }}.{% endblocktranslate %}{% endif %}{% if chart.overtime %} {% translate "The time is the overtime." %}{% endif %}{% if live %} <span class="muted" data-time-chart-stale hidden>{% translate "The chart is updated when you preview or save." %}</span>{% endif %}</small></figcaption>
+</figure>{% endif %}

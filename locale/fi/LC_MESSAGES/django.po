@@ -3321,3 +3321,35 @@ msgstr "Jätetään pois tulosten syötöstä ja tuloksista, mutta säilytetää
 
 msgid "The patrol is left out of result entry and results."
 msgstr "Vartio on jätetty pois tulosten syötöstä ja tuloksista."
+
+msgid "full"
+msgstr "täydet"
+
+msgid "half"
+msgstr "puolet"
+
+msgid "overtime (mm:ss)"
+msgstr "ajanylitys (mm:ss)"
+
+msgid "time (h:mm:ss)"
+msgstr "aika (h:mm:ss)"
+
+#, python-format
+msgid ""
+"Full points (%(full)s) up to %(t1)s, half (%(half)s) at %(t2)s, zero from "
+"%(t3)s."
+msgstr ""
+"Täydet pisteet (%(full)s) aikaan %(t1)s asti, puolet (%(half)s) ajassa "
+"%(t2)s, nolla ajasta %(t3)s alkaen."
+
+#, python-format
+msgid "Full points up to %(t1)s, half at %(t2)s, zero from %(t3)s."
+msgstr ""
+"Täydet pisteet aikaan %(t1)s asti, puolet ajassa %(t2)s, nolla ajasta %(t3)s "
+"alkaen."
+
+msgid "The time is the overtime."
+msgstr "Aika on ajanylitys."
+
+msgid "The chart is updated when you preview or save."
+msgstr "Kuvaaja päivittyy, kun esikatselet pisteet tai tallennat."

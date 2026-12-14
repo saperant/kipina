@@ -94,6 +94,7 @@
         {% with field=f.time_mode %}{% include "competitions/_field.html" %}{% endwith %}
         {% with field=f.allowed_time %}{% include "competitions/_field.html" %}{% endwith %}
         {% with field=f.zero_overtime %}{% include "competitions/_field.html" %}{% endwith %}
+        {% time_chart_for_form f %}
         <table class="inputs">
           <thead><tr><th>{% translate "Time input" %}</th><th>{% translate "Description" %}</th></tr></thead>
           <tbody>

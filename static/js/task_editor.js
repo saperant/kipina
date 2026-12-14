@@ -55,6 +55,15 @@
       fieldset.addEventListener("change", function (event) {
         update(fieldset);
       });
+      // The points curve is drawn by the server: grey it out once its times change.
+      fieldset.addEventListener("input", function (event) {
+        if (!/-(kind|time_limit|time_mode|allowed_time|zero_overtime|points)$/.test(event.target.name || "")) return;
+        fieldset.querySelectorAll("[data-time-chart]").forEach(function (chart) {
+          chart.classList.add("stale");
+          var note = chart.querySelector("[data-time-chart-stale]");
+          if (note) note.hidden = false;
+        });
+      });
     });
   }
 

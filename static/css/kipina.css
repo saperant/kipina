@@ -637,3 +637,13 @@ nav.secondary-actions a { color: var(--pico-muted-color); }
 /* --- Character counter (input[data-recommended-length], kipina.js) --- */
 .char-count { display: block; margin-top: calc(var(--pico-spacing) * -0.5); font-size: .8rem; color: var(--pico-muted-color); }
 .char-count-over { color: #8a5a00; }
+
+/* Time limit points curve (competitions/time_chart.py) */
+.time-chart { margin: 0.5rem 0 1rem; max-width: 28rem; }
+.time-chart svg { width: 100%; height: auto; display: block; }
+.time-chart .axis { stroke: var(--pico-color); stroke-width: 1; }
+.time-chart .guide { stroke: var(--pico-muted-color, #888); stroke-width: 1; stroke-dasharray: 3 3; }
+.time-chart .curve { fill: none; stroke: var(--kipina-ember); stroke-width: 3; stroke-linejoin: round; }
+.time-chart text { font-size: 11px; fill: var(--pico-color); }
+.time-chart .axis-label { fill: var(--pico-muted-color, #888); }
+.time-chart.stale svg { opacity: 0.35; }

@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from types import SimpleNamespace
 
 from django import template
 from django.utils.formats import localize
@@ -6,6 +7,8 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
+
+from competitions import time_chart as tc
 
 register = template.Library()
 
@@ -94,3 +97,25 @@ def rule_code(name):
     from scoring.rules import CODES
 
     return CODES.get(name, name)
+
+
+@register.inclusion_tag("competitions/_time_chart.html")
+def time_chart(subtask):
+    """The points curve of a stored sub-task's time limit (nothing without one)."""
+    return {"chart": tc.for_subtask(subtask), "live": False}
+
+
+@register.inclusion_tag("competitions/_time_chart.html")
+def time_chart_for_form(form):
+    """The same chart in the task editor, from the sub-task form's current values."""
+    names = ("kind", "time_limit", "time_mode", "allowed_time", "zero_overtime", "points")
+    values = {name: form[name].value() for name in names}
+    data = SimpleNamespace(
+        kind=values["kind"] or "",
+        time_limit=bool(values["time_limit"]),
+        time_mode=values["time_mode"] or "duration",
+        allowed_time=values["allowed_time"] or "",
+        zero_overtime=values["zero_overtime"] or "",
+        points=values["points"] or "",
+    )
+    return {"chart": tc.for_data(data), "live": True}

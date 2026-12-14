@@ -217,6 +217,14 @@ legacy profile (1 × 225/900 = 0.25 → 0.3).
   whole minutes or `h:mm:ss`; only `:` separates, since "7,5" could mean
   7:05 or 7:30. Stored as seconds like `aika`, so the engine sees no
   difference; old Kipa shows such a value as plain seconds.
+* Points curve (`competitions/time_chart.py`, `{% time_chart %}` and
+  `{% time_chart_for_form %}` in `results` template tags): an SVG drawn by
+  the server from the time limit's parameters (stored sub-task) or the
+  editor's current values. x axis = time (or overtime) from
+  max(0, allowed − zero) to allowed + 1.5 × zero; ticks at allowed, half way
+  and zero; y labels from `jaettavat` when it is a plain number, else
+  "full"/"half". Decimal only. In the editor it is redrawn on preview/save;
+  JS greys it out while the time fields differ from it.
 
 ## Calculation trace (`scoring/trace.py`)
 
