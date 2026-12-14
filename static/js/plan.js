@@ -180,17 +180,18 @@
     if (!bar || !grid || bar.dataset.ready) return;
     bar.dataset.ready = "1";
     var inner = bar.firstElementChild;
-    var syncing = false;
     function size() {
       inner.style.width = grid.scrollWidth + "px";
       bar.style.width = grid.clientWidth + "px";
       bar.hidden = grid.scrollWidth <= grid.clientWidth + 1;
       bar.scrollLeft = grid.scrollLeft;
     }
+    // No "who started it" flag: scroll events of quick changes are merged
+    // into one, which left a flag set and the next change unfollowed. Equal
+    // positions end the round trip.
     function follow(from, to) {
       return function () {
-        if (syncing) { syncing = false; return; }
-        if (to.scrollLeft !== from.scrollLeft) { syncing = true; to.scrollLeft = from.scrollLeft; }
+        if (to.scrollLeft !== from.scrollLeft) to.scrollLeft = from.scrollLeft;
       };
     }
     bar.addEventListener("scroll", follow(bar, grid), { passive: true });
