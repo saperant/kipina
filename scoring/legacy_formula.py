@@ -142,3 +142,51 @@ def task_formula(task, patrol=PATROL):
                 formula,
             )
     return formula.lower()
+
+
+def readable_task_formula(task):
+    """The task's complete formula written for people (the "avattu kaava").
+
+    The same expression as :func:`task_formula` (the task's formula with each
+    sub-task's formula put in place of its name, parameters substituted), but
+    names are shown relative to the task: ``b.a`` is input ``a`` of sub-task
+    ``b`` for the patrol being calculated, ``.b.a`` the same input of every
+    patrol (a set, as in ``med(.b.a)``); with a single sub-task its name is
+    left out (``a``, ``.a``). ``x-0`` from an empty correct answer is dropped,
+    and the terms of a sum go on lines of their own.
+    """
+    formula = task_formula(task)
+    prefix = task.key.lower() + "."
+    single = len(task.subtasks) == 1
+    sub_prefix = task.subtasks[0].name.lower() + "." if single else None
+
+    def relative(match):
+        name = match.group(0)[len(prefix) :]
+        per_patrol = name.endswith("." + PATROL)
+        if per_patrol:
+            name = name[: -len(PATROL) - 1]
+        if single and name.startswith(sub_prefix):
+            name = name[len(sub_prefix) :]
+        return name if per_patrol else "." + name
+
+    formula = re.sub(r"(?<![\w.])" + re.escape(prefix) + r"\w+(?:\.\w+)*", relative, formula)
+    formula = re.sub(r"(?<![\w.])" + PATROL + r"(?!\w)", "vartio", formula)
+    formula = re.sub(r"(?<=[\w)\]])-0(?=[),\]]|$)", "", formula)
+    return _break_sum(formula)
+
+
+def _break_sum(formula):
+    """Put each top-level term of a sum on a line of its own."""
+    depth = 0
+    out = []
+    previous = ""
+    for ch in formula:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif depth == 0 and ch in "+-" and previous and (previous.isalnum() or previous in "_)]"):
+            out.append("\n")
+        out.append(ch)
+        previous = ch
+    return "".join(out)

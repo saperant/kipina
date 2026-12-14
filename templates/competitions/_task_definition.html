@@ -16,3 +16,7 @@
   {% endfor %}
   </tbody>
 </table>
+{% expanded_formula task as expanded %}<details class="expanded-formula"><summary><small>{% translate "Expanded formula" %}</small></summary>
+  <pre class="formula">{{ expanded }}</pre>
+  <p><small class="muted">{% translate "The task formula with each sub-task's formula in place of its name and the parameters substituted. b.a is input a of sub-task b for the patrol, .b.a the same input of all patrols." %}</small></p>
+</details>

@@ -11,6 +11,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from scoring.legacy_formula import readable_task_formula
+
 from . import checkpoints, entry, trials
 from . import task_editor as te
 from .access import Perm
@@ -606,12 +608,12 @@ def _process(request, competition, access, series, task, checkpoint=None):
             valid = False
             task_form.add_error(None, _("The formula has an error: %(error)s") % {"error": error})
         elif checkpoint is not None:
-            full_formula = te.task_formula(model_task)
+            full_formula = readable_task_formula(model_task)
             previews = _checkpoint_previews(competition, checkpoint, fields, prepared)
         else:
             model = scoring_model(competition, [series])
             rows = te.preview(model, 0, model_task, replace_id=task.pk if task else None)
-            full_formula = te.task_formula(model_task)
+            full_formula = readable_task_formula(model_task)
             trial_rows = _trial_preview(series, model_task, task)
             previews = [{"series": None, "rows": rows, "trial_rows": trial_rows, "task": task}]
 

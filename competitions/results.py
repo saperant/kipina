@@ -125,6 +125,37 @@ def series_view(series, key):
     return view if view is not None and series.pk in view.series else None
 
 
+def engine_task(t, instructions_url=""):
+    """The engine's task (with its sub-tasks) for a stored task."""
+    task = sm.Task(
+        id=t.pk,
+        name=t.name,
+        number=t.number,
+        formula=t.formula,
+        short_name=t.short_name,
+        max_points=t.max_points,
+        verified=t.verified,
+        instructions_url=instructions_url,
+    )
+    for st in sorted(t.subtasks.all(), key=lambda s: (s.name, s.pk)):
+        task.subtasks.append(
+            sm.SubTask(
+                id=st.pk,
+                name=st.name,
+                type=st.kind,
+                formula=st.formula,
+                parameters=[
+                    (p.name, p.value) for p in sorted(st.parameters.all(), key=lambda p: p.pk)
+                ],
+                inputs=[
+                    sm.InputDef(id=i.pk, name=i.name, type=i.kind, label=i.label)
+                    for i in sorted(st.inputs.all(), key=lambda i: (i.name, i.pk))
+                ],
+            )
+        )
+    return task
+
+
 def scoring_model(competition, series_list=None, *, with_inputs=True, ranking=None):
     """Build the engine's model for the given series (default: all).
 
@@ -178,33 +209,7 @@ def scoring_model(competition, series_list=None, *, with_inputs=True, ranking=No
                 )
             )
         for t in sorted(series.tasks.all(), key=lambda t: (t.number, t.pk)):
-            task = sm.Task(
-                id=t.pk,
-                name=t.name,
-                number=t.number,
-                formula=t.formula,
-                short_name=t.short_name,
-                max_points=t.max_points,
-                verified=t.verified,
-                instructions_url=links[t.pk],  # own, else the checkpoint's
-            )
-            for st in sorted(t.subtasks.all(), key=lambda s: (s.name, s.pk)):
-                task.subtasks.append(
-                    sm.SubTask(
-                        id=st.pk,
-                        name=st.name,
-                        type=st.kind,
-                        formula=st.formula,
-                        parameters=[
-                            (p.name, p.value)
-                            for p in sorted(st.parameters.all(), key=lambda p: p.pk)
-                        ],
-                        inputs=[
-                            sm.InputDef(id=i.pk, name=i.name, type=i.kind, label=i.label)
-                            for i in sorted(st.inputs.all(), key=lambda i: (i.name, i.pk))
-                        ],
-                    )
-                )
+            task = engine_task(t, instructions_url=links[t.pk])  # own, else the checkpoint's
             model_series.tasks.append(task)
         if series.pk in with_hidden:
             close_gaps(model_series)

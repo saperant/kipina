@@ -376,7 +376,14 @@ counter under any such field ("7/10", warning colour and text above).
   its font, padding and border metrics and follows its scroll and size.
   The parameters textarea is matched line by line.
 * Read-only `pre.formula` / `code.formula` (complete formula, calculation
-  steps, the series Tasks tab) are highlighted in place. Without JavaScript formulas are plain.
+  steps, the series Tasks tab) are highlighted in place.
+* Expanded formula (avattu laskentakaava, `scoring.legacy_formula.readable_task_formula`,
+  `{% expanded_formula task %}`): the task's complete formula (`task_formula`)
+  with names written relative to the task (`b.a` per patrol, `.b.a` all
+  patrols; the sub-task name left out when there is only one), `x-0` dropped
+  and top-level sum terms on lines of their own. Shown in the task definition
+  (series Tasks tab, task templates) and in the editor after a preview; the
+  calculation steps page keeps the engine's absolute form. Without JavaScript formulas are plain.
 
 ## Translations
 

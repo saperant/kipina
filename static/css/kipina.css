@@ -652,3 +652,6 @@ nav.secondary-actions a { color: var(--pico-muted-color); }
 .time-chart text { font-size: 11px; fill: var(--pico-color); }
 .time-chart .axis-label { fill: var(--pico-muted-color, #888); }
 .time-chart.stale svg { opacity: 0.35; }
+
+/* Expanded formula (avattu laskentakaava) under a task definition. */
+.expanded-formula pre.formula { padding: 0.5rem 0.75rem; }

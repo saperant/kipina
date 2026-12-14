@@ -3359,3 +3359,15 @@ msgstr "kokonaisluku"
 
 msgid "Enter a whole number, or h, e or kesk."
 msgstr "Kirjoita kokonaisluku, tai h, e tai kesk."
+
+msgid "Expanded formula"
+msgstr "Avattu laskentakaava"
+
+msgid ""
+"The task formula with each sub-task's formula in place of its name and the "
+"parameters substituted. b.a is input a of sub-task b for the patrol, .b.a "
+"the same input of all patrols."
+msgstr ""
+"Tehtävän kaava, jossa kunkin osatehtävän nimen paikalla on sen kaava "
+"parametrit sijoitettuina. b.a on osatehtävän b syöte a laskettavalle "
+"vartiolle, .b.a sama syöte kaikilta vartioilta."

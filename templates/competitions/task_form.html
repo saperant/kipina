@@ -169,7 +169,8 @@
   {% empty %}
   <p class="muted">{% translate "No series has this task yet, so there are no points to show." %}</p>
   {% endfor %}
-  <details><summary><small>{% translate "Complete formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre></details>
+  <details class="expanded-formula"><summary><small>{% translate "Expanded formula" %}</small></summary><pre class="formula">{{ full_formula }}</pre>
+    <p><small class="muted">{% translate "The task formula with each sub-task's formula in place of its name and the parameters substituted. b.a is input a of sub-task b for the patrol, .b.a the same input of all patrols." %}</small></p></details>
 </section>
 {% endif %}
 {% if task %}{% include "competitions/_instructions.html" %}{% endif %}

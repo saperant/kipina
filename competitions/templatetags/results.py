@@ -119,3 +119,12 @@ def time_chart_for_form(form):
         points=values["points"] or "",
     )
     return {"chart": tc.for_data(data), "live": True}
+
+
+@register.simple_tag
+def expanded_formula(task):
+    """A stored task's complete formula, written for people (see readable_task_formula)."""
+    from competitions.results import engine_task
+    from scoring.legacy_formula import readable_task_formula
+
+    return readable_task_formula(engine_task(task))
