@@ -35,6 +35,88 @@
     form.requestSubmit();
   }
 
+  // While a change is saved the board is dimmed and takes no clicks. A save
+  // that fails (server error, no connection, request cut off) leaves the old
+  // board in place, so it must be released here, or every link and button on
+  // it would stay dead until the page is reloaded. The dragged card may be in
+  // the wrong place then: the board is drawn again from the server.
+  function release(event) {
+    var board = document.getElementById("plan-board");
+    if (!board || !board.classList.contains("plan-saving")) return;
+    var elt = event.detail && event.detail.elt;
+    if (elt && !board.contains(elt)) return;
+    board.classList.remove("plan-saving");
+    if (event.type !== "htmx:afterRequest" || !event.detail.successful) {
+      if (window.htmx) htmx.ajax("GET", board.dataset.planUrl, { target: "#plan-board", swap: "outerHTML" });
+    }
+  }
+  ["htmx:afterRequest", "htmx:sendError", "htmx:sendAbort", "htmx:timeout"].forEach(function (name) {
+    document.addEventListener(name, release);
+  });
+
+  // Dragging to a series that is out of sight: the series scroll sideways
+  // while the pointer is near (or beyond) the right edge of the board, or just
+  // right of the task templates on the left, which stay in place. Sortable's
+  // own scrolling only reacts inside the scrolling area itself, and not next
+  // to the templates that cover its left edge.
+  var EDGE = 60; // px from the edge where scrolling starts
+  var MAX_SPEED = 24; // px per frame at the very edge
+  var dragging = false;
+  var pointerX = null;
+  var pointerY = null;
+
+  function track(event) {
+    if (!dragging) return;
+    var point = event.touches ? event.touches[0] : event;
+    if (!point || (point.clientX === 0 && point.clientY === 0)) return; // a dragend-like zero event
+    pointerX = point.clientX;
+    pointerY = point.clientY;
+  }
+  ["dragover", "pointermove", "mousemove", "touchmove"].forEach(function (name) {
+    document.addEventListener(name, track, { passive: true });
+  });
+
+  function speed(grid) {
+    if (pointerX === null) return 0;
+    var rect = grid.getBoundingClientRect();
+    if (pointerY < rect.top - EDGE || pointerY > rect.bottom + EDGE) return 0;
+    var right = Math.min(rect.right, document.documentElement.clientWidth);
+    if (pointerX > right - EDGE) {
+      return Math.ceil(MAX_SPEED * Math.min(1, (pointerX - (right - EDGE)) / EDGE));
+    }
+    // left: from where the templates (sticky) end, or from the board's edge
+    var palette = grid.querySelector(".plan-palette");
+    var left = rect.left;
+    if (palette && getComputedStyle(palette).position === "sticky") {
+      left = palette.getBoundingClientRect().right;
+      if (pointerX < left) return 0; // over the templates: a drop there removes
+    }
+    if (pointerX < left + EDGE) {
+      return -Math.ceil(MAX_SPEED * Math.min(1, (left + EDGE - pointerX) / EDGE));
+    }
+    return 0;
+  }
+
+  function scrollLoop() {
+    if (!dragging) return;
+    var grid = document.querySelector("#plan-board .plan-grid");
+    if (grid) {
+      var step = speed(grid);
+      if (step) grid.scrollLeft += step;
+    }
+    window.requestAnimationFrame(scrollLoop);
+  }
+
+  function dragStart() {
+    dragging = true;
+    pointerX = pointerY = null;
+    window.requestAnimationFrame(scrollLoop);
+  }
+  function dragEnd() {
+    dragging = false;
+    pointerX = pointerY = null;
+  }
+
   var common = {
     animation: 150,
     delay: 150,
@@ -43,6 +125,8 @@
     preventOnFilter: false,
     ghostClass: "plan-ghost",
     chosenClass: "plan-chosen",
+    onStart: function () { dragStart(); },
+    onEnd: function () { dragEnd(); },
   };
 
   function init() {

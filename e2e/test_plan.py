@@ -117,3 +117,73 @@ def test_keyboard_buttons_reorder(page, board):
     column.locator(".plan-card").first.locator("button[value=down]").focus()
     saved(page, lambda: page.keyboard.press("Enter"))
     assert names(page, 0) == ["Ensiapu", "Kartta", "Solmut"]
+
+
+def test_dragging_to_the_right_edge_scrolls_to_far_series(page, board):
+    """Many series: the templates stay in place while the series scroll."""
+    for position in range(2, 12):
+        Series.objects.create(competition=board, name=f"S{position}", position=position)
+    page.set_viewport_size({"width": 1000, "height": 800})
+    page.reload()
+    grid = page.locator(".plan-grid")
+    assert grid.evaluate("g => g.scrollWidth > g.clientWidth")
+    last = page.locator("[data-series]").last
+    assert not last.is_visible() or last.bounding_box()["x"] > 1000
+    card = page.locator("[data-palette] .plan-card").nth(2)
+    a = card.bounding_box()
+
+    def move():
+        page.mouse.move(a["x"] + 15, a["y"] + a["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(a["x"] + 25, a["y"] + a["height"] / 2 + 4, steps=4)
+        # beyond the board, in the window's margin: still scrolls
+        page.mouse.move(995, a["y"] + 30, steps=15)
+        for i in range(60):
+            page.wait_for_timeout(50)
+            page.mouse.move(995 - i % 2, a["y"] + 30)
+            if grid.evaluate("g => g.scrollLeft + g.clientWidth >= g.scrollWidth - 1"):
+                break
+        b = last.bounding_box()
+        assert b["x"] + b["width"] <= 1000  # the last series is now in sight
+        for dy in (0, 1, 2, 3):
+            page.mouse.move(b["x"] + 20 + dy, b["y"] + 40 + dy, steps=3)
+            page.wait_for_timeout(150)
+        page.mouse.up()
+
+    saved(page, move)
+    # the templates stayed in place
+    assert page.locator("[data-palette]").bounding_box()["x"] < 100
+    assert [t.name for t in Series.objects.get(name="S11").tasks.all()] == ["Solmut"]
+
+
+def test_failed_save_leaves_links_usable(page, board):
+    """A drag whose save fails must not leave the board dimmed and unclickable."""
+    page.route(
+        "**/plan/",
+        lambda route: (
+            route.fulfill(status=500, body="error")
+            if route.request.method == "POST"
+            else route.continue_()
+        ),
+    )
+    palette = page.locator("[data-palette] .plan-card")
+    a, b = palette.nth(1).bounding_box(), page.locator("[data-series]").nth(1).bounding_box()
+    with page.expect_response(lambda r: r.request.method == "POST" and "/plan/" in r.url):
+        page.mouse.move(a["x"] + 15, a["y"] + a["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(a["x"] + 20, a["y"] + a["height"] / 2 + 4, steps=4)
+        page.mouse.move(b["x"] + 20, b["y"] + 4, steps=20)
+        page.wait_for_timeout(250)
+        page.mouse.move(b["x"] + 21, b["y"] + 5, steps=2)
+        page.mouse.up()
+    expect(page.locator("#request-error")).to_be_visible()
+    expect(page.locator("#plan-board.plan-saving")).to_have_count(0)
+    # the board is drawn again as the server has it: nothing was added
+    expect(page.locator("[data-series]").nth(1).locator(".plan-card")).to_have_count(0)
+    page.unroute("**/plan/")
+    kartta = Task.objects.get(name="Kartta")
+    with page.expect_navigation():
+        page.locator("[data-series] .plan-name", has_text="Kartta").click()
+    assert page.url.endswith(
+        reverse("competitions:task_edit", kwargs={"slug": "kisa", "task_pk": kartta.pk})
+    )

@@ -307,7 +307,12 @@ a palette column, each series a column of its tasks in order.
 * Every change posts the whole order of the changed series (`series`,
   `item` = `t<task pk>` / `c<checkpoint pk>`) through the column's hidden
   form with htmx; the server (`checkpoints.arrange`) saves and the board is
-  redrawn, with any message (hidden tasks, name conflicts).
+  redrawn, with any message (hidden tasks, name conflicts). While the save
+  is on its way the board is dimmed and takes no clicks (`plan-saving`); a
+  save that fails (server error, no connection, ended session) releases the
+  board and draws it again from the server, with the "Saving failed" banner.
+  Before 2026-12 a failed save left the board dimmed and every link on it
+  dead until the page was reloaded.
 * Without JavaScript, and for keyboard users, each card has ↑ ↓ ✕ buttons
   (shown on hover/focus with a mouse, always on touch screens) and each
   column a menu to add a checkpoint. Hidden tasks stay in the column in
@@ -317,7 +322,11 @@ a palette column, each series a column of its tasks in order.
   card a series task that is not a checkpoint's. The palette shows in how
   many series each checkpoint is.
 * The board takes the full window width on wide screens and scrolls
-  sideways; the palette stays in view.
+  sideways; the palette stays in view (sticky). While dragging, the series
+  scroll sideways when the pointer is within 60 px of the board's right
+  edge (or beyond it, in the window margin) or just right of the palette.
+  `plan.js` does this itself: Sortable's autoscroll only reacts inside the
+  scrolling area, whose left edge is under the palette.
 
 Wording (users' feedback, 2026-12): the UI calls a `Checkpoint` a **task
 template** (*tehtäväpohja*). *Rasti* (checkpoint) means only the place: the
