@@ -250,6 +250,18 @@ def test_mean_leaves_out_patrols_with_h():
     [
         ("floor(a)", "2.0"),
         ("ceil(a)", "3.0"),
+        # Kipinä: a step (time to whole minutes) and round (half up).
+        ("floor(a*100,60)", "240.0"),
+        ("ceil(a*100,60)", "300.0"),
+        ("ceil(a,0.5)", "2.5"),
+        ("floor(a,0.4)", "2.4"),
+        ("round(a)", "3.0"),
+        ("round(a/3,2)*100", "83.0"),
+        ("round(a*101,-1)", "250.0"),
+        # A step that is not positive is an error; like every function, 0.
+        ("ceil(a,0)", "0.0"),
+        ("ceil(a,0-60)", "0.0"),
+        ("round(a,0.5)", "0.0"),
         ("abs(0-a)", "2.5"),
         ("sqrt(a*a)", "2.5"),
         ("pow(a,2)", "6.3"),
@@ -265,6 +277,33 @@ def test_mean_leaves_out_patrols_with_h():
 def test_function_library(formula, expected):
     [(row, _)] = cells([formula], [["2.5"]])
     assert row == [Decimal(expected)]
+
+
+@pytest.mark.parametrize(
+    ("call", "expected"),
+    [
+        (("floor", "2.5"), "2"),
+        (("ceil", "125", "60"), "180"),
+        (("floor", "125", "60"), "120"),
+        (("ceil", "0.05", "0.1"), "0.1"),
+        (("round", "2.45", "1"), "2.5"),
+        (("round", "2.449", "1"), "2.4"),
+        (("round", "0.125", "2"), "0.13"),
+        (("round", "1234", "-2"), "1200"),
+        (("round", "-2.5"), "-3"),
+    ],
+)
+def test_rounding_functions_stay_exact_decimals(call, expected):
+    name, *args = call
+    result = FUNCTIONS[name](*(Num(a) for a in args))
+    assert isinstance(result, Decimal)
+    assert result == Decimal(expected)
+
+
+def test_rounding_functions_work_per_patrol():
+    """``ceil(.a, 60)``: every patrol's time rounded up to whole minutes."""
+    result = cells(["ceil(a,60)-min(ceil(.a,60))+60"], [["61"], ["181"], ["h"]])
+    assert [row for row, _ in result] == [[Decimal("60.0")], [Decimal("180.0")], ["H"]]
 
 
 def test_functions_use_the_calling_threads_decimal_context():

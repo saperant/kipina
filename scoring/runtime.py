@@ -391,12 +391,43 @@ def _if(condition, a, b):
     return a if condition else b
 
 
-def _floor(x):
-    return x.quantize(Num("1."), rounding=ROUND_FLOOR)
+def _to_step(x, step, rounding):
+    """``x`` rounded to a whole multiple of ``step`` (Decimal throughout).
+
+    Dividing by the step and multiplying back is exact for the steps people
+    use (60, 0.5, 0.1), so ``ceil(a, 60)`` is a time rounded up to whole
+    minutes. A step that is not positive is an error (and, as for every
+    function, gives 0).
+    """
+    step = Decimal(step)
+    if not step > 0:
+        raise ValueError("step must be positive")
+    return Num((Decimal(x) / step).quantize(Decimal(1), rounding=rounding) * step)
 
 
-def _ceil(x):
-    return x.quantize(Num("1."), rounding=ROUND_CEILING)
+def _floor(x, step=None):
+    """Round down to a whole number, or to a multiple of ``step`` (Kipinä)."""
+    if step is None:  # legacy, one argument
+        return x.quantize(Num("1."), rounding=ROUND_FLOOR)
+    return _to_step(x, step, ROUND_FLOOR)
+
+
+def _ceil(x, step=None):
+    """Round up to a whole number, or to a multiple of ``step`` (Kipinä)."""
+    if step is None:  # legacy, one argument
+        return x.quantize(Num("1."), rounding=ROUND_CEILING)
+    return _to_step(x, step, ROUND_CEILING)
+
+
+def _round(x, decimals=0):
+    """Round half up (as results are) to ``decimals`` decimals (Kipinä).
+
+    Negative ``decimals`` round to tens, hundreds…: ``round(x, -1)``.
+    """
+    decimals = Decimal(decimals)
+    if decimals != decimals.to_integral_value():
+        raise ValueError("decimals must be a whole number")
+    return _to_step(x, Decimal(1).scaleb(-int(decimals)), ROUND_HALF_UP)
 
 
 # The decimal context is looked up at call time: it is per thread, and a
@@ -433,6 +464,7 @@ SCALAR_FUNCTIONS = {
     "aikavali": _time_interval,
     "floor": _floor,
     "ceil": _ceil,
+    "round": _round,
     "sqrt": _sqrt,
     "exp": _exp,
     "mod": _remainder,

@@ -38,6 +38,30 @@ purpose; none of these changes a golden result
   are no limit, instead of a crash.
 * `-0.0` is shown as `0.0`.
 
+### Functions Kipinä adds
+
+Users wanted to round counts and times inside formulas, e.g. a time result
+plus one minute per wrong answer, with the time first rounded up to whole
+minutes (Saku, Dec 2026). The function library has these additions over old
+Kipa, in every profile:
+
+* `floor(x, step)` and `ceil(x, step)`: down or up to a whole multiple of
+  `step`, e.g. `ceil(a, 60)` is a time (seconds) rounded up to whole
+  minutes, `floor(x, 0.5)` to halves. One argument is old Kipa's whole-number
+  version, unchanged.
+* `round(x, decimals)`: half up, as cells are (`round(x)` to a whole number,
+  `round(x, -1)` to tens).
+
+They compute `x / step`, round it to an integer and multiply back, all in
+Decimal, so steps such as 60, 0.5 and 0.1 stay exact. A step that is not
+positive (or decimals that are not whole) fails, and as with every function
+a failure gives 0 (legacy `suorita`). The additions are in the legacy
+profile too, as nothing an old competition computed can change: old Kipa had
+no `round` (an unknown function is `S`), and a second argument to
+`floor`/`ceil` raised a TypeError, which gave 0. The golden tests confirm
+this. Times are seconds in formulas, so a penalty time is written as
+seconds: `a+60*b`, or `ceil(a,60)+120*b` (`competitions/tests/test_penalty_time.py`).
+
 Old Kipa's arithmetic order is otherwise kept in the legacy profile, also
 where 28-digit rounding makes a true half come out a hair low (3/4 point
 computed as 0.7499…9 → 0.7); the new rules fix that (R8 below).
